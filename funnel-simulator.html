@@ -554,6 +554,7 @@
                         <label for="queuedSpace">Queued Personal Space (meters)</label>
                         <input type="number" id="queuedSpace" value="0.6" min="0.3" max="3" step="0.1">
                         <small>Traditional double to sextuple funnels only. How close a held batch squeezes up once everyone in it has stood still for a minute. Same as Personal Space = no squeezing<br><span id="queuedSpaceHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 0.6m)</span></small>
+                        <div id="queuedSpaceError" role="alert" style="display: none; color: #c0392b; font-size: 0.85em; font-weight: 600; margin-top: 4px;"></div>
                     </div>
                 </div>
 
@@ -865,6 +866,44 @@
             };
         }
 
+        // Queued Personal Space must be at least the field's minimum and no more than Personal Space.
+        // Shows a message under the box and returns the message, or '' if the value is fine.
+        function validateQueuedSpace() {
+            const input = document.getElementById('queuedSpace');
+            const errorDiv = document.getElementById('queuedSpaceError');
+            const personal = parseFloat(document.getElementById('personalSpace').value);
+            const queued = parseFloat(input.value);
+            const smallest = Math.min(parseFloat(input.min), personal > 0 ? personal : Infinity);
+            
+            let message = '';
+            if (!(queued >= smallest)) {
+                message = `Queued Personal Space must be at least ${smallest}m`;
+            } else if (queued > personal) {
+                message = `Queued Personal Space can't be more than Personal Space (${personal}m)`;
+            }
+            
+            errorDiv.textContent = message;
+            errorDiv.style.display = message ? 'block' : 'none';
+            input.style.borderColor = message ? '#c0392b' : '';
+            return message;
+        }
+        
+        // When Personal Space changes, keep Queued Personal Space sensible: if the two matched
+        // (no squeezing) they stay matched, and it is never left larger than Personal Space
+        let previousPersonalSpace = DEFAULT_PERSONAL_SPACE;
+        function handlePersonalSpaceChange() {
+            const personalValue = document.getElementById('personalSpace').value;
+            const personal = parseFloat(personalValue);
+            const queuedInput = document.getElementById('queuedSpace');
+            const queued = parseFloat(queuedInput.value);
+            if (personal > 0) {
+                if (queued === previousPersonalSpace || queued > personal) queuedInput.value = personalValue;
+                previousPersonalSpace = personal;
+            }
+            validateQueuedSpace();
+            checkParameterChanges();
+        }
+
         function checkParameterChanges() {
             if (!lastSimulationParams || !singleFunnelData) {
                 return; // No simulation run yet
@@ -898,6 +937,8 @@
             document.getElementById('tokenTime').value = DEFAULT_TOKEN_TIME;
             document.getElementById('personalSpace').value = DEFAULT_PERSONAL_SPACE;
             document.getElementById('queuedSpace').value = DEFAULT_QUEUED_SPACE;
+            previousPersonalSpace = DEFAULT_PERSONAL_SPACE;
+            validateQueuedSpace();
             document.getElementById('walkSlow').value = DEFAULT_WALK_SLOW;
             document.getElementById('walkMedium').value = DEFAULT_WALK_MEDIUM;
             document.getElementById('walkFast').value = DEFAULT_WALK_FAST;
@@ -990,6 +1031,9 @@
                 'enableMultiFunnel'
             ];
 
+            document.getElementById('personalSpace').addEventListener('change', handlePersonalSpaceChange);
+            document.getElementById('queuedSpace').addEventListener('input', validateQueuedSpace);
+            
             paramInputs.forEach(id => {
                 const element = document.getElementById(id);
                 if (element) {
@@ -2854,6 +2898,18 @@ if (runner.sequence <= 10) {
         }
 
         async function runSimulation() {
+            // Don't run with an impossible setting - open Advanced Settings and point to it
+            const settingError = validateQueuedSpace();
+            if (settingError) {
+                const errorStatus = document.getElementById('status');
+                errorStatus.style.background = '#fdecea';
+                errorStatus.style.color = '#c0392b';
+                errorStatus.textContent = '⚠️ ' + settingError;
+                if (!document.getElementById('advancedSettings').classList.contains('expanded')) toggleAdvancedSettings();
+                document.getElementById('queuedSpace').focus();
+                return;
+            }
+            
             isPlaying = false;
             clearInterval(animationInterval);
             const playButton = document.getElementById('playButton');
