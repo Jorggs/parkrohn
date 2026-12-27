@@ -1,0 +1,10 @@
+{
+  // Cloudflare hosting config: serves the files in this folder as a static site
+  "name": "parkrohn",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    // Keep the existing .html addresses exactly as they are
+    "html_handling": "none"
+  }
+}
