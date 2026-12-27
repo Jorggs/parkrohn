@@ -549,6 +549,12 @@
                         <input type="number" id="personalSpace" value="0.6" min="0.3" max="3" step="0.1">
                         <small>Minimum distance between runners<br><span id="personalSpaceHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 0.6m)</span></small>
                     </div>
+
+                    <div class="control-group">
+                        <label for="queuedSpace">Queued Personal Space (meters)</label>
+                        <input type="number" id="queuedSpace" value="0.6" min="0.3" max="3" step="0.1">
+                        <small>Traditional double to sextuple funnels only. How close a held batch squeezes up once everyone in it has stood still for a minute. Same as Personal Space = no squeezing<br><span id="queuedSpaceHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 0.6m)</span></small>
+                    </div>
                 </div>
 
                 <button id="runButton" class="btn" onclick="runSimulation()">▶ Run Simulation</button>
@@ -619,6 +625,11 @@
         const DEFAULT_MULTI_FUNNEL_LENGTH = 130;   // Default funnel length in meters for SECOND configuration
         const DEFAULT_TOKEN_TIME = 1.4;            // Default token distribution time in seconds
         const DEFAULT_PERSONAL_SPACE = 0.6;        // Default personal space in meters
+        const DEFAULT_QUEUED_SPACE = 0.6;          // Personal space once a held batch squeezes up (same as above = no squeezing)
+        
+        // SQUEEZING UP (traditional double to sextuple funnels only)
+        const SQUEEZE_AFTER_SECONDS = 60;          // A whole batch must have stood still this long before it squeezes up
+        const SQUEEZE_SHUFFLE_SPEED = 0.5;         // How fast people shuffle forward while squeezing up (m/s)
         
         // DECELERATION SETTINGS
         const DECELERATION_DISTANCE_NORMAL = 10;   // Deceleration distance for normal funnels (in meters)
@@ -844,6 +855,7 @@
                 multiFunnelLength: document.getElementById('multiFunnelLength').value,
                 tokenTime: document.getElementById('tokenTime').value,
                 personalSpace: document.getElementById('personalSpace').value,
+                queuedSpace: document.getElementById('queuedSpace').value,
                 walkSlow: document.getElementById('walkSlow').value,
                 walkMedium: document.getElementById('walkMedium').value,
                 walkFast: document.getElementById('walkFast').value,
@@ -885,6 +897,7 @@
             document.getElementById('multiFunnelLength').value = DEFAULT_MULTI_FUNNEL_LENGTH;
             document.getElementById('tokenTime').value = DEFAULT_TOKEN_TIME;
             document.getElementById('personalSpace').value = DEFAULT_PERSONAL_SPACE;
+            document.getElementById('queuedSpace').value = DEFAULT_QUEUED_SPACE;
             document.getElementById('walkSlow').value = DEFAULT_WALK_SLOW;
             document.getElementById('walkMedium').value = DEFAULT_WALK_MEDIUM;
             document.getElementById('walkFast').value = DEFAULT_WALK_FAST;
@@ -937,6 +950,11 @@
                 walkFastHint.textContent = `(Default: ${DEFAULT_WALK_FAST} m/s)`;
             }
             
+            const queuedSpaceHint = document.getElementById('queuedSpaceHint');
+            if (queuedSpaceHint) {
+                queuedSpaceHint.textContent = `(Default: ${DEFAULT_QUEUED_SPACE}m)`;
+            }
+            
             const personalSpaceHint = document.getElementById('personalSpaceHint');
             if (personalSpaceHint) {
                 personalSpaceHint.textContent = `(Default: ${DEFAULT_PERSONAL_SPACE}m)`;
@@ -968,7 +986,7 @@
             
             const paramInputs = [
                 'singleFunnelType', 'numFunnels', 'funnelLength', 'multiFunnelLength', 'tokenTime',
-                'personalSpace', 'walkSlow', 'walkMedium', 'walkFast', 'numRunners',
+                'personalSpace', 'queuedSpace', 'walkSlow', 'walkMedium', 'walkFast', 'numRunners',
                 'enableMultiFunnel'
             ];
 
@@ -1052,8 +1070,42 @@
             return assignments;
         }
 
+        // ---- Speed helpers ----
+        // Runners who have crossed the line and not yet exited. Tokens are handed out in finish
+        // order, so these are always one continuous block of the list; everyone else can be skipped.
+        function createLiveWindow(runners) {
+            const n = runners.length;
+            // Earliest finish time from each position onwards (copes with any out-of-order times)
+            const earliest = new Array(n);
+            for (let i = n - 1; i >= 0; i--) {
+                earliest[i] = i === n - 1 ? runners[i].finishTime : Math.min(runners[i].finishTime, earliest[i + 1]);
+            }
+            let start = 0, end = 0;
+            return {
+                update(currentTime) {
+                    while (end < n && earliest[end] <= currentTime) end++;
+                    while (start < end && runners[start].phase === 'EXITED') start++;
+                    return runners.slice(start, end);
+                },
+                exitedBefore() { return start; },
+                finished() {
+                    while (start < end && runners[start].phase === 'EXITED') start++;
+                    return start === n;
+                }
+            };
+        }
+        
+        // Let the page refresh without using timers, which browsers slow right down in background tabs
+        const yieldChannel = new MessageChannel();
+        const yieldWaiting = [];
+        yieldChannel.port1.onmessage = () => { const next = yieldWaiting.shift(); if (next) next(); };
+        function yieldToBrowser() {
+            return new Promise(resolve => { yieldWaiting.push(resolve); yieldChannel.port2.postMessage(0); });
+        }
+        
         // Process a single funnel (used by both single and multi-funnel simulations)
         function processFunnel(runners, queue, tokenGiverFreeAt, currentTime, timeStep, config) {
+            const byId = new Map(runners.map(r => [r.id, r]));
             // Check if funnel entrance is blocked
             const allInFunnel = runners.filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE');
             const minPos = allInFunnel.length > 0 ? Math.min(...allInFunnel.map(r => r.position)) : 999;
@@ -1147,7 +1199,7 @@
                 if (runner.position >= config.funnelLength) {
                     runner.phase = 'IN_QUEUE';
                     
-                    const existingQueue = queue.map(id => runners.find(r => r.id === id)).filter(r => r && r.phase === 'IN_QUEUE');
+                    const existingQueue = queue.map(id => byId.get(id)).filter(r => r && r.phase === 'IN_QUEUE');
                     if (existingQueue.length > 0) {
                         const backOfQueue = Math.min(...existingQueue.map(r => r.position));
                         runner.position = backOfQueue - config.personalSpace;
@@ -1164,7 +1216,7 @@
             }
             
             // Sort and update queue - include RECEIVING_TOKEN runners
-            const queueMembers = queue.map(id => runners.find(r => r.id === id)).filter(r => r && (r.phase === 'IN_QUEUE' || r.phase === 'RECEIVING_TOKEN'));
+            const queueMembers = queue.map(id => byId.get(id)).filter(r => r && (r.phase === 'IN_QUEUE' || r.phase === 'RECEIVING_TOKEN'));
             queueMembers.sort((a, b) => b.position - a.position);
             
             queue.length = 0;
@@ -1219,7 +1271,7 @@
         async function simulate(finishTimes, config) {
             
             // Create runners with their phase
-            const runners = finishTimes.map((finishTime, index) => {
+            const allRunners = finishTimes.map((finishTime, index) => {
                 const rand = Math.random();
                 let walkSpeed = rand < 0.30 ? config.walkSlow :
                                rand < 0.80 ? config.walkMedium : config.walkFast;
@@ -1256,25 +1308,30 @@
             let lastProgressUpdate = Date.now();
             let iterationCount = 0;
 
+            const liveWindow = createLiveWindow(allRunners);
+            
             // Run until all runners have exited
             while (true) {
                 iterationCount++;
                 
                 // Check if all runners have completed
-                const allExited = runners.every(r => r.phase === 'EXITED');
-                if (allExited) {
+                if (liveWindow.finished()) {
                     break;
                 }
                 
+                // Only runners in the funnel or waiting at the line need processing
+                const runners = liveWindow.update(currentTime);
+                const byId = new Map(runners.map(r => [r.id, r]));
+                
                 // Update progress every 100ms to keep UI responsive
                 if (Date.now() - lastProgressUpdate > 100) {
-                    const exitedCount = runners.filter(r => r.phase === 'EXITED').length;
-                    const percentage = ((exitedCount / runners.length) * 100).toFixed(0);
-                    document.getElementById('status').textContent = `Simulating single funnel... ${percentage}% complete (${exitedCount}/${runners.length} runners)`;
+                    const exitedCount = liveWindow.exitedBefore();
+                    const percentage = ((exitedCount / allRunners.length) * 100).toFixed(0);
+                    document.getElementById('status').textContent = `Simulating single funnel... ${percentage}% complete (${exitedCount}/${allRunners.length} runners)`;
                     lastProgressUpdate = Date.now();
                     
                     // Yield to browser to prevent freezing
-                    await new Promise(resolve => setTimeout(resolve, 0));
+                    await yieldToBrowser();
                 }
                 
                 // PHASE 1: Calculate positions - runners limited by speed of person ahead
@@ -1337,10 +1394,10 @@
                         runner.joinedQueueAt = currentTime;
                         
                         // Find the back of the existing queue (lowest position among queue members)
-                        const existingQueue = queue.map(id => runners.find(r => r.id === id)).filter(r => r && r.phase === 'IN_QUEUE');
+                        const existingQueue = queue.map(id => byId.get(id)).filter(r => r && r.phase === 'IN_QUEUE');
                         if (runner.sequence <= 10) {
                             const queueWithPhases = queue.map(id => {
-                                const r = runners.find(rr => rr.id === id);
+                                const r = byId.get(id);
                                 return r ? `#${r.sequence}(${r.phase})` : 'null';
                             });
                             console.log(`[Traditional] #${runner.sequence} joining - queue array has: [${queueWithPhases.join(', ')}], IN_QUEUE count: ${existingQueue.length}`);
@@ -1366,7 +1423,7 @@
                 // They only move when the person ahead receives a token
                 
                 // Track queue members and their current positions (includes those receiving tokens)
-                const queueMembers = queue.map(id => runners.find(r => r.id === id)).filter(r => r && (r.phase === 'IN_QUEUE' || r.phase === 'RECEIVING_TOKEN'));
+                const queueMembers = queue.map(id => byId.get(id)).filter(r => r && (r.phase === 'IN_QUEUE' || r.phase === 'RECEIVING_TOKEN'));
                 
                 // Sort by position (furthest forward first)
                 queueMembers.sort((a, b) => b.position - a.position);
@@ -1504,7 +1561,7 @@
                 
                 if (queue.length > 0 && currentTime >= tokenGiverFreeAt) {
                     const runnerId = queue[0];
-                    const runner = runners.find(r => r.id === runnerId);
+                    const runner = byId.get(runnerId);
                     
                     if (runner && runner.joinedQueueAt && (currentTime - runner.joinedQueueAt) >= timeStep) {
                         queue.shift();
@@ -1518,8 +1575,8 @@
                         }
                         
                         for (const queuedId of queue) {
-                            const queuedRunner = runners.find(r => r.id === queuedId && r.phase === 'IN_QUEUE');
-                            if (queuedRunner) {
+                            const queuedRunner = byId.get(queuedId);
+                            if (queuedRunner && queuedRunner.phase === 'IN_QUEUE') {
                                 queuedRunner.position += config.personalSpace;
                                 if (queuedRunner.position > config.funnelLength) {
                                     queuedRunner.position = config.funnelLength;
@@ -1532,6 +1589,7 @@
                 currentTime += timeStep;
             }
             
+            const runners = allRunners;
             // Calculate first and last scan times (when runners got tokens, not when they exited)
             const runnersWithTokens = runners.filter(r => r.tokenReceivedAt !== null);
             const firstScanTime = runnersWithTokens.length > 0 ? Math.min(...runnersWithTokens.map(r => r.tokenReceivedAt)) : 0;
@@ -1948,12 +2006,15 @@
             let iterationCount = 0;
             const maxIterations = 1000000; // Safety limit
             
+            const liveWindows = {};
+            for (const label of funnelLabels) liveWindows[label] = createLiveWindow(funnelRunners[label]);
+            
             while (true) {
                 iterationCount++;
                 
                 // Yield to browser every 10000 iterations to prevent freezing
                 if (iterationCount % 10000 === 0) {
-                    await new Promise(resolve => setTimeout(resolve, 0));
+                    await yieldToBrowser();
                 }
                 
                 // Safety check
@@ -1971,9 +2032,7 @@
                     break;
                 }
                 
-                const allExited = funnelLabels.every(label => 
-                    funnelRunners[label].every(r => r.phase === 'EXITED')
-                );
+                const allExited = funnelLabels.every(label => liveWindows[label].finished());
                 
                 if (allExited) break;
                 
@@ -1992,15 +2051,17 @@
                 
                 // Yield to browser more frequently (every 50ms) to keep UI responsive
                 if (Date.now() - lastYield > 50) {
-                    await new Promise(resolve => setTimeout(resolve, 0));
+                    await yieldToBrowser();
                     lastYield = Date.now();
                 }
                 
                 // Process each funnel for movement and blocking (allows runners to enter)
                 const blockedCounts = {};
+                const live = {}; // only runners in a funnel or waiting at the line need processing
                 for (const label of funnelLabels) {
+                    live[label] = liveWindows[label].update(currentTime);
                     blockedCounts[label] = processFunnel(
-                        funnelRunners[label], 
+                        live[label], 
                         queues[label], 
                         tokenGiverFreeTimes[label], 
                         currentTime, 
@@ -2011,7 +2072,7 @@
                 
                 // Check who should exit after receiving token
                 for (const label of funnelLabels) {
-                    for (let runner of funnelRunners[label]) {
+                    for (let runner of live[label]) {
                         if (runner.phase === 'RECEIVING_TOKEN' && currentTime >= runner.tokenReceivedAt + config.tokenTime) {
                             runner.phase = 'EXITED';
                             runner.exitedAt = currentTime;
@@ -2023,7 +2084,7 @@
                 for (const label of funnelLabels) {
                     if (queues[label].length > 0 && tokenGiverFreeTimes[label] <= currentTime) {
                         const runnerId = queues[label][0];
-                        const runner = funnelRunners[label].find(r => r.id === runnerId);
+                        const runner = live[label].find(r => r.id === runnerId);
                         if (runner && runner.joinedQueueAt && (currentTime - runner.joinedQueueAt) >= timeStep) {
                             queues[label].shift();
                             runner.phase = 'RECEIVING_TOKEN';
@@ -2031,9 +2092,10 @@
                             runner.position = config.funnelLength;
                             tokenGiverFreeTimes[label] = currentTime + config.tokenTime;
                             
+                            const byId = new Map(live[label].map(r => [r.id, r]));
                             for (const queuedId of queues[label]) {
-                                const queuedRunner = funnelRunners[label].find(r => r.id === queuedId && r.phase === 'IN_QUEUE');
-                                if (queuedRunner) {
+                                const queuedRunner = byId.get(queuedId);
+                                if (queuedRunner && queuedRunner.phase === 'IN_QUEUE') {
                                     queuedRunner.position += config.personalSpace;
                                     if (queuedRunner.position > config.funnelLength) {
                                         queuedRunner.position = config.funnelLength;
@@ -2055,7 +2117,7 @@
                     const snapshot = { time: currentTime };
                     
                     for (const label of funnelLabels) {
-                        snapshot[`runners${label}`] = funnelRunners[label]
+                        snapshot[`runners${label}`] = live[label]
                             .filter(r => r.phase !== 'EXITED')
                             .map(r => ({
                                 id: r.id,
@@ -2187,7 +2249,13 @@
                     decelerationStartPos: null,
                     assignedLane: null,
                     batchMarker: null, // Letter marker for first runner of each batch
-                    wasEverQueued: false // Track if this runner was ever in IN_QUEUE phase
+                    wasEverQueued: false, // Track if this runner was ever in IN_QUEUE phase
+                    batchNumber: 0,
+                    squeezing: false,     // Currently shuffling up / held squeezed up
+                    hasSqueezed: false,   // Has squeezed up at some point
+                    lastMovedAt: 0,
+                    stepStart: -1.5,      // Position at the start of this time step
+                    gapAhead: 1.5
                 };
             });
             
@@ -2222,25 +2290,37 @@
                 }
             }
             
+            const liveWindow = createLiveWindow(allRunners);
+            
+            // Squeezing up: when a whole batch has been held stationary, it shuffles closer together.
+            // Never applies to the lane being given tokens, so a flowing funnel keeps normal spacing.
+            const canSqueeze = config.queuedSpace > 0 && config.queuedSpace < config.personalSpace - 1e-6;
+            // People in a lane, counting squeezed-up people by the room they actually take
+            const laneLoad = laneRunners => !canSqueeze ? laneRunners.length :
+                laneRunners.reduce((sum, r) => sum + (r.hasSqueezed ? Math.min(1, r.gapAhead / config.personalSpace) : 1), 0);
+            
             while (true) {
                 iterationCount++;
                 
+                // Only runners in the funnel or waiting at the line need processing
+                const live = liveWindow.update(currentTime);
+                
                 // Assign runners to lanes as they finish - switch lanes when blocking likely
-                for (let runner of allRunners) {
+                for (let runner of live) {
                     if (runner.phase === 'BEFORE_FINISH' && 
                         currentTime >= runner.finishTime && 
                         runner.assignedLane === null) {
                         
                         // Count how many runners are ASSIGNED to current lane (not yet exited)
                         const currentLane = laneLabels[currentLaneIdx];
-                        const inCurrentLane = allRunners.filter(r => 
+                        const inCurrentLane = laneLoad(live.filter(r => 
                             r.assignedLane === currentLane && 
                             r.phase !== 'EXITED' && 
                             r.phase !== 'BEFORE_FINISH'
-                        ).length;
+                        ));
                         
                         // Check if any runner waiting for current lane has been blocked > 4 seconds
-                        const trueBlockedCount = allRunners.filter(r =>
+                        const trueBlockedCount = live.filter(r =>
                             r.assignedLane === currentLane &&
                             r.phase === 'BEFORE_FINISH' &&
                             currentTime >= r.finishTime &&
@@ -2251,11 +2331,11 @@
                         // Check if all lanes are nearly full (emergency situation)
                         let allLanesNearlyFull = true;
                         for (let i = 0; i < numLanes; i++) {
-                            const laneRunners = allRunners.filter(r => 
+                            const laneRunners = laneLoad(live.filter(r => 
                                 r.assignedLane === laneLabels[i] && 
                                 r.phase !== 'EXITED' && 
                                 r.phase !== 'BEFORE_FINISH'
-                            ).length;
+                            ));
                             if (laneRunners < laneCapacity * 0.85) {
                                 allLanesNearlyFull = false;
                                 break;
@@ -2283,7 +2363,7 @@
                             let maxSpaceAtEntrance = -1;
                             
                             for (let i = 0; i < numLanes; i++) {
-                                const laneRunners = allRunners.filter(r => 
+                                const laneRunners = live.filter(r => 
                                     r.assignedLane === laneLabels[i] && 
                                     r.phase !== 'EXITED' && 
                                     r.phase !== 'BEFORE_FINISH'
@@ -2327,14 +2407,33 @@
                         
                         // Assign to current lane (already switched if needed)
                         runner.assignedLane = laneLabels[currentLaneIdx];
+                        runner.batchNumber = batchCounter;
                         // console.log(`  → Runner #${runner.sequence} assigned to lane ${runner.assignedLane}`);
+                    }
+                }
+                
+                if (canSqueeze) {
+                    // The lane being given tokens is flowing: nobody in it squeezes up
+                    const servingLane = live.length > 0 ? live[0].assignedLane : null;
+                    const batches = new Map();
+                    for (const r of live) {
+                        if (r.phase !== 'WALKING' && r.phase !== 'IN_QUEUE') continue;
+                        if (r.assignedLane === servingLane) { r.squeezing = false; continue; }
+                        if (!batches.has(r.batchNumber)) batches.set(r.batchNumber, []);
+                        batches.get(r.batchNumber).push(r);
+                    }
+                    // Squeeze a batch only when every single person in it has been standing still
+                    for (const batch of batches.values()) {
+                        if (batch.every(r => currentTime - r.lastMovedAt >= SQUEEZE_AFTER_SECONDS)) {
+                            for (const r of batch) r.squeezing = r.hasSqueezed = true;
+                        }
                     }
                 }
                 
                 // Process each lane independently for movement
                 for (let laneIdx = 0; laneIdx < numLanes; laneIdx++) {
                     const laneLabel = laneLabels[laneIdx];
-                    const laneRunners = allRunners.filter(r => r.assignedLane === laneLabel);
+                    const laneRunners = live.filter(r => r.assignedLane === laneLabel);
                     
                     // Entry logic (one runner per lane per timestep)
                     const allInFunnel = laneRunners.filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE');
@@ -2348,6 +2447,7 @@
                                 runner.phase = 'WALKING';
                                 runner.position = 0;
                                 runner.enteredAt = currentTime;
+                                runner.lastMovedAt = currentTime;
                                 runner.blockedSince = null;
                                 runner.currentSpeed = runner.runningSpeed;
                                 runner.decelerating = true;
@@ -2364,6 +2464,11 @@ if (runner.sequence <= 10) {
                             }
                         }
                     }
+                    
+                    if (canSqueeze) for (const r of laneRunners) r.stepStart = r.position;
+                    const spaceFor = r => r.squeezing ? config.queuedSpace : config.personalSpace;
+                    // Squeezed-up people don't step back when things move again: they wait for the gap to open
+                    const holdBack = (r, maxPos) => r.hasSqueezed ? Math.max(maxPos, Math.min(r.position, r.stepStart)) : maxPos;
                     
                     // Movement logic
                     const walking = laneRunners.filter(r => r.phase === 'WALKING');
@@ -2398,6 +2503,8 @@ if (runner.sequence <= 10) {
                             }
                         }
                         
+                        if (runner.squeezing) targetSpeed = Math.min(runner.walkSpeed, SQUEEZE_SHUFFLE_SPEED);
+                        
                         runner.currentSpeed = targetSpeed;
                         runner.position += targetSpeed * timeStep;
                     }
@@ -2406,7 +2513,7 @@ if (runner.sequence <= 10) {
                     for (let i = 1; i < walking.length; i++) {
                         const runner = walking[i];
                         const ahead = walking[i - 1];
-                        const maxPos = ahead.position - config.personalSpace;
+                        const maxPos = holdBack(runner, ahead.position - spaceFor(runner));
                         if (runner.position > maxPos) {
                             runner.position = maxPos;
                         }
@@ -2417,7 +2524,7 @@ if (runner.sequence <= 10) {
                     if (queuedInLane.length > 0) {
                         const backOfQueuePos = Math.min(...queuedInLane.map(r => r.position));
                         for (let runner of walking) {
-                            const targetPos = backOfQueuePos - config.personalSpace;
+                            const targetPos = holdBack(runner, backOfQueuePos - spaceFor(runner));
                             if (runner.position > targetPos) {
                                 runner.position = targetPos;
                             }
@@ -2468,6 +2575,17 @@ if (runner.sequence <= 10) {
                         }
                     }
                     
+                    if (canSqueeze) {
+                        // Note who moved, and how much room each person has in front
+                        let aheadPos = Infinity;
+                        for (const r of laneRunners) {
+                            if (r.phase !== 'WALKING' && r.phase !== 'IN_QUEUE' && r.phase !== 'RECEIVING_TOKEN') continue;
+                            if (Math.abs(r.position - r.stepStart) > 1e-6) r.lastMovedAt = currentTime;
+                            r.gapAhead = aheadPos - r.position;
+                            aheadPos = r.position;
+                        }
+                    }
+                    
                     // Queued runners stay stopped
                     const queued = laneRunners.filter(r => r.phase === 'IN_QUEUE');
                     for (const runner of queued) {
@@ -2479,7 +2597,7 @@ if (runner.sequence <= 10) {
                 // CRITICAL: Process runners in STRICT sequence order (1, 2, 3, 4...)
                 // A runner can only get a token if all runners before them have already received tokens
                 if (currentTime >= tokenGiverBusyUntil) {
-                    const allQueued = allRunners.filter(r => r.phase === 'IN_QUEUE');
+                    const allQueued = live.filter(r => r.phase === 'IN_QUEUE');
                     
                     if (allQueued.length > 0) {
                         // Find the lowest sequence runner who is queued
@@ -2489,7 +2607,7 @@ if (runner.sequence <= 10) {
                         
                         // Check if this runner is actually NEXT in line
                         // Count how many runners have already received tokens or exited
-                        const completedCount = allRunners.filter(r => 
+                        const completedCount = liveWindow.exitedBefore() + live.filter(r => 
                             r.phase === 'EXITED' || r.phase === 'RECEIVING_TOKEN'
                         ).length;
                         
@@ -2505,7 +2623,7 @@ if (runner.sequence <= 10) {
                             
                             // Move all remaining queued runners forward by personalSpace (they step up in line)
                             // This maintains proper spacing behind the runner receiving their token
-                            const stillQueued = allRunners.filter(r => r.phase === 'IN_QUEUE');
+                            const stillQueued = live.filter(r => r.phase === 'IN_QUEUE');
                             if (nextInSequence.sequence <= 10 && stillQueued.length > 0) {
                                 console.log(`[Multi-lane] Moving ${stillQueued.length} queued runners forward by ${config.personalSpace}m`);
                             }
@@ -2525,7 +2643,7 @@ if (runner.sequence <= 10) {
                 }
                 
                 // Exit runners after receiving token
-                for (let runner of allRunners) {
+                for (let runner of live) {
                     if (runner.phase === 'RECEIVING_TOKEN' && 
                         currentTime >= runner.tokenReceivedAt + config.tokenTime) {
                         runner.phase = 'EXITED';
@@ -2534,7 +2652,7 @@ if (runner.sequence <= 10) {
                 
                 // Blocking count
                 let totalBlocked = 0;
-                for (let runner of allRunners) {
+                for (let runner of live) {
                     if (runner.phase === 'BEFORE_FINISH' && 
                         currentTime >= runner.finishTime && 
                         runner.blockedSince !== null &&
@@ -2546,11 +2664,11 @@ if (runner.sequence <= 10) {
                 
                 // Progress
                 if (Date.now() - lastProgressUpdate > 500) {
-                    const exited = allRunners.filter(r => r.phase === 'EXITED').length;
+                    const exited = live.filter(r => r.phase === 'EXITED').length + liveWindow.exitedBefore();
                     const percentage = Math.floor(exited / allRunners.length * 100);
                     document.getElementById('status').textContent = 
                         `Simulating reservoir funnel... ${exited}/${allRunners.length} (${percentage}%)`;
-                    await new Promise(resolve => setTimeout(resolve, 0));
+                    await yieldToBrowser();
                     lastProgressUpdate = Date.now();
                 }
                 
@@ -2561,7 +2679,7 @@ if (runner.sequence <= 10) {
                 if (snapshots.length === 0 || iterationCount % snapshotInterval === 0) {
                     // Find the current batch being processed
                     // Look for the batch marker of the runner currently receiving a token
-                    const receivingRunner = allRunners.find(r => r.phase === 'RECEIVING_TOKEN');
+                    const receivingRunner = live.find(r => r.phase === 'RECEIVING_TOKEN');
                     
                     // If someone is receiving, find their batch by looking backwards through their lane
                     let currentBatchMarker = lastActiveBatch;
@@ -2595,11 +2713,17 @@ if (runner.sequence <= 10) {
                     
                     for (const label of laneLabels) {
                         // Only copy runners that are visible (not EXITED)
-                        snapshot[`runners${label}`] = allRunners
+                        snapshot[`runners${label}`] = live
                             .filter(r => r.assignedLane === label && r.phase !== 'EXITED')
-                            .map(r => ({...r}));
+                            .map(r => ({ // just what the drawing needs, to save memory
+                                id: r.id,
+                                sequence: r.sequence,
+                                phase: r.phase,
+                                position: r.position,
+                                batchMarker: r.batchMarker
+                            }));
                         
-                        snapshot[`blocked${label}`] = allRunners.filter(r =>
+                        snapshot[`blocked${label}`] = live.filter(r =>
                             r.assignedLane === label &&
                             r.phase === 'BEFORE_FINISH' &&
                             currentTime >= r.finishTime &&
@@ -2612,7 +2736,7 @@ if (runner.sequence <= 10) {
                 }
                 
                 // Completion - when everyone has exited
-                if (allRunners.every(r => r.phase === 'EXITED')) {
+                if (liveWindow.finished()) {
                     // console.log(`All runners exited! Max blocked: ${maxBlocked}`);
                     break;
                 }
@@ -2799,6 +2923,7 @@ if (runner.sequence <= 10) {
                 funnelLength: parseFloat(document.getElementById('funnelLength').value),
                 tokenTime: parseFloat(document.getElementById('tokenTime').value),
                 personalSpace: parseFloat(document.getElementById('personalSpace').value),
+                queuedSpace: parseFloat(document.getElementById('queuedSpace').value),
                 walkSlow: parseFloat(document.getElementById('walkSlow').value),
                 walkMedium: parseFloat(document.getElementById('walkMedium').value),
                 walkFast: parseFloat(document.getElementById('walkFast').value)
@@ -2808,6 +2933,7 @@ if (runner.sequence <= 10) {
                 funnelLength: parseFloat(document.getElementById('multiFunnelLength').value),
                 tokenTime: parseFloat(document.getElementById('tokenTime').value),
                 personalSpace: parseFloat(document.getElementById('personalSpace').value),
+                queuedSpace: parseFloat(document.getElementById('queuedSpace').value),
                 walkSlow: parseFloat(document.getElementById('walkSlow').value),
                 walkMedium: parseFloat(document.getElementById('walkMedium').value),
                 walkFast: parseFloat(document.getElementById('walkFast').value)
@@ -3623,6 +3749,29 @@ if (runner.sequence <= 10) {
             return canvas;
         }
         
+        // Draw the athlete receiving their token last, so the people queuing behind don't cover them
+        function drawTokenReceiver(ctx, runners, funnelLength, funnelStartX, funnelWidth, y) {
+            const runner = runners && runners.find(r => r.phase === 'RECEIVING_TOKEN');
+            if (!runner) return;
+            const x = funnelStartX + (runner.position / funnelLength) * funnelWidth;
+            ctx.save();
+            ctx.fillStyle = '#9c27b0'; // Purple - receiving token
+            ctx.shadowColor = 'rgba(156, 39, 176, 0.5)';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(x, y, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(runner.id, x, y + 4);
+            ctx.restore();
+        }
+        
         function drawSingleFunnel(snapshot, config, canvasId = 'canvasSingle') {
             const canvas = document.getElementById(canvasId);
             const ctx = canvas.getContext('2d');
@@ -3819,6 +3968,8 @@ if (runner.sequence <= 10) {
                 ctx.fillText(runner.id, x, y + 4);
                 ctx.shadowBlur = 0;
             }
+            
+            drawTokenReceiver(ctx, snapshot.runners, config.funnelLength, funnelStartX, funnelWidth, funnelY);
             
             // Draw blocked runners indicator
             if (snapshot.blocked > 0) {
@@ -4230,6 +4381,8 @@ if (runner.sequence <= 10) {
                         ctx.setLineDash([]);
                     }
                 }
+                
+                drawTokenReceiver(ctx, runners, funnelLength, funnelStartX, funnelWidth, laneY);
             }
             
             // Draw active lane chevron AFTER runners so it's on top
@@ -4620,6 +4773,10 @@ if (runner.sequence <= 10) {
                 }
             }
             
+            for (let i = 0; i < numFunnels; i++) {
+                drawTokenReceiver(ctx, snapshot[`runners${funnelLabels[i]}`], funnelLength, funnelStartX, funnelWidth, funnelYPositions[i]);
+            }
+            
             // Draw blocked runners indicators
             for (let i = 0; i < numFunnels; i++) {
                 const label = funnelLabels[i];
@@ -4843,11 +5000,11 @@ if (runner.sequence <= 10) {
             if (isPlaying) {
                 clearInterval(animationInterval);
                 animationInterval = setInterval(() => {
-                    if (!singleFunnelData || !multiFunnelData) return;
+                    if (!singleFunnelData && !multiFunnelData) return;
                     
                     const maxSnapshots = Math.max(
-                        singleFunnelData.snapshots.length, 
-                        multiFunnelData.snapshots.length
+                        singleFunnelData ? singleFunnelData.snapshots.length : 0,
+                        multiFunnelData ? multiFunnelData.snapshots.length : 0
                     );
                     
                     animationFrame++;
