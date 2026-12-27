@@ -522,8 +522,8 @@
                 <div class="advanced-settings-content" id="advancedSettings">
                     <div class="control-group">
                         <label for="tokenTime">Token Distribution Time (seconds)</label>
-                        <input type="number" id="tokenTime" value="1.4" min="0.5" max="10" step="0.1">
-                        <small>Time to hand out each token<br><span id="tokenTimeHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 1.4s)</span></small>
+                        <input type="number" id="tokenTime" value="1.9" min="0.5" max="10" step="0.1">
+                        <small>Total time from one token to the next, including the next runner stepping forward<br><span id="tokenTimeHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 1.9s)</span></small>
                     </div>
 
                     <div class="control-group">
@@ -624,7 +624,7 @@
         const DEFAULT_NUM_RUNNERS = 1000;          // Default number of runners
         const DEFAULT_FUNNEL_LENGTH = 220;         // Default funnel length in meters for FIRST configuration
         const DEFAULT_MULTI_FUNNEL_LENGTH = 130;   // Default funnel length in meters for SECOND configuration
-        const DEFAULT_TOKEN_TIME = 1.4;            // Default token distribution time in seconds
+        const DEFAULT_TOKEN_TIME = 1.9;            // Default time from one token to the next in seconds (includes stepping forward)
         const DEFAULT_PERSONAL_SPACE = 0.6;        // Default personal space in meters
         const DEFAULT_QUEUED_SPACE = 0.6;          // Personal space once a held batch squeezes up (same as above = no squeezing)
         
@@ -1147,6 +1147,19 @@
             return new Promise(resolve => { yieldWaiting.push(resolve); yieldChannel.port2.postMessage(0); });
         }
         
+        // The token time covers the whole handover, including the next runner stepping forward. So when
+        // one runner is done, whoever is waiting right behind is already at the front for the next token.
+        // Returns that runner, or null if nobody is waiting there (they then walk up as normal).
+        function bringNextToFront(runners, config) {
+            const next = runners.find(r => r.phase !== 'EXITED' && r.phase !== 'RECEIVING_TOKEN');
+            if (!next || next.phase !== 'WALKING') return null;
+            if (next.position < config.funnelLength - config.personalSpace - 0.3) return null;
+            next.phase = 'IN_QUEUE';
+            next.position = config.funnelLength;
+            next.wasEverQueued = true;
+            return next;
+        }
+        
         // Process a single funnel (used by both single and multi-funnel simulations)
         function processFunnel(runners, queue, tokenGiverFreeAt, currentTime, timeStep, config) {
             const byId = new Map(runners.map(r => [r.id, r]));
@@ -1597,17 +1610,23 @@
                 
                 // PHASE 7: Token distribution
                 for (let runner of runners) {
-                    if (runner.phase === 'RECEIVING_TOKEN' && currentTime >= runner.tokenReceivedAt + config.tokenTime) {
+                    if (runner.phase === 'RECEIVING_TOKEN' && currentTime >= runner.tokenReceivedAt + config.tokenTime - 1e-6) {
                         runner.phase = 'EXITED';
                         runner.exitedAt = currentTime;
+                        
+                        const next = bringNextToFront(runners, config);
+                        if (next) {
+                            next.joinedQueueAt = currentTime - timeStep;
+                            queue.push(next.id);
+                        }
                     }
                 }
                 
-                if (queue.length > 0 && currentTime >= tokenGiverFreeAt) {
+                if (queue.length > 0 && currentTime >= tokenGiverFreeAt - 1e-6) {
                     const runnerId = queue[0];
                     const runner = byId.get(runnerId);
                     
-                    if (runner && runner.joinedQueueAt && (currentTime - runner.joinedQueueAt) >= timeStep) {
+                    if (runner && runner.joinedQueueAt && (currentTime - runner.joinedQueueAt) >= timeStep - 1e-6) {
                         queue.shift();
                         runner.phase = 'RECEIVING_TOKEN';
                         runner.tokenReceivedAt = currentTime;
@@ -2117,19 +2136,25 @@
                 // Check who should exit after receiving token
                 for (const label of funnelLabels) {
                     for (let runner of live[label]) {
-                        if (runner.phase === 'RECEIVING_TOKEN' && currentTime >= runner.tokenReceivedAt + config.tokenTime) {
+                        if (runner.phase === 'RECEIVING_TOKEN' && currentTime >= runner.tokenReceivedAt + config.tokenTime - 1e-6) {
                             runner.phase = 'EXITED';
                             runner.exitedAt = currentTime;
+                            
+                            const next = bringNextToFront(live[label], config);
+                            if (next) {
+                                next.joinedQueueAt = currentTime - timeStep;
+                                queues[label].push(next.id);
+                            }
                         }
                     }
                 }
                 
                 // Update token givers - give out new tokens
                 for (const label of funnelLabels) {
-                    if (queues[label].length > 0 && tokenGiverFreeTimes[label] <= currentTime) {
+                    if (queues[label].length > 0 && tokenGiverFreeTimes[label] <= currentTime + 1e-6) {
                         const runnerId = queues[label][0];
                         const runner = live[label].find(r => r.id === runnerId);
-                        if (runner && runner.joinedQueueAt && (currentTime - runner.joinedQueueAt) >= timeStep) {
+                        if (runner && runner.joinedQueueAt && (currentTime - runner.joinedQueueAt) >= timeStep - 1e-6) {
                             queues[label].shift();
                             runner.phase = 'RECEIVING_TOKEN';
                             runner.tokenReceivedAt = currentTime;
@@ -2640,7 +2665,12 @@ if (runner.sequence <= 10) {
                 // TOKEN DISTRIBUTION - single token giver for all lanes
                 // CRITICAL: Process runners in STRICT sequence order (1, 2, 3, 4...)
                 // A runner can only get a token if all runners before them have already received tokens
-                if (currentTime >= tokenGiverBusyUntil) {
+                if (currentTime >= tokenGiverBusyUntil - 1e-6) {
+                    if (live.some(r => r.phase === 'RECEIVING_TOKEN')) {
+                        const next = bringNextToFront(live, config);
+                        if (next) next.queuedAt = currentTime - timeStep;
+                    }
+                    
                     const allQueued = live.filter(r => r.phase === 'IN_QUEUE');
                     
                     if (allQueued.length > 0) {
@@ -2659,7 +2689,7 @@ if (runner.sequence <= 10) {
                         // (meaning all runners before them are done)
                         if (nextInSequence.sequence === completedCount) {
                             // Check if they've been in queue for at least one timestep (matches traditional funnel behavior)
-                            if (nextInSequence.queuedAt && (currentTime - nextInSequence.queuedAt) >= timeStep) {
+                            if (nextInSequence.queuedAt && (currentTime - nextInSequence.queuedAt) >= timeStep - 1e-6) {
                             // Give them token
                             nextInSequence.phase = 'RECEIVING_TOKEN';
                             nextInSequence.tokenReceivedAt = currentTime;
@@ -2689,7 +2719,7 @@ if (runner.sequence <= 10) {
                 // Exit runners after receiving token
                 for (let runner of live) {
                     if (runner.phase === 'RECEIVING_TOKEN' && 
-                        currentTime >= runner.tokenReceivedAt + config.tokenTime) {
+                        currentTime >= runner.tokenReceivedAt + config.tokenTime - 1e-6) {
                         runner.phase = 'EXITED';
                     }
                 }
