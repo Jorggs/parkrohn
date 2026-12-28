@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EMS Pre-processing Tool v6.01</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.08</title>
     <style>
         * {
             box-sizing: border-box;
@@ -382,8 +382,9 @@
         }
 
         .funnel-controls button {
-            padding: 5px 10px;
-            font-size: 0.8em;
+            margin: 0;
+            padding: 6px 7px;
+            font-size: 0.78em;
             flex: 0 1 auto;
             white-space: nowrap;
         }
@@ -414,7 +415,6 @@
         }
 
         .tabbed-funnels .table-header-bar {
-            top: 133px;
             margin-top: 0;
         }
 
@@ -555,6 +555,37 @@
 
         .marker.second {
             left: 18px;
+        }
+
+        .marker.third {
+            top: auto;
+            bottom: 2px;
+        }
+
+        td.pos-moved {
+            background: #bfe9e6 !important;
+            /* Light teal */
+        }
+
+        .move-preview {
+            padding: 12px 15px;
+            background: #f0f2ff;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        #autosaveWarning {
+            display: none;
+            position: fixed;
+            left: 50%;
+            bottom: 15px;
+            transform: translateX(-50%);
+            width: min(700px, calc(100% - 30px));
+            margin: 0;
+            z-index: 900;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
         }
 
         /* Position cell colors for swapped/reversed */
@@ -980,28 +1011,146 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* ---- v6.08 layout ---- */
+        .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+        .brand img { width: 52px; height: 52px; border-radius: 10px; }
+        .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
+        .brand p { margin: 2px 0 0; color: #666; font-size: 0.9em; }
+        .brand nav { margin-left: auto; display: flex; gap: 16px; }
+        @media (max-width: 700px) { .brand { flex-wrap: wrap; } .brand > div { flex: 1; min-width: 0; } .brand nav { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 4px 16px; } }
+        .brand nav a { color: #4B0082; font-weight: 600; }
+
+        .steps { display: flex; gap: 8px; list-style: none; margin: 0 0 18px; padding: 0; }
+        .steps li { flex: 1; padding: 8px 12px; border-top: 4px solid #ddd; color: #666; font-size: 0.9em; }
+        .steps li.done { border-color: #a99bd0; color: #4B0082; }
+        .steps li.current { border-color: #4B0082; color: #4B0082; font-weight: 700; background: #f8f9ff; }
+
+        body.created #setup, body:not(.created) .needs-funnels { display: none !important; }
+
+        .setup-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 14px;
+            background: #f8f9ff; border-radius: 8px; color: #444; font-size: 0.92em; margin-bottom: 10px; }
+
+        .names-row { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 0 20px; }
+        .names-row button { flex: none; margin: 0; }
+        .names-notes { color: #666; font-size: 0.85em; line-height: 1.5; }
+        .names-status { color: #155724; font-weight: 600; }
+        .setup-summary button, .toolbar button { margin: 0; padding: 8px 12px; font-size: 0.88em; }
+        button:focus-visible, a:focus-visible, .dropzone:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+        .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px 0; background: white; }
+        body.created .toolbar { position: sticky; top: 0; z-index: 120; justify-content: flex-start; border-bottom: 1px solid #ddd; }
+        .toolbar input[type="search"] { padding: 7px 10px; font-size: 0.92em; border: 1px solid #999; border-radius: 8px; width: 215px; }
+        .toolbar .spacer { flex: 1; }
+        #issuesBtn { background: #fff3cd; color: #6b4e00; border: 1px solid #e0b93b; font-weight: 600; }
+        #issuesBtn.clear { background: #e3f6e8; color: #155724; border-color: #8fcf9f; }
+        #viewMergedBtn { background: #28a745; }
+
+        #issuesPanel { margin: 12px 0; border: 1px solid #ddd; border-radius: 8px; }
+        #issuesPanel summary { padding: 10px 14px; cursor: pointer; font-weight: 600; color: #4B0082; }
+        #alerts { max-height: 45vh; overflow-y: auto; padding: 0 12px; }
+        #alerts .alert { padding: 10px 14px; margin-bottom: 10px; font-size: 0.93em; line-height: 1.5; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        button.row-link { all: unset; cursor: pointer; text-decoration: underline; font-weight: 700; color: #4B0082; }
+        button.row-link:hover { background: rgba(75, 0, 130, 0.1); box-shadow: none; transform: none; }
+        button.row-link:focus-visible { outline: 3px solid #f59e0b; }
+
+        .dropzone p { margin: 6px 0; }
+        .dropzone.loaded .dropzone-content { pointer-events: auto; }
+        button.file-btn { margin: 2px; padding: 4px 10px; font-size: 0.82em; white-space: nowrap; background: #E6E6FA; color: #000; border: 1px solid #c8c8dc; }
+        button.file-btn:hover:not(:disabled) { background: #dcd0ff; transform: none; box-shadow: none; }
+        .file-name { overflow-wrap: anywhere; }
+        .file-list { display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: center;
+            gap: 3px 10px; margin: 8px 0; font-size: 0.92em; text-align: left; }
+        .file-list .count { color: #666; text-align: right; }
+        .file-list button.file-btn { margin: 0; padding: 0; width: 24px; height: 24px; font-size: 1em; line-height: 1; }
+
+        /* sticky offsets are measured in updateStickyOffsets() */
+        .funnel-tabs { top: var(--tabs-top, 0); padding: 6px 0 0; }
+        .funnel-tab { padding: 8px 18px; bottom: 0; margin: 0; }
+        .funnel-tab:hover:not(:disabled) { transform: none; box-shadow: none; }
+        .funnel-tab.active:hover:not(:disabled) { background: #4B0082; }
+        .funnel-controls, .tabbed-funnels .funnel-controls { top: var(--controls-top, 0); }
+        .table-header-bar, .tabbed-funnels .table-header-bar { top: var(--header-top, 0); margin-top: 0; padding-top: 0; }
+        .funnel-grid, .funnel-grid.tabbed-funnels { margin-top: 12px; }
+        .funnel-wrapper { padding: 10px; min-width: 625px; scroll-margin-top: var(--tabs-top, 0); }
+        .funnel-header { max-width: none; margin-bottom: 4px; justify-content: flex-start; gap: 12px; align-items: baseline; }
+        .funnel-title { font-size: 1.25em; }
+        .funnel-note { color: #555; font-size: 0.9em; }
+
+        /* tighter rows */
+        #funnelContainer td, #mergedTable td { padding: 3px 8px; font-size: 0.93em; height: 30px; }
+        #funnelContainer td:nth-child(1) { padding-right: 12px; }
+        #funnelContainer td:nth-child(5) { padding: 2px 4px; white-space: nowrap; overflow: visible; }
+        tr.flash td { animation: flash 2.2s ease-out; }
+        @keyframes flash { 0%, 60% { box-shadow: inset 0 0 0 100px rgba(245, 158, 11, 0.45); } }
+        .no-match { padding: 14px; color: #555; background: white; width: 605px; }
+        #funnelContainer .marker { top: 0; font-size: 0.72em; }
+        #funnelContainer .marker.second { left: 14px; }
+        #funnelContainer .marker.third { top: auto; bottom: 0; }
+        #funnelContainer .arrow { top: 6px; }
+
+        .disclosure-btn { margin: 0; padding: 3px 8px; }
+        .action-popup { white-space: normal; }
+        .action-popup button { margin: 1px; }
+        #funnelContainer .edit-input { padding: 0 5px; height: 24px; }
+
+        .dropped-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+        .dropped-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; cursor: pointer; }
+        .dropped-row input[type="number"] { width: 70px; margin: 0; padding: 4px 6px; font: inherit; }
+        .dropped-row label { margin: 0; cursor: pointer; }
+        #mergedModal .modal-content { display: flex; flex-direction: column; max-height: 92vh; overflow: hidden; }
+        #mergedTable { overflow: auto; min-height: 120px; }
+        #mergedTable th { position: sticky; top: 0; z-index: 1; padding: 8px; }
+        #mergedModal .modal-footer { margin: 12px 0; flex-wrap: wrap; }
+        .check-list { list-style: none; margin: 0; padding: 0; line-height: 1.6; }
+        #statsChart { display: block; max-width: 100%; height: auto; }
+
+        @media (max-width: 900px) {
+            .container { padding: 16px; }
+            .dropzone-grid[class*="cols-"] { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+        }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <h1>🏃 EMS Pre-processing Tool v6.01</h1>
-        <p class="subtitle">Process parkrun timing data for single or multiple funnel configurations</p>
+        <header class="brand">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCABgAGADASIAAhEBAxEB/8QAGwAAAQUBAQAAAAAAAAAAAAAAAQACBAUGBwP/xAA+EAABAwMCAwYBBwsFAQAAAAABAgMEAAURBiESMUEHE1FhcYEUIjJCkZSh0RUWFyNFUoKSk8LSNUZVY3Ki/8QAGgEAAgMBAQAAAAAAAAAAAAAAAAIBAwQFB//EACwRAAICAQMCBAUFAQAAAAAAAAECABEDEiExBGETQVHwInGBkrEUQpHB0eH/2gAMAwEAAhEDEQA/ACkYpxpqds0ArFegTmREUhtQNDfFEI7mKGMUBkUc0Qh5ikE52FIcq2/ZbBiKnXG8zG++RaY3fobxnK9zn2CTjzNVZsoxIXPlGVdRqU8fs+1TJjiQ3ZpPdkZHEUpUR/5JB+6qSTFfhPrjyWXGHmzhTbiSlST5g1eTu0HUs2cZv5WksEq4ktMr4W0Dw4eR985rR6jkI1l2fM6kktIRc4L4jOuIGA6nIH9yT5HPjWfxs2Nl8UCia2vYxtKm9M53QG9OxQxW2Vwk0OlOIoUQg50qOQKHSiEOK9Y0KVMKvhoz7/D87um1Lx64FOtsF+6To8GMniekOJbQPMnn7c66PqnV72iHI+m9NdwyiG2n4h1TYUVuEZ67ZxuT5+VZs2ZlYY0FsfxHVRVmc+/Id1/4yf8AZl/hWj0LNuGlrq47LtFwcgSWyzJSIyzhP72Mb4328CaP6WtV9Z8f7OiiO1rVYUCZkdQB5GOnBqnIvUZFKMoo9z/kkFQbBk97s1s894y7Vqu3t25ZzwvEFbQ/d5jl54PjUXWF9tEOxRtKaedMiKyvvZEno8vnseu+5I22AFe+tI0bU+mYesocVtqRx9xcEIGwVyCj7438FDwrAkml6bGctPkYnSeNtiPX1ksa2A5hFAdaQo4wDXRlUVTomn7zPZTIh2qdIZUSA40ypSTjnggU212a4XuQqPbYjkp1KeMpRjZOcZOfWtjao3abZoaIMGLNajN54EcLSuHJycZ3rNnzaBSst9zUdVvmZX80dRH9hXP7Or8Ka5pe+sNLdestxbbbBUpao6gEgdTtW3+L7WOjMz+mxUe4Te01FvkKnImoihtXeq7trZGN+W/LwrOOpyE1qT7o2gd559msNm0Q7lq+ajLMBstxwfpuEb4+sJ/iNVmi7S9rDVwcm/rWwtUuWo8iM5wfU4Hpmr+8W+bcOzTTzNjjrkxkkrlIYTxK7zfcgbn5RV91PjQZGitDrYLSkX2/uBhtr6aEnYD2BPuoeFUHLYdgfjY6R2A9kxtPF8DeaK3avalQb9eHYEJFngKLUZQb+XIUNvTBOBy6+Vcbjw5dyddEWK48tKVOrSygngT1OByArb9ob7VhtFr0fEUCIzYflEfSWc4+/Kvqqz0Y9C0FpRu+3FBL11fQhKR84M5549OJXntUYCMGI5cYssaA7D2TBviNHymf7Ob3CYXPsN2dQ3bro0UlbigEocxgHJ2GR18QKk/o1tR/3taD/L/nUi6dk0u4znZlhlwHrbIV3rPE6Rwg78OwIIHTyqL+hnUeNnLb/VV/jTHPiLF0y6b5G39wCtVEXHo7LoL5DUbWFqefVshsY+UfDZZNZC92Sbp+5O2+e2EPN4PyTlKknkoHqDWuZ7Gr8HEGRKtzDQIK3Q4olA8R8kb+9Q+1K9QrvqBpMF4SG4kcMKfByHFZJOD1xnn45q3p87NlCq+sVvtx/HrFZaFkVMvbrpNtbxfgS3orpTwlbSykkeFWR1rqXH+u3H+sao8Y5UQrFbmxIxtgDKwSOJ0KJae06ZGakszJ5aeQHEEzUgkEZGxNGTprtNlsOR33ZjrTgKVoVNRhQ8DvWLZvt1YbS01c5zbaBhKUvrASPADNO/OK8D9rXD7Sv8ax/p8oNgL9v/ZZqHeaZi0a90NAkTWQuHERhToDrbifDPDk+W4qdoVyTeLrM1bqCU5IYtLRUFuYxx4JASOQwMnA6kVh3rtdJyPh3Z82QlZA7pbylBRzsME771ttaLTpPSdt0kyofEvgSppHU5zj3V9yBSZkbZGrW+1gVt5yVI58hMTeLm/erlKuEk/rZKysjwB5AegwPatu1rXTmqIEa3aqgLjLjp4GZcUnhb2AzgbjkNsEUNKxLVpvSEjUd9t7c0TnAxHYWkEqRncjPLOFHPgkeNRNeabsdutVuvNpEmJ+UDxJhvb4Rw54h1GNtsnnQ74sjjFRFGgR61v74gAwFxl77PZMK3ru1huTd1tiQVqUyrC0DqSBscdcb+VY4Pug5Dzn85rf9lwXarffr/KWpNvZj90Wz811fPl4jYfxVzsnyx5Vf0zOWfGxvTW/v0isBQInop9xYIU64oHmCokGmdKFHpWsSuKgcU4ihRCFJwKA3pYop8OdEJsey+ytTr05dZmEwbUj4hxSuXHvw/Vgq9hUB0y9f6xJTxJVOewP+pofgkfXWi1CPzM0HDsCcJuF0Pfy8c0p2yk//KfY03QqEaZ01dNXSEjvSkxoQV9JWcEj1VgeiTXL8UkN1A5Pwr77nf5CXVwv1Mm3uKjVmt7fpeGnFqtCQh0J5AJxx/2o9SazGv7yvUeqXG4Y7xiOREioRyVg4OPVX3AVednSpL1i1S5APe3pbQ7vJ+WoEKyR55J98V4dnWmXYtydv15jPRINrQp0F9BRxOAdAdzgZPrikQrhLE/sFAepO5P1Mndh847X7yNN6ftejoqwVoQJMxSfpLPIH1Vk+wrn5G1Tb3d3b5dpdyfyFyHCvH7qeQT7DAqD0ro9NiOPGAeeT8zzKmNmJNLrRTnFKr4sWaNACjiohD0qfp12Mxf7a7M4fh0Sm1OcXIJ4hufKq/IxQBqGXUCJI2nSNeaQ1HftZrdjxVvxXw2lmQCO7aRjfJztg5PnnaoXaZcI8YwNL29QMS1NgLx9J0jr5gc/NRrPRdZahhwxDj3iW3HSOFKAr5o8AeY9jVMtalqKlEqJOSSckmsWDpXUr4hFLxX5MdnG9eclW26zbPLTMgSXI76OS0Hp4EciPI1Z3zXF+1DGEa4TitgYJbbQEJUfPHOqHNKtZxIzByBY84lmqgAyadgU3OKQOTVkiO8qacin0CKiE//Z" alt="parkrohn logo">
+            <div>
+                <h1>parkrohn: EMS Pre-processing Tool v6.08</h1>
+                <p>Process parkrun timing data for single or multiple funnel configurations</p>
+            </div>
+            <nav>
+                <a href="https://parkrohn.run/user_guide.html" target="_blank" rel="noopener">User Guide</a>
+                <a href="https://parkrohn.run/home.html" target="_blank" rel="noopener">Home</a>
+                <a href="parkrohn-previous.html" target="_blank" rel="noopener" title="Opens v6.01 in a new tab, in case this version doesn't behave correctly">Previous version</a>
+            </nav>
+        </header>
 
+        <ol class="steps" id="steps">
+            <li>1. Load files</li>
+            <li>2. Check set-up</li>
+            <li>3. Fix problems</li>
+            <li>4. Download</li>
+        </ol>
+
+        <section id="setup">
         <div class="funnel-manager">
             <label>Number of Funnels:</label>
             <button class="funnel-btn" id="decreaseFunnels" onclick="app.decreaseFunnels()">−</button>
             <span class="funnel-count" id="funnelCount">2</span>
             <button class="funnel-btn" id="increaseFunnels" onclick="app.increaseFunnels()">+</button>
             <button class="restore-btn" id="restoreBtn" onclick="app.restoreSession()">🔄 Restore Previous Session</button>
-            <button class="names-btn" id="pasteNamesBtn" onclick="app.openNamesModal()" title="Get athlete names from EMS">👤 Get athlete names</button>
         </div>
-        <p style="text-align: center; color: #666; font-size: 0.85em; margin: 8px 0 5px 0; font-style: italic;">
-            Note: Getting athlete names is optional - the tool works without them
-        </p>
-        <p style="text-align: center; color: #888; font-size: 0.8em; margin: 0 0 20px 0;">
-            If you manually amend an athlete ID that wasn't in the original list, the name won't be available
-        </p>
+        <div class="names-row">
+            <button class="names-btn" id="pasteNamesBtn" onclick="app.openNamesModal()" title="Get athlete names from EMS">👤 Get athlete names</button>
+            <div class="names-notes">
+                <div class="names-status"></div>
+                <div><em>Getting athlete names is optional - the tool works without them.</em></div>
+                <div>If you manually amend an athlete ID that wasn't in the original list, the name won't be available.</div>
+            </div>
+        </div>
 
         <div class="dropzone-grid" id="dropzoneContainer">
             <!-- Dropzones will be generated dynamically -->
@@ -1031,53 +1180,98 @@
             <div id="smallGapWarning"
                 style="display:none; max-width: 800px; margin: 0 auto 15px auto; padding: 10px 15px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; color: #856404; font-size: 0.9em; text-align: center;">
             </div>
+            <div id="missingFunnelWarning" class="alert alert-warning" style="display:none; max-width: 800px; margin: 0 auto 15px;"></div>
             <div id="funnelStartInputs"></div>
             <button id="createBtn">Create Funnels</button>
         </div>
 
-        <div id="alerts"></div>
+        </section>
 
-        <div style="text-align:center; margin: 20px 0">
-            <button id="viewStatsBtn" style="display:none">📊 View Statistics</button>
-            <button id="exportBtn" style="display:none">💾 Export Session</button>
+        <div class="setup-summary needs-funnels">
+            <span id="setupSummary"></span>
+            <button onclick="app.requestReopenSetup()">Change files or start positions</button>
+            <button class="names-btn" onclick="app.openNamesModal()" title="Optional: get athlete names from EMS">👤 Get athlete names</button>
+            <span class="names-status"></span>
+            <span id="layoutToggle"><button id="toggleLayoutBtn" onclick="app.toggleFunnelLayout()">Tabbed View</button></span>
+        </div>
+
+        <div class="toolbar" id="toolbar">
+            <button id="issuesBtn" class="needs-funnels" onclick="app.showIssues()"></button>
+            <input type="search" id="searchBox" class="needs-funnels" placeholder="Find position, ID or name" aria-label="Find a position, athlete ID, name or time">
+            <span class="spacer needs-funnels"></span>
+            <button class="needs-funnels" id="viewStatsBtn">📊 Statistics</button>
+            <button class="needs-funnels" id="exportBtn">💾 Export Session</button>
             <button id="importBtn">📂 Import Session</button>
+            <button class="needs-funnels" id="viewMergedBtn">⬇️ Check and Download</button>
         </div>
 
-        <div style="text-align:center; margin: 30px 0; padding: 20px; background: #f0f2ff; border-radius: 12px; max-width: 600px; margin-left: auto; margin-right: auto;"
-            id="downloadSection" class="download-section">
-            <button id="viewMergedBtn" style="display:none; font-size: 1.1em; padding: 15px 30px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3); transition: all 0.3s ease;">
-        ⬇️ View Final Funnel for Download
-      </button>
-        </div>
-
-        <!-- Layout Toggle for 2 Funnels -->
-        <div id="layoutToggle" style="display:none; text-align:center; margin: 20px 0;">
-            <button id="toggleLayoutBtn" onclick="app.toggleFunnelLayout()" style="padding: 8px 16px; background: #4B0082; color: white; border: none; border-radius: 8px; cursor: pointer;">
-        Switch to Tabbed View
-      </button>
-        </div>
+        <details id="issuesPanel" class="needs-funnels" open>
+            <summary id="issuesSummary">Things to check</summary>
+            <div id="alerts"></div>
+        </details>
 
         <!-- Tab Navigation -->
-        <div class="funnel-tabs" id="funnelTabs" style="display:none">
-            <!-- Tabs will be generated dynamically -->
-        </div>
+        <div class="funnel-tabs needs-funnels" id="funnelTabs" style="display:none"></div>
 
-        <div class="funnel-grid" id="funnelContainer">
+        <div class="funnel-grid needs-funnels" id="funnelContainer">
             <!-- Funnels will be generated dynamically -->
         </div>
     </div>
 
+    <div class="alert alert-danger" id="autosaveWarning" role="alert">
+        <strong>⚠️ Autosave isn't working.</strong> Your latest changes are not being saved in this browser.
+        Use <strong>Export Session</strong> to keep a copy before closing or refreshing this page.
+    </div>
+
     <!-- Modals -->
+    <div class="modal" id="moveModal">
+        <div class="modal-content">
+            <div class="modal-header">Move Token Block</div>
+            <p style="color: #666; margin-top: 0;">Use this when a block of tokens was handed out too early or too late.
+                Only the athletes move. The times stay where they are.</p>
+            <div class="input-group">
+                <label for="moveStart">Block Start:</label>
+                <input type="number" id="moveStart" min="1">
+            </div>
+            <div class="input-group">
+                <label for="moveEnd">Block End:</label>
+                <input type="number" id="moveEnd" min="1">
+            </div>
+            <div class="input-group">
+                <label for="moveTarget">Insert Before Position:</label>
+                <input type="number" id="moveTarget" min="1">
+            </div>
+            <div id="movePreview" class="move-preview" aria-live="polite"></div>
+            <div class="modal-footer">
+                <button id="moveConfirm" disabled>Move</button>
+                <button onclick="app.closeModal('moveModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="rebuildModal">
+        <div class="modal-content">
+            <div class="modal-header">⚠️ Change Files or Start Positions?</div>
+            <p>This takes you back to the first step with your files still loaded. <strong>When you create the funnels
+                    again, all your edits and the undo history will be lost.</strong></p>
+            <p>To keep a copy, cancel and use Export Session first.</p>
+            <div class="modal-footer">
+                <button id="rebuildConfirm" class="danger">Go back to set-up</button>
+                <button onclick="app.closeModal('rebuildModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="mergedModal">
-        <div class="modal-content" style="max-width: 650px; padding: 30px 20px;">
-            <div class="modal-header" id="mergedModalTitle">Merged Results</div>
+        <div class="modal-content" style="max-width: 650px; padding: 24px 20px;">
+            <div class="modal-header" id="mergedModalTitle" style="margin-bottom: 12px;">Merged Results</div>
             <div id="mergedWarnings"></div>
-            <div id="mergedTable"></div>
-            <div class="modal-footer" style="justify-content: flex-start; padding-left: 0;">
-                <button onclick="app.downloadTimer()">💾 Download Timer File</button>
-                <button onclick="app.downloadScan()">💾 Download Scan File</button>
+            <div class="modal-footer" style="justify-content: flex-start;">
+                <button id="downloadTimerBtn" onclick="app.downloadTimer()">💾 Download Timer File</button>
+                <button id="downloadScanBtn" onclick="app.downloadScan()">💾 Download Scan File</button>
                 <button onclick="app.closeModal('mergedModal')">Close</button>
             </div>
+            <div id="mergedTable"></div>
         </div>
     </div>
 
@@ -1282,6 +1476,9 @@
         const app = {
       funnels: [],
       scans: [],
+      scanFiles: [], // Loaded scan files: { name, scans }
+      searchText: '',
+      problemAthletes: new Set(), // Athletes involved in a duplicate or token clash
       athleteNames: {}, // Storage for athlete ID to name mapping
       pendingEdit: { funnelId: null, index: null, action: null, backup: null },
       pendingRestore: null,
@@ -1356,40 +1553,67 @@
         this.updateFunnelCount();
         this.createDropzones();
         this.setupEventListeners();
+        this.updateWorkflow();
       },
 
+      // Drops the long numbers (athlete ID, timestamp) from a file name for display:
+      // "vv_Scanner_JoBLOGGS_1234567_20250614105700.txt" becomes "vv_Scanner_JoBLOGGS.txt"
+      shortFileName(name) {
+        const short = (name || '').replace(/[_\-\s]*\d{5,}/g, '').replace(/[_\-\s]+(?=\.\w+$)/, '');
+        return /^\W*(\.\w+)?$/.test(short) ? name || '' : short;
+      },
+
+      // Draws the file boxes from what is currently loaded
       createDropzones() {
         const container = document.getElementById('dropzoneContainer');
-        
-        // Add dynamic grid class based on number of dropzones (funnels + 1 scan)
-        const totalDropzones = this.numFunnels + 1;
-        container.className = 'dropzone-grid cols-' + totalDropzones;
+        container.className = 'dropzone-grid cols-' + (this.numFunnels + 1);
         
         let html = '';
-        
-        // Create timer dropzones based on numFunnels
         for (let i = 0; i < this.numFunnels; i++) {
           const funnelId = String.fromCharCode(65 + i); // A, B, C, etc.
-          html += `
-            <div class="dropzone" id="funnel${funnelId}Drop" data-funnel="${funnelId}">
-              <div class="dropzone-content">
+          const funnel = this.funnels.find(f => f.id === funnelId && f.timer.length > 0);
+          let content;
+          if (funnel) {
+            const { timer } = funnel;
+            content = `
+                <strong>✓ Funnel ${funnelId}</strong>
+                <p class="file-name" title="${this.esc(funnel.fileName)}">${this.esc(this.shortFileName(funnel.fileName) || 'Timer file')}</p>
+                <p>${timer.length} times${timer[0].time ? ` (${this.esc(timer[0].time)} - ${this.esc(timer[timer.length - 1].time)})` : ''}</p>
+                <button class="file-btn" data-action="browse">Replace</button>
+                <button class="file-btn" data-action="remove-timer">Remove</button>`;
+          } else {
+            content = `
                 <div class="dropzone-icon">⏱️</div>
                 <strong>Funnel ${funnelId}</strong>
-                <p>Timer file</p>
-              </div>
+                <p>Timer file</p>`;
+          }
+          html += `
+            <div class="dropzone ${funnel ? 'loaded' : ''}" id="funnel${funnelId}Drop" data-funnel="${funnelId}" tabindex="0" aria-label="Funnel ${funnelId} timer file">
+              <div class="dropzone-content">${content}</div>
               <input type="file" id="funnel${funnelId}File" style="display:none" accept=".csv,.txt">
             </div>
           `;
         }
         
-        // Add scan dropzone
+        const hasScans = this.scanFiles.length > 0;
+        // If two short names come out the same, show those files' full names instead
+        const shortNames = this.scanFiles.map(f => this.shortFileName(f.name));
+        const scanNames = this.scanFiles.map((f, i) =>
+          shortNames.filter(n => n === shortNames[i]).length > 1 ? f.name : shortNames[i]);
+        const scanContent = hasScans ? `
+                <strong>✓ Scans (${this.scans.length})</strong>
+                <div class="file-list">${this.scanFiles.map((f, i) => `
+                  <span class="file-name" title="${this.esc(f.name)}">${this.esc(scanNames[i])}</span>
+                  <span class="count">${f.scans.length}</span>
+                  <button class="file-btn" data-action="remove-scan" data-index="${i}" title="Remove this file" aria-label="Remove ${this.esc(f.name)}">×</button>`).join('')}
+                </div>
+                <button class="file-btn" data-action="browse">Add another scan file</button>` : `
+                <div class="dropzone-icon">📋</div>
+                <strong>Scans</strong>
+                <p>Scan file(s)</p>`;
         html += `
-          <div class="dropzone" id="scanDrop">
-            <div class="dropzone-content">
-              <div class="dropzone-icon">📋</div>
-              <strong>Scans</strong>
-              <p>Scan file(s)</p>
-            </div>
+          <div class="dropzone ${hasScans ? 'loaded' : ''}" id="scanDrop" tabindex="0" aria-label="Scan files">
+            <div class="dropzone-content">${scanContent}</div>
             <input type="file" id="scanFile" style="display:none" accept=".txt,.csv" multiple>
           </div>
         `;
@@ -1411,7 +1635,19 @@
           const fileId = id.replace('Drop', 'File');
           const input = document.getElementById(fileId);
 
-          drop.onclick = () => !drop.classList.contains('disabled') && input.click();
+          drop.onclick = (e) => {
+            if (e.target === input) return;
+            const { action, index } = e.target.dataset;
+            if (action === 'remove-timer') this.removeTimerFile(drop.dataset.funnel);
+            else if (action === 'remove-scan') this.removeScanFile(parseInt(index));
+            else input.click();
+          };
+          drop.onkeydown = (e) => {
+            if (e.target === drop && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              input.click();
+            }
+          };
           
           drop.ondragover = (e) => {
             e.preventDefault();
@@ -1441,6 +1677,10 @@
 
       setupEventListeners() {
         document.getElementById('createBtn').onclick = () => this.createFunnels();
+        document.getElementById('rebuildConfirm').onclick = () => {
+          this.closeModal('rebuildModal');
+          this.reopenSetup();
+        };
         document.getElementById('viewMergedBtn').onclick = () => this.viewMerged();
         document.getElementById('viewStatsBtn').onclick = () => this.viewStats();
         document.getElementById('exportBtn').onclick = () => this.exportSession();
@@ -1454,86 +1694,87 @@
           document.getElementById(id).oninput = () => this.validateSwap();
         });
         
+        ['moveStart', 'moveEnd', 'moveTarget'].forEach(id => {
+          document.getElementById(id).oninput = () => this.validateMove();
+        });
+        document.getElementById('moveConfirm').onclick = () => this.confirmMove();
+        
         document.getElementById('reverseConfirm').onclick = () => this.confirmReverse();
         document.getElementById('swapConfirm').onclick = () => this.confirmSwap();
         
-        // Close action popups when clicking outside
+        document.getElementById('searchBox').oninput = (e) => {
+          this.searchText = e.target.value;
+          this.applyView();
+        };
+        window.addEventListener('resize', () => this.updateStickyOffsets());
+        document.addEventListener('keydown', (e) => this.handleKey(e));
+        
+        // Close the row menu when clicking elsewhere
         document.addEventListener('click', (e) => {
-          if (!e.target.closest('.action-buttons')) {
-            document.querySelectorAll('.action-popup.active').forEach(popup => {
-              popup.classList.remove('active');
-            });
-          }
+          // Save/Cancel stays open until the edit is finished
+          if (!this.pendingEdit.funnelId && !e.target.closest('.action-buttons')) this.closeRowMenu();
         });
       },
 
       async handleFiles(files, dropId) {
-        // Clear saved session when starting fresh upload
-        if (!this.funnelsCreated) {
-          this.clearSession();
-        }
+        if (this.funnelsCreated) return; // files can only change during set-up
         
-        // Validate and process files
-        let validFileCount = 0;
+        // The previously saved session is kept until new funnels are created,
+        // so it can still be restored if these files were loaded by mistake.
+        const invalid = [];
+        const repeated = [];
         
-        for (let file of files) {
+        for (const file of [...files]) {
           const text = await file.text();
           
-          // Validate file format
-          let isValid = false;
           if (dropId === 'scanDrop') {
-            isValid = this.validateScanFile(text);
-          } else if (dropId.startsWith('funnel') && dropId.endsWith('Drop')) {
-            isValid = this.validateTimerFile(text);
-          }
-          
-          if (!isValid) {
-            // Show puff animation and error message
-            this.showInvalidFileAnimation(dropId, file.name);
-            continue; // Skip this file
-          }
-          
-          validFileCount++;
-          
-          // Process valid file
-          
-          if (dropId.startsWith('funnel') && dropId.endsWith('Drop')) {
+            const scans = this.validateScanFile(text) ? this.parseScan(text) : [];
+            const content = JSON.stringify(scans);
+            if (scans.length === 0) {
+              invalid.push(file.name);
+            } else if (this.scanFiles.some(f => JSON.stringify(f.scans) === content)) {
+              repeated.push(`${file.name} has the same contents as a scan file that is already loaded, so it was not added again.`);
+            } else {
+              this.scanFiles.push({ name: file.name, scans });
+            }
+          } else {
             const funnelId = dropId.match(/funnel([A-Z])Drop/)[1];
-            const timer = this.parseTimer(text);
-            
-            // Find or create funnel entry
-            let funnel = this.funnels.find(f => f.id === funnelId);
-            if (!funnel) {
-              funnel = { id: funnelId, timer: [], data: [], original: [], startPos: 1 };
-              this.funnels.push(funnel);
+            const timer = this.validateTimerFile(text) ? this.parseTimer(text) : [];
+            const content = JSON.stringify(timer);
+            const same = this.funnels.find(f => f.id !== funnelId && JSON.stringify(f.timer) === content);
+            if (timer.length === 0) {
+              invalid.push(file.name);
+            } else if (same) {
+              repeated.push(`${file.name} has the same times as the file loaded for Funnel ${same.id}, so it was not added to Funnel ${funnelId}.`);
+            } else {
+              this.funnels = this.funnels.filter(f => f.id !== funnelId);
+              this.funnels.push({ id: funnelId, fileName: file.name, timer, data: [], original: [], startPos: 1 });
               this.funnels.sort((a, b) => a.id.localeCompare(b.id));
             }
-            funnel.timer = timer;
-            
-            // Get time range if we have times
-            let timeRangeHtml = '';
-            if (timer.length > 0 && timer[0].time) {
-              const firstTime = timer[0].time;
-              const lastTime = timer[timer.length - 1].time;
-              timeRangeHtml = `<p style="font-size: 0.9em; color: #666;">Times ${firstTime} - ${lastTime}</p>`;
-            }
-            
-            document.getElementById(`funnel${funnelId}Drop`).innerHTML = 
-              `<div class="dropzone-content"><strong>✓ ${file.name}</strong><p>${timer.length} records</p>${timeRangeHtml}</div>`;
-          } else if (dropId === 'scanDrop') {
-            this.scans = this.scans.concat(this.parseScan(text));
           }
         }
         
-        // Update scan file counter with only valid files
-        if (dropId === 'scanDrop' && validFileCount > 0) {
-          if (!this.scanFilesCount) this.scanFilesCount = 0;
-          this.scanFilesCount += validFileCount;
-          
-          document.getElementById('scanDrop').innerHTML = 
-            `<div class="dropzone-content"><strong>✓ ${this.scanFilesCount} file(s)</strong><p>${this.scans.length} scans</p></div>`;
-        }
-        
+        this.filesChanged();
+        invalid.forEach(name => this.showInvalidFileAnimation(dropId, name));
+        if (repeated.length > 0) this.showAlert('File Already Loaded', repeated.join(' '));
+      },
+
+      removeTimerFile(funnelId) {
+        this.funnels = this.funnels.filter(f => f.id !== funnelId);
+        this.filesChanged();
+      },
+
+      removeScanFile(index) {
+        this.scanFiles.splice(index, 1);
+        this.filesChanged();
+      },
+
+      // Updates everything that depends on the loaded files
+      filesChanged() {
+        this.scans = this.scanFiles.flatMap(f => f.scans);
+        const dated = this.scans.find(s => s.datetime);
+        this.eventDate = dated ? dated.datetime.split(' ')[0] : null;
+        this.createDropzones();
         this.updateStats();
         this.checkReady();
       },
@@ -1678,15 +1919,6 @@
             // Capture original datetime if available (parts[2])
             const datetime = parts.length >= 3 ? parts[2].trim() : '';
             
-            // Store event date if we haven't already and this is a valid datetime
-            if (datetime && !this.eventDate) {
-              // Parse datetime format: "DD/MM/YYYY HH:MM" or similar
-              const datePart = datetime.split(' ')[0]; // Get just the date part
-              if (datePart) {
-                this.eventDate = datePart;
-              }
-            }
-            
             data.push({
               athlete: parts[0].trim(),
               pnumber: pnum,
@@ -1742,28 +1974,23 @@
       },
 
       checkReady() {
-        const hasTimer = this.funnels.some(f => f.timer.length > 0);
-        const hasScans = this.scans.length > 0;
+        const ready = this.funnels.some(f => f.timer.length > 0) && this.scans.length > 0;
+        document.getElementById('controls').style.display = ready ? 'block' : 'none';
         
-        if (hasTimer && hasScans) {
-          document.getElementById('controls').style.display = 'block';
+        if (ready) {
           this.createStartInputs();
           
-          // Only disable dropzones that have data
+          const missing = [];
           for (let i = 0; i < this.numFunnels; i++) {
             const funnelId = String.fromCharCode(65 + i);
-            const funnel = this.funnels.find(f => f.id === funnelId);
-            const drop = document.getElementById(`funnel${funnelId}Drop`);
-            
-            // Only disable if this funnel has timer data
-            if (drop && funnel && funnel.timer.length > 0) {
-              drop.classList.add('disabled');
-            }
+            if (!this.funnels.some(f => f.id === funnelId)) missing.push(funnelId);
           }
-          
-          // Always disable scan dropzone when we have scans
-          document.getElementById('scanDrop').classList.add('disabled');
+          const warning = document.getElementById('missingFunnelWarning');
+          warning.style.display = missing.length > 0 ? 'block' : 'none';
+          warning.textContent = `⚠️ No timer file is loaded for Funnel ${missing.join(', ')}. ` +
+            'Its finishers will be left out or put in the wrong funnel. Only continue if that funnel was not used.';
         }
+        this.updateWorkflow();
       },
 
       createStartInputs() {
@@ -1787,9 +2014,7 @@
         container.innerHTML = html;
         
         // Show warning if there are multiple funnels (i.e., start positions to verify)
-        if (this.funnels.length > 1 && warningDiv) {
-          warningDiv.style.display = 'block';
-        }
+        warningDiv.style.display = this.funnels.length > 1 ? 'block' : 'none';
         
         // Show additional warning if small gaps were detected
         const smallGapWarningDiv = document.getElementById('smallGapWarning');
@@ -1810,10 +2035,6 @@
         const btnText = this.funnels.length === 1 ? 'Create Funnel' : 'Create Funnels';
         document.getElementById('createBtn').textContent = btnText;
         
-        const viewBtnText = this.funnels.length === 1 ? 
-          '⬇️ View Final Funnel for Download' : 
-          '⬇️ View Merged Funnel for Download';
-        document.getElementById('viewMergedBtn').textContent = viewBtnText;
       },
 
       detectFunnelStart(funnelIndex) {
@@ -1869,7 +2090,30 @@
         return 0;
       },
 
+      // Creating funnels again discards all edits, so ask first if there are any
+      // Going back to set-up means the edits will be lost, so ask first if there are any
+      requestReopenSetup() {
+        const hasEdits = this.pendingEdit.funnelId || this.funnels.some(f => f.history && f.history.length > 1);
+        if (hasEdits) this.openModal('rebuildModal');
+        else this.reopenSetup();
+      },
+
+      // Back to the loading step with the files still in place. The autosaved session
+      // is not touched, so it can still be restored until new funnels are created.
+      reopenSetup() {
+        this.funnelsCreated = false;
+        this.pendingEdit = { funnelId: null, index: null, action: null, backup: null };
+        this.funnels.forEach(f => Object.assign(f, { data: [], original: [], history: [], historyIndex: -1, olderChanges: [] }));
+        document.getElementById('funnelContainer').innerHTML = '';
+        this.checkForSavedSession();
+        this.updateFunnelCount();
+        this.filesChanged();
+        window.scrollTo(0, 0);
+      },
+
       createFunnels() {
+        this.pendingEdit = { funnelId: null, index: null, action: null, backup: null };
+        
         // Get start positions from inputs
         for (let i = 1; i < this.funnels.length; i++) {
           const funnel = this.funnels[i];
@@ -1897,15 +2141,11 @@
         this.funnels.forEach(f => {
           f.history = [];
           f.historyIndex = -1;
+          f.olderChanges = [];
         });
         
         // Create funnel UI
         this.createFunnelUI();
-        
-        document.getElementById('viewStatsBtn').style.display = 'inline-block';
-        document.getElementById('viewMergedBtn').style.display = 'inline-block';
-        document.getElementById('downloadSection').style.display = 'block';
-        document.getElementById('exportBtn').style.display = 'inline-block';
         
         // Initialize history with current state for each funnel
         this.funnels.forEach(f => this.saveHistory(f.id, 'Initial state'));
@@ -1914,13 +2154,13 @@
         this.funnelsCreated = true;
         this.updateFunnelCount();
         
-        this.checkDuplicates();
+        // The autosave below replaces any older saved session
+        document.getElementById('restoreBtn').classList.remove('visible');
         
-        // Re-render all funnels to apply duplicate athlete highlighting
-        this.funnels.forEach(f => this.renderFunnel(f.id));
-        
-        // Auto-save after creating funnels
-        this.saveSession();
+        this.clearView();
+        this.updateWorkflow();
+        this.refreshAll();
+        window.scrollTo(0, 0);
       },
 
       createFunnelUI() {
@@ -1942,14 +2182,14 @@
           layoutToggle.style.display = 'none';
         } else if (this.funnels.length === 2) {
           // Show layout toggle for 2 funnels
-          layoutToggle.style.display = 'block';
+          layoutToggle.style.display = 'inline';
           
           if (this.twoFunnelLayout === 'tabbed') {
             // Use tabbed layout
             grid.classList.remove('single-funnel', 'stacked');
             grid.classList.add('tabbed-funnels');
             tabsContainer.style.display = 'flex';
-            document.getElementById('toggleLayoutBtn').textContent = 'Switch to Side-by-Side View';
+            document.getElementById('toggleLayoutBtn').textContent = 'Side-by-Side View';
             
             // Create tabs
             let tabsHtml = '';
@@ -1966,7 +2206,7 @@
             // Use side-by-side layout
             grid.classList.remove('single-funnel', 'stacked', 'tabbed-funnels');
             tabsContainer.style.display = 'none';
-            document.getElementById('toggleLayoutBtn').textContent = 'Switch to Tabbed View';
+            document.getElementById('toggleLayoutBtn').textContent = 'Tabbed View';
           }
         } else {
           // 3+ funnels: use tabbed centered layout
@@ -1999,11 +2239,13 @@
             <div class="funnel-wrapper ${activeClass}" id="funnel${funnel.id}Wrapper">
               <div class="funnel-header">
                 <div class="funnel-title">Funnel ${funnel.id}</div>
+                <div class="funnel-note" id="funnel${funnel.id}Note"></div>
               </div>
               <div class="funnel-controls">
                 <button onclick="app.removeDropped('${funnel.id}')">Remove Dropped Tokens</button>
                 <button onclick="app.reverseTokens('${funnel.id}')">⇵ Reverse Tokens</button>
                 <button onclick="app.swapTokens('${funnel.id}')">⇆ Swap Tokens</button>
+                <button onclick="app.moveTokens('${funnel.id}')">↦ Move Tokens</button>
                 <button id="resetFunnel${funnel.id}" class="danger" onclick="app.resetFunnel('${funnel.id}')">Reset Funnel</button>
               </div>
               <div id="funnel${funnel.id}Table"></div>
@@ -2072,6 +2314,23 @@
           }
         });
         
+        // When a batch of tokens is skipped, later tokens run past the end of the timer file.
+        // Give unscanned tokens up there a blank row too. Without it, everyone after them
+        // moves up too far when the skipped batch is removed. Long gaps are skipped batches
+        // themselves, so they don't need rows.
+        const maxGap = 60;
+        const lastTimed = Math.max(0, ...records.filter(r => r.time).map(r => r.position));
+        const untimed = [...new Set(records.map(r => r.position))].filter(p => p > lastTimed).sort((a, b) => a - b);
+        let previous = lastTimed;
+        untimed.forEach(position => {
+          if (lastTimed > 0 && position - previous - 1 <= maxGap) {
+            for (let p = previous + 1; p < position; p++) {
+              records.push({ position: p, time: '', athlete: '', pnumber: '', datetime: '', reversed: false, swapped: false });
+            }
+          }
+          previous = position;
+        });
+        
         records.sort((a, b) => {
           if (a.time && b.time) return this.timeToSeconds(a.time) - this.timeToSeconds(b.time);
           if (a.time) return -1;
@@ -2082,215 +2341,370 @@
         return records;
       },
 
+      // Returns true (and tells the user) if a row edit is waiting for Save or Cancel
+      blockedByPendingEdit() {
+        const { funnelId, index } = this.pendingEdit;
+        if (!funnelId) return false;
+        
+        const rec = this.getFunnel(funnelId).data[index];
+        this.showAlert('Finish Your Edit First',
+          `There is an unsaved edit in Funnel ${funnelId}${rec ? ` at position ${rec.position}` : ''}. ` +
+          'Save (✓) or cancel (✗) it, then try again.');
+        return true;
+      },
+
+      // Funnel data without any edit that is still waiting for Save or Cancel
+      getCommittedData(funnel) {
+        const { funnelId, index, backup } = this.pendingEdit;
+        if (funnelId !== funnel.id) return funnel.data || [];
+        if (Array.isArray(backup)) return backup;
+        return funnel.data.map((rec, i) => i === index ? backup : rec);
+      },
+
       getFunnel(funnelId) {
         return this.funnels.find(f => f.id === funnelId);
       },
 
       renderFunnel(funnelId) {
         const funnel = this.getFunnel(funnelId);
-        if (!funnel) return;
-        
-        const data = funnel.data;
         const container = document.getElementById(`funnel${funnelId}Table`);
+        if (!funnel || !container) return;
+        
         const isPending = this.pendingEdit.funnelId === funnelId;
-        const pendingIdx = this.pendingEdit.index;
-        const pendingAction = this.pendingEdit.action;
+        const { index: pendingIdx, action } = this.pendingEdit;
+        // Any unsaved edit has to be finished before another row can be edited
+        const locked = this.pendingEdit.funnelId ? 'disabled' : '';
         
-        // Create sticky header bar
-        let html = '<div class="table-header-bar">';
-        html += '<div class="table-header-cell" style="width: 60px;">Pos</div>';
-        html += '<div class="table-header-cell" style="width: 90px;">Time</div>';
-        html += '<div class="table-header-cell" style="width: 115px;">Athlete</div>';
-        html += '<div class="table-header-cell" style="width: 270px; display: flex; align-items: center; justify-content: space-between;">';
-        html += '<span>Name</span>';
-        html += '<span style="display: flex; gap: 4px;">';
-        html += '<button class="history-btn" style="padding: 4px 8px; font-size: 0.75em;" onclick="app.showChanges(\'' + funnelId + '\')" title="View all changes made to this funnel">Show changes</button>';
-        html += '<button id="undo' + funnelId + '" class="history-btn icon-only" disabled onclick="app.undo(\'' + funnelId + '\')" title="Undo">' + this.getIcon('undo') + '</button>';
-        html += '<button id="redo' + funnelId + '" class="history-btn icon-only" disabled onclick="app.redo(\'' + funnelId + '\')" title="Redo">' + this.getIcon('redo') + '</button>';
-        html += '</span>';
-        html += '</div>';
-        html += '<div class="table-header-cell" style="width: 70px; text-align: center;">Actions</div>';
-        html += '</div>';
+        let html = `
+          <div class="table-header-bar">
+            <div class="table-header-cell" style="width: 60px;">Pos</div>
+            <div class="table-header-cell" style="width: 90px;">Time</div>
+            <div class="table-header-cell" style="width: 115px;">Athlete</div>
+            <div class="table-header-cell" style="width: 270px; justify-content: space-between;">
+              <span>Name</span>
+              <span style="display: flex; gap: 4px;">
+                <button class="history-btn" style="padding: 4px 8px; font-size: 0.75em;" onclick="app.showChanges('${funnelId}')" title="View all changes made to this funnel">Show changes</button>
+                <button id="undo${funnelId}" class="history-btn icon-only" disabled onclick="app.undo('${funnelId}')" aria-label="Undo">${this.getIcon('undo')}</button>
+                <button id="redo${funnelId}" class="history-btn icon-only" disabled onclick="app.redo('${funnelId}')" aria-label="Redo">${this.getIcon('redo')}</button>
+              </span>
+            </div>
+            <div class="table-header-cell" style="width: 70px;">Actions</div>
+          </div>
+          <table><tbody>`;
         
-        // Create table without header row
-        html += '<table><tbody>';
-        
-        data.forEach((rec, idx) => {
-          let rowClass = '';
-          if (isPending && idx === pendingIdx) {
-            rowClass = 'pending';
-          } else if (!rec.time) {
-            rowClass = 'missing-time';
-          } else if (!rec.athlete) {
-            rowClass = 'blank-athlete';
-          } else {
-            rowClass = 'complete';
-          }
+        funnel.data.forEach((rec, idx) => {
+          const editing = isPending && idx === pendingIdx;
+          const rowClass = editing ? 'pending' : !rec.time ? 'missing-time' : !rec.athlete ? 'blank-athlete' : 'complete';
           
-          html += `<tr class="${rowClass}">`;
+          // Position, with markers for reversed/swapped/moved
+          const marks = [];
+          if (rec.reversed) marks.push(['⇵', 'pos-reversed', 'Reversed']);
+          if (rec.swapped) marks.push(['⇆', 'pos-swapped', 'Swapped']);
+          if (rec.moved) marks.push(['↦', 'pos-moved', 'Moved']);
+          const posClass = marks.length > 1 ? 'pos-both' : marks.length === 1 ? marks[0][1] : '';
+          const markHtml = marks.map((m, i) => `<span class="marker ${['', 'second', 'third'][i]}">${m[0]}</span>`).join('');
           
-          // Position - add color class based on reversed/swapped state
-          let posClass = '';
-          if (rec.reversed && rec.swapped) {
-            posClass = 'pos-both';
-          } else if (rec.swapped) {
-            posClass = 'pos-swapped';
-          } else if (rec.reversed) {
-            posClass = 'pos-reversed';
-          }
+          // During an insert or delete, show which cells have shifted and which way
+          const shift = (kind) => {
+            if (!isPending) return '';
+            if (action === 'insert' + kind && idx > pendingIdx) return '↓';
+            if (action === 'delete' + kind && idx >= pendingIdx) return '↑';
+            return '';
+          };
+          const timeShift = shift('Time'), athleteShift = shift('Athlete');
+          const arrow = (direction) => direction ? `<span class="arrow">${direction}</span>` : '';
           
-          html += `<td class="${posClass}">`;
-          if (rec.reversed && rec.swapped) {
-            html += '<span class="marker">⇵</span>';
-            html += '<span class="marker second">⇆</span>';
-          } else if (rec.reversed) {
-            html += '<span class="marker">⇵</span>';
-          } else if (rec.swapped) {
-            html += '<span class="marker">⇆</span>';
-          }
-          html += rec.position;
-          html += '</td>';
+          const time = editing && action === 'amendTime'
+            ? `<input type="text" class="edit-input" id="editTime_${idx}" value="${this.esc(rec.time)}" maxlength="8" placeholder="mm:ss" aria-label="Time">`
+            : this.esc(rec.time) + arrow(timeShift);
+          const athlete = editing && action === 'amendAthlete'
+            ? `<input type="text" class="edit-input" id="editAthlete_${idx}" value="${this.esc(rec.athlete)}" maxlength="9" aria-label="Athlete ID">`
+            : this.esc(rec.athlete) + arrow(athleteShift);
           
-          // Time
-          let timeClass = '';
-          if (isPending && pendingAction === 'insertTime' && idx > pendingIdx) {
-            timeClass = 'shifted';
-          } else if (isPending && pendingAction === 'deleteTime' && idx >= pendingIdx) {
-            timeClass = 'shifted';
-          }
+          const duplicate = this.duplicateAthletesList && this.duplicateAthletesList.has(rec.athlete);
+          let name = this.esc(this.lookupAthleteName(rec.athlete));
+          if (editing) name = '<em>Enter to save, Esc to cancel</em>';
           
-          html += `<td class="${timeClass}">`;
-          if (isPending && idx === pendingIdx && pendingAction === 'amendTime') {
-            html += `<input type="text" class="edit-input" id="editTime_${idx}" value="${rec.time}" maxlength="8" placeholder="mm:ss">`;
-          } else {
-            html += rec.time || '&nbsp;';
-            if (isPending && pendingAction === 'insertTime' && idx > pendingIdx) {
-              html += '<span class="arrow">↓</span>';
-            } else if (isPending && pendingAction === 'deleteTime' && idx >= pendingIdx) {
-              html += '<span class="arrow">↑</span>';
-            }
-          }
-          html += '</td>';
+          const button = `<button class="disclosure-btn ${editing ? 'active-edit' : ''}" ${editing ? '' : locked} onclick="app.openRowMenu(event, '${funnelId}', ${idx})" title="${editing ? 'Save/Cancel' : 'Actions'}" aria-label="${editing ? 'Save or cancel' : 'Actions for'} position ${rec.position}">▼</button>`;
           
-          // Athlete
-          let athleteClass = '';
-          if (isPending && pendingAction === 'insertAthlete' && idx > pendingIdx) {
-            athleteClass = 'shifted';
-          } else if (isPending && pendingAction === 'deleteAthlete' && idx >= pendingIdx) {
-            athleteClass = 'shifted';
-          }
-          
-          // Add duplicate athlete highlighting
-          if (this.duplicateAthletesList && this.duplicateAthletesList.has(rec.athlete)) {
-            athleteClass = athleteClass ? athleteClass + ' duplicate-athlete' : 'duplicate-athlete';
-          }
-          
-          html += `<td class="${athleteClass}">`;
-          if (isPending && idx === pendingIdx && pendingAction === 'amendAthlete') {
-            html += `<input type="text" class="edit-input" id="editAthlete_${idx}" value="${rec.athlete}" maxlength="9">`;
-          } else {
-            html += rec.athlete || '&nbsp;';
-            if (isPending && pendingAction === 'insertAthlete' && idx > pendingIdx) {
-              html += '<span class="arrow">↓</span>';
-            } else if (isPending && pendingAction === 'deleteAthlete' && idx >= pendingIdx) {
-              html += '<span class="arrow">↑</span>';
-            }
-          }
-          html += '</td>';
-          
-          // Name (NEW COLUMN)
-          html += '<td>';
-          html += this.lookupAthleteName(rec.athlete);
-          html += '</td>';
-          
-          // Actions
-          html += '<td class="action-buttons">';
-          if (isPending && idx === pendingIdx) {
-            const popupId = `popup_save_${funnelId}_${idx}`;
-            html += `
-              <button class="disclosure-btn active-edit" onclick="app.toggleActionPopup(event, '${popupId}', '${funnelId}', ${idx})" title="Save/Cancel">▼</button>
-              <div class="action-popup" id="${popupId}" style="width: 40px; padding: 3px;">
-                <div class="action-row" style="display: block; margin-bottom: 2px;">
-                  <button class="action-btn" style="background: #10b981; color: white; width: 100%; padding: 4px;" onclick="app.saveEdit('${funnelId}', ${idx})" title="Save">${this.getIcon('check')}</button>
-                </div>
-                <div class="action-row" style="display: block;">
-                  <button class="action-btn" style="background: #ef4444; color: white; width: 100%; padding: 4px;" onclick="app.cancelEdit('${funnelId}')" title="Cancel">${this.getIcon('close')}</button>
-                </div>
-              </div>
-            `;
-          } else {
-            const disabled = isPending ? 'disabled' : '';
-            const popupId = `popup_${funnelId}_${idx}`;
-            html += `
-              <button class="disclosure-btn" ${disabled} onclick="app.toggleActionPopup(event, '${popupId}', '${funnelId}', ${idx})" title="Actions">▼</button>
-              <div class="action-popup" id="${popupId}">
-                <div class="action-row">
-                  <button class="action-btn" onclick="app.insertAthlete('${funnelId}', ${idx})" title="Insert athlete">${this.getIcon('account-plus')}</button>
-                  <button class="action-btn" onclick="app.deleteAthlete('${funnelId}', ${idx})" title="Delete athlete">${this.getIcon('account-minus')}</button>
-                  <button class="action-btn" onclick="app.amendAthlete('${funnelId}', ${idx})" title="Edit athlete">${this.getIcon('account-edit')}</button>
-                </div>
-                <div class="action-row">
-                  <button class="action-btn" onclick="app.insertTime('${funnelId}', ${idx})" title="Insert time">${this.getIcon('timer-plus')}</button>
-                  <button class="action-btn" onclick="app.deleteTime('${funnelId}', ${idx})" title="Delete time">${this.getIcon('timer-minus')}</button>
-                  <button class="action-btn" onclick="app.amendTime('${funnelId}', ${idx})" title="Edit time">${this.getIcon('timer-edit')}</button>
-                </div>
-              </div>
-            `;
-          }
-          html += '</td>';
-          
-          html += '</tr>';
+          html += `<tr class="${rowClass}">
+            <td class="${posClass}" title="${marks.map(m => m[2]).join(', ')}">${markHtml}${rec.position}</td>
+            <td class="${timeShift ? 'shifted' : ''}">${time}</td>
+            <td class="${athleteShift ? 'shifted' : ''} ${duplicate ? 'duplicate-athlete' : ''}">${athlete}</td>
+            <td>${name}</td>
+            <td class="action-buttons">${button}</td>
+          </tr>`;
         });
         
-        html += '</tbody></table>';
-        container.innerHTML = html;
+        html += `</tbody></table><div class="no-match" id="noMatch${funnelId}" hidden>No matching rows in this funnel.</div>`;
+        // Redrawing a full table is slow, so leave it alone if nothing in it changed
+        if (container.drawnHtml !== html) {
+          container.innerHTML = html;
+          container.drawnHtml = html;
+        }
+        this.closeRowMenu();
         this.updateResetButtons();
         this.updateHistoryButtons(funnelId);
+        this.applyView();
         
-        // Auto-open Save/Cancel popup if in edit mode
-        if (isPending && pendingIdx !== null) {
+        // With a filter on, starting an edit brings the hidden rows back, so keep the edited row in sight
+        if (isPending && this.isFiltering()) {
+          container.querySelector('tr.pending').scrollIntoView({ block: 'center' });
+        }
+        
+        // The Save/Cancel menu opens by itself on the row being edited
+        if (isPending) {
           setTimeout(() => {
-            const savePopup = document.getElementById(`popup_save_${funnelId}_${pendingIdx}`);
-            if (savePopup) {
-              const button = savePopup.previousElementSibling;
-              if (button) {
-                // Trigger positioning logic
-                const rect = button.getBoundingClientRect();
-                const viewportHeight = window.innerHeight;
-                const spaceBelow = viewportHeight - rect.bottom;
-                const spaceAbove = rect.top;
-                
-                savePopup.classList.remove('above', 'below');
-                if (spaceBelow < 120 && spaceAbove > spaceBelow) {
-                  savePopup.classList.add('above');
-                } else {
-                  savePopup.classList.add('below');
-                }
-                savePopup.classList.add('active');
-              }
-            }
+            const arrow = container.querySelector('.active-edit');
+            if (arrow && !arrow.nextElementSibling) this.showRowMenu(arrow, funnelId, pendingIdx, true);
           }, 10);
         }
         
-        // Calculate and set heights for sticky positioning
-        setTimeout(() => {
-          // Get tabs height if in tabbed view
-          const tabs = document.getElementById('funnelTabs');
-          const tabsHeight = (tabs && tabs.offsetHeight > 0) ? tabs.offsetHeight : 0;
-          document.documentElement.style.setProperty('--tabs-height', `${tabsHeight}px`);
-          
-          // Get controls height
-          const controls = document.querySelector(`#funnel${funnelId}Wrapper .funnel-controls`);
-          if (controls) {
-            const height = controls.offsetHeight;
-            document.documentElement.style.setProperty('--controls-height', `${height}px`);
-          }
-        }, 10);
-        
-        // Auto-save session after any render
-        if (this.funnelsCreated) {
-          this.saveSession();
+        if (this.funnelsCreated) this.queueSave();
+      },
+
+      // Escapes text from files and pasted names before it goes into HTML
+      esc(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+      },
+
+      // Saves once at the end of the current action, however many tables were redrawn
+      queueSave() {
+        if (this.saveQueued) return;
+        this.saveQueued = true;
+        queueMicrotask(() => {
+          this.saveQueued = false;
+          if (this.funnelsCreated) this.saveSession();
+        });
+      },
+
+      // Rechecks for problems, then redraws every funnel with the right highlighting
+      refreshAll() {
+        this.checkDuplicates();
+        this.funnels.forEach(f => this.renderFunnel(f.id));
+      },
+
+      // ---- Finding rows ----
+      isFiltering() {
+        return this.searchText.trim() !== '';
+      },
+
+      // A row with a time but no athlete is an unknown finisher, which is normal
+      isProblemRow(rec) {
+        return (!rec.time && rec.athlete) || this.problemAthletes.has(rec.athlete);
+      },
+
+      matchesSearch(rec) {
+        const text = this.searchText.trim().toLowerCase();
+        if (!text) return true;
+        if (/^p?\d+$/.test(text)) {
+          const digits = text.replace('p', '');
+          return String(rec.position) === digits || (text === digits && digits.length >= 4 && rec.athlete.includes(digits));
         }
+        if (/^a\d+$/.test(text)) return rec.athlete.toLowerCase().startsWith(text);
+        if (/^[\d:]+$/.test(text)) return rec.time.includes(text);
+        return this.lookupAthleteName(rec.athlete).toLowerCase().includes(text);
+      },
+
+      // Shows or hides rows for the search box, and updates the counts
+      applyView() {
+        this.funnels.forEach(funnel => {
+          const rows = document.querySelectorAll(`#funnel${funnel.id}Table tbody tr`);
+          if (rows.length !== funnel.data.length) return; // not drawn yet
+          
+          // Rows shift during an edit, so show them all until it is finished
+          const filtering = this.isFiltering() && this.pendingEdit.funnelId !== funnel.id;
+          let shown = 0, problems = 0;
+          funnel.data.forEach((rec, idx) => {
+            const problem = this.isProblemRow(rec);
+            const visible = !filtering || this.matchesSearch(rec);
+            if (problem) problems++;
+            if (visible) shown++;
+            if (rows[idx].hidden === visible) rows[idx].hidden = !visible;
+          });
+          
+          document.getElementById(`noMatch${funnel.id}`).hidden = shown > 0;
+          const count = filtering ? `${shown} of ${rows.length} rows shown` : `${rows.length} rows`;
+          document.getElementById(`funnel${funnel.id}Note`).textContent = count + (problems > 0 ? `, ${problems} to check` : '');
+          const tab = document.getElementById(`tab${funnel.id}`);
+          if (tab) {
+            tab.textContent = `Funnel ${funnel.id}` +
+              (filtering ? ` (${shown} found)` : problems > 0 ? ` (${problems} to check)` : '');
+          }
+        });
+        this.updateStickyOffsets();
+      },
+
+      clearView() {
+        this.searchText = '';
+        document.getElementById('searchBox').value = '';
+        this.applyView();
+      },
+
+      // Scrolls to a row and highlights it, undoing any filter that hides it
+      goToRow(funnelId, position) {
+        const idx = this.getFunnel(funnelId).data.findIndex(r => r.position === position);
+        const row = document.querySelectorAll(`#funnel${funnelId}Table tbody tr`)[idx];
+        if (!row) return;
+        if (row.hidden) this.clearView();
+        if (!document.getElementById(`funnel${funnelId}Wrapper`).classList.contains('active')) this.switchTab(funnelId);
+        setTimeout(() => {
+          row.scrollIntoView({ block: 'center' });
+          row.classList.remove('flash');
+          void row.offsetWidth; // restart the highlight if it is already running
+          row.classList.add('flash');
+        }, 20);
+      },
+
+      rowLink(funnelId, position) {
+        return `<button class="row-link" onclick="app.goToRow('${funnelId}', ${position})">position ${position}</button>`;
+      },
+
+      showIssues() {
+        const panel = document.getElementById('issuesPanel');
+        panel.open = true;
+        window.scrollTo(0, panel.getBoundingClientRect().top + window.scrollY - document.getElementById('toolbar').offsetHeight - 8);
+      },
+
+      // ---- Page state ----
+      updateWorkflow(step) {
+        document.body.classList.toggle('created', this.funnelsCreated);
+        const ready = document.getElementById('controls').style.display !== 'none';
+        const current = step || (this.funnelsCreated ? 3 : ready ? 2 : 1);
+        document.querySelectorAll('#steps li').forEach((li, i) => {
+          li.className = i + 1 < current ? 'done' : i + 1 === current ? 'current' : '';
+          if (i + 1 === current) li.setAttribute('aria-current', 'step');
+          else li.removeAttribute('aria-current');
+        });
+        
+        const times = this.funnels.reduce((sum, f) => sum + f.timer.length, 0);
+        const starts = this.funnels.slice(1).map(f => `Funnel ${f.id} starts at ${f.startPos}`);
+        document.getElementById('setupSummary').textContent = [
+          `${this.funnels.length} funnel${this.funnels.length === 1 ? '' : 's'}`,
+          `${times} times`, `${this.scans.length} scans`,
+          ...(this.eventDate ? [this.formatEventDate(this.eventDate)] : []), ...starts
+        ].join(' · ');
+        this.updateNamesStatus();
+        this.updateStickyOffsets();
+      },
+
+      updateNamesStatus() {
+        const count = Object.keys(this.athleteNames).length;
+        document.querySelectorAll('.names-status').forEach(el => {
+          el.textContent = count > 0 ? `✓ ${count} names loaded` : '';
+        });
+      },
+
+      // Stacks the sticky toolbar, tabs, funnel buttons and table heading under each other
+      // Measured once per frame, because reading sizes after every redraw is slow
+      updateStickyOffsets() {
+        if (this.stickyQueued) return;
+        this.stickyQueued = true;
+        requestAnimationFrame(() => {
+          this.stickyQueued = false;
+          if (this.funnelsCreated) this.measureStickyOffsets();
+        });
+      },
+
+      measureStickyOffsets() {
+        const height = (el) => el ? el.offsetHeight : 0;
+        const toolbar = height(document.getElementById('toolbar'));
+        const tabs = height(document.getElementById('funnelTabs'));
+        const controls = height(document.querySelector('.funnel-wrapper.active .funnel-controls'));
+        const root = document.documentElement.style;
+        root.setProperty('--tabs-top', `${toolbar}px`);
+        root.setProperty('--controls-top', `${toolbar + tabs}px`);
+        root.setProperty('--header-top', `${toolbar + tabs + controls}px`);
+      },
+
+      // ---- Keyboard ----
+      handleKey(e) {
+        if (e.repeat || e.isComposing) return;
+        const modals = document.querySelectorAll('.modal.active');
+        const modal = modals[modals.length - 1];
+        const pending = this.pendingEdit.funnelId;
+        
+        if (e.key === 'Escape') {
+          if (modal) {
+            if (modal.id === 'importModal') this.cancelImport();
+            else if (modal.id === 'funnelCountModal') this.cancelFunnelCountChange();
+            else this.closeModal(modal.id);
+          } else if (pending) {
+            this.cancelEdit(pending);
+          } else if (document.getElementById('rowMenu')) {
+            this.closeRowMenu(true);
+          } else {
+            return;
+          }
+          e.preventDefault();
+        } else if (e.key === 'Enter') {
+          const inField = e.target.matches('.edit-input');
+          if (modal) {
+            const confirm = { moveModal: 'moveConfirm', reverseModal: 'reverseConfirm', swapModal: 'swapConfirm' }[modal.id];
+            if (!confirm || !e.target.matches('input')) return;
+            e.preventDefault();
+            document.getElementById(confirm).click(); // does nothing while disabled
+          } else if (pending && (inField || e.target === document.body)) {
+            e.preventDefault();
+            this.saveEdit(pending, this.pendingEdit.index);
+          }
+        }
+      },
+
+      // ---- Row menu ----
+      openRowMenu(event, funnelId, idx) {
+        const button = event.currentTarget;
+        const editing = this.pendingEdit.funnelId === funnelId && this.pendingEdit.index === idx;
+        if (!editing && this.blockedByPendingEdit()) return;
+        
+        const wasOpen = button.nextElementSibling;
+        this.closeRowMenu();
+        if (!wasOpen) {
+          this.showRowMenu(button, funnelId, idx, editing);
+          button.nextElementSibling.querySelector('button').focus({ preventScroll: true });
+        }
+      },
+
+      // There is only ever one menu, added next to the arrow when it is needed
+      showRowMenu(button, funnelId, idx, editing) {
+        const action = (name, icon, title) =>
+          `<button class="action-btn" onclick="app.closeRowMenu(); app.${name}('${funnelId}', ${idx})" title="${title}" aria-label="${title}">${this.getIcon(icon)}</button>`;
+        const menu = document.createElement('div');
+        menu.id = 'rowMenu';
+        menu.className = 'action-popup active';
+        
+        if (editing) {
+          menu.style.cssText = 'width: 40px; padding: 3px;';
+          menu.innerHTML = `
+            <button class="action-btn" style="background: #10b981; width: 100%; padding: 4px; margin: 0 0 2px;" onclick="app.saveEdit('${funnelId}', ${idx})" title="Save (Enter)" aria-label="Save">${this.getIcon('check')}</button>
+            <button class="action-btn" style="background: #ef4444; width: 100%; padding: 4px; margin: 0;" onclick="app.cancelEdit('${funnelId}')" title="Cancel (Esc)" aria-label="Cancel">${this.getIcon('close')}</button>`;
+        } else {
+          menu.innerHTML = `
+            <div class="action-row">
+              ${action('insertAthlete', 'account-plus', 'Insert athlete')}
+              ${action('deleteAthlete', 'account-minus', 'Delete athlete')}
+              ${action('amendAthlete', 'account-edit', 'Edit athlete')}
+            </div>
+            <div class="action-row">
+              ${action('insertTime', 'timer-plus', 'Insert time')}
+              ${action('deleteTime', 'timer-minus', 'Delete time')}
+              ${action('amendTime', 'timer-edit', 'Edit time')}
+            </div>`;
+        }
+        
+        // Open below the arrow, or above it near the bottom of the window
+        const rect = button.getBoundingClientRect();
+        const below = window.innerHeight - rect.bottom;
+        menu.classList.add(below < 120 && rect.top > below ? 'above' : 'below');
+        button.after(menu);
+      },
+
+      closeRowMenu(returnFocus) {
+        const menu = document.getElementById('rowMenu');
+        if (!menu) return;
+        const button = menu.previousElementSibling;
+        menu.remove();
+        if (returnFocus) button.focus({ preventScroll: true });
       },
 
       insertAthlete(funnelId, idx) {
@@ -2305,16 +2719,15 @@
           backup: JSON.parse(JSON.stringify(data))
         };
         
-        const saved = { athlete: data[idx].athlete, pnumber: data[idx].pnumber };
+        const saved = { athlete: data[idx].athlete, pnumber: data[idx].pnumber, datetime: data[idx].datetime };
         data[idx].athlete = '';
         data[idx].pnumber = '';
+        data[idx].datetime = '';
         
         for (let i = idx + 1; i < data.length; i++) {
-          const temp = { athlete: data[i].athlete, pnumber: data[i].pnumber };
-          data[i].athlete = saved.athlete;
-          data[i].pnumber = saved.pnumber;
-          saved.athlete = temp.athlete;
-          saved.pnumber = temp.pnumber;
+          const temp = { athlete: data[i].athlete, pnumber: data[i].pnumber, datetime: data[i].datetime };
+          Object.assign(data[i], saved);
+          Object.assign(saved, temp);
         }
         
         data.push({
@@ -2322,6 +2735,7 @@
           time: '',
           athlete: saved.athlete,
           pnumber: saved.pnumber,
+          datetime: saved.datetime,
           reversed: false,
           swapped: false
         });
@@ -2345,10 +2759,12 @@
         for (let i = idx; i < data.length - 1; i++) {
           data[i].athlete = data[i + 1].athlete;
           data[i].pnumber = data[i + 1].pnumber;
+          data[i].datetime = data[i + 1].datetime;
         }
         
         data[data.length - 1].athlete = '';
         data[data.length - 1].pnumber = '';
+        data[data.length - 1].datetime = '';
         
         this.renderFunnel(funnelId);
       },
@@ -2461,7 +2877,13 @@
         if (this.pendingEdit.action === 'amendAthlete') {
           const input = document.getElementById(`editAthlete_${idx}`);
           if (input) {
-            data[idx].athlete = input.value.trim();
+            const athlete = input.value.trim();
+            if (athlete !== data[idx].athlete) {
+              // Use the new athlete's own scan time if they were scanned
+              const scan = athlete && this.scans.find(s => s.athlete === athlete);
+              if (scan) data[idx].datetime = scan.datetime;
+            }
+            data[idx].athlete = athlete;
           }
         } else if (this.pendingEdit.action === 'amendTime') {
           const input = document.getElementById(`editTime_${idx}`);
@@ -2584,13 +3006,7 @@
         this.saveHistory(funnelId, desc);
         
         this.pendingEdit = { funnelId: null, index: null, action: null, backup: null };
-        this.renderFunnel(funnelId);
-        
-        // Update duplicate warnings after edit
-        this.checkDuplicates();
-        
-        // Re-render all funnels to update duplicate highlighting
-        this.funnels.forEach(f => this.renderFunnel(f.id));
+        this.refreshAll();
       },
 
       showInvalidTimeModal() {
@@ -2611,7 +3027,7 @@
         }
         
         this.pendingEdit = { funnelId: null, index: null, action: null, backup: null };
-        this.renderFunnel(funnelId);
+        this.refreshAll();
       },
 
       getPreviousTime(data, idx) {
@@ -2666,6 +3082,7 @@
       },
 
       removeDropped(funnelId) {
+        if (this.blockedByPendingEdit()) return;
         const funnel = this.getFunnel(funnelId);
         const data = funnel.data;
         const groups = this.findDroppedGroups(data);
@@ -2679,40 +3096,98 @@
         this.pendingDroppedGroups = groups;
         this.pendingDroppedFunnelId = funnelId;
         
-        let msg = '<p>Select which groups of dropped tokens to remove:</p>';
+        let msg = '<p>Select which groups of dropped tokens to remove. If someone next to a gap did not scan, correct the start or end so their token is kept.</p>';
         msg += '<div style="margin: 15px 0;">';
         groups.forEach((g, idx) => {
-          msg += `<div style="margin: 8px 0;">`;
-          msg += `<label style="display: flex; align-items: center; cursor: pointer;">`;
-          msg += `<input type="checkbox" id="droppedGroup${idx}" checked style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;">`;
-          msg += `<span>Positions ${g.start}-${g.end} (${g.count} tokens)</span>`;
-          msg += `</label>`;
+          msg += `<div class="dropped-row">`;
+          msg += `<input type="checkbox" id="droppedGroup${idx}" checked aria-label="Remove group ${idx + 1}">`;
+          msg += `<label for="droppedGroup${idx}">Positions</label>`;
+          msg += `<input type="number" id="droppedStart${idx}" value="${g.start}" aria-label="Group ${idx + 1} start">`;
+          msg += `<span>to</span>`;
+          msg += `<input type="number" id="droppedEnd${idx}" value="${g.end}" aria-label="Group ${idx + 1} end">`;
+          msg += `<span id="droppedCount${idx}"></span>`;
           msg += `</div>`;
         });
-        msg += '</div>';
+        msg += '</div><div id="droppedPreview" class="move-preview" aria-live="polite"></div>';
         
         document.getElementById('removeDroppedMessage').innerHTML = msg;
+        document.getElementById('removeDroppedMessage').oninput = () => this.validateDropped();
         document.getElementById('removeDroppedConfirm').onclick = () => this.confirmRemoveDropped();
+        this.validateDropped();
         this.openModal('removeDroppedModal');
+      },
+
+      // Reads the ticked groups with any corrected start/end. Returns { groups, error }.
+      readDroppedGroups() {
+        const data = this.getFunnel(this.pendingDroppedFunnelId).data;
+        const first = data[0].position;
+        const last = data[data.length - 1].position;
+        const groups = [];
+        let error = '';
+        
+        this.pendingDroppedGroups.forEach((g, idx) => {
+          const countEl = document.getElementById(`droppedCount${idx}`);
+          countEl.textContent = '';
+          const start = Number(document.getElementById(`droppedStart${idx}`).value);
+          const end = Number(document.getElementById(`droppedEnd${idx}`).value);
+          const valid = Number.isInteger(start) && Number.isInteger(end) && start >= first && end <= last && start <= end;
+          if (valid) countEl.textContent = `(${end - start + 1} token${end === start ? '' : 's'})`;
+          if (!document.getElementById(`droppedGroup${idx}`).checked) return;
+          if (!valid) {
+            error = error || `Enter a start and end between ${first} and ${last}, with the start first.`;
+            return;
+          }
+          const startIdx = start - first;
+          const count = end - start + 1;
+          const scanned = data.slice(startIdx, startIdx + count).find(rec => rec.athlete);
+          if (scanned) {
+            error = error || `Position ${scanned.position} has an athlete (${scanned.athlete}), so it can't be removed as a dropped token.`;
+            return;
+          }
+          if (groups.some(o => start <= o.end && end >= o.start)) {
+            error = error || 'Two of the groups overlap.';
+            return;
+          }
+          groups.push({ start, end, startIdx, count });
+        });
+        return { groups, error };
+      },
+
+      validateDropped() {
+        const { groups, error } = this.readDroppedGroups();
+        const preview = document.getElementById('droppedPreview');
+        document.getElementById('removeDroppedConfirm').disabled = !!error || groups.length === 0;
+        if (error) {
+          preview.textContent = error;
+          return;
+        }
+        if (groups.length === 0) {
+          preview.textContent = 'No groups selected.';
+          return;
+        }
+        
+        const data = this.getFunnel(this.pendingDroppedFunnelId).data;
+        const times = data.filter(rec => rec.time).length;
+        let lastScanned = data.length;
+        while (lastScanned > 0 && !data[lastScanned - 1].athlete) lastScanned--;
+        const removedBefore = groups.filter(g => g.startIdx < lastScanned).reduce((sum, g) => sum + g.count, 0);
+        const tokens = lastScanned - removedBefore;
+        const diff = tokens - times;
+        let text = `After removing: ${tokens} tokens up to the last one scanned, and ${times} times. `;
+        if (diff === 0) {
+          text += 'These match.';
+        } else if (diff < 0) {
+          text += `That is ${-diff} more time${diff === -1 ? '' : 's'} than tokens. The last finishers may not have scanned, the timer may have extra clicks, or too many tokens are being removed.`;
+        } else {
+          text += `That is ${diff} more token${diff === 1 ? '' : 's'} than times. The timer may have missed clicks, or too few tokens are being removed.`;
+        }
+        preview.textContent = text;
       },
 
       confirmRemoveDropped() {
         const funnelId = this.pendingDroppedFunnelId;
-        const allGroups = this.pendingDroppedGroups;
-        
-        // Get selected groups
-        const selectedGroups = [];
-        allGroups.forEach((g, idx) => {
-          const checkbox = document.getElementById(`droppedGroup${idx}`);
-          if (checkbox && checkbox.checked) {
-            selectedGroups.push(g);
-          }
-        });
-        
-        if (selectedGroups.length === 0) {
-          this.closeModal('removeDroppedModal');
-          return;
-        }
+        const { groups: selectedGroups, error } = this.readDroppedGroups();
+        if (error || selectedGroups.length === 0) return;
         
         const funnel = this.getFunnel(funnelId);
         const data = funnel.data;
@@ -2726,13 +3201,18 @@
           for (let i = g.startIdx; i < data.length - g.count; i++) {
             data[i].athlete = data[i + g.count].athlete;
             data[i].pnumber = data[i + g.count].pnumber;
+            data[i].datetime = data[i + g.count].datetime;
           }
           // Clear bottom rows
           for (let i = data.length - g.count; i < data.length; i++) {
             data[i].athlete = '';
             data[i].pnumber = '';
+            data[i].datetime = '';
           }
         });
+        
+        // Rows left with neither a time nor an athlete are no longer needed
+        while (data.length > 0 && !data[data.length - 1].time && !data[data.length - 1].athlete) data.pop();
         
         // Build detailed description
         let desc = 'Remove dropped tokens: ';
@@ -2744,18 +3224,10 @@
         }
         
         this.saveHistory(funnelId, desc);
-        this.renderFunnel(funnelId);
         this.closeModal('removeDroppedModal');
-        
-        // Clear pending data
         this.pendingDroppedGroups = null;
         this.pendingDroppedFunnelId = null;
-        
-        // Update duplicate warnings after removing dropped tokens
-        this.checkDuplicates();
-        
-        // Re-render all funnels to update duplicate highlighting
-        this.funnels.forEach(f => this.renderFunnel(f.id));
+        this.refreshAll();
       },
 
       findDroppedGroups(data) {
@@ -2785,6 +3257,7 @@
       },
 
       reverseTokens(funnelId) {
+        if (this.blockedByPendingEdit()) return;
         this.currentFunnelId = funnelId;
         document.getElementById('reverseStart').value = '';
         document.getElementById('reverseEnd').value = '';
@@ -2822,6 +3295,7 @@
         while (left < right) {
           [data[left].athlete, data[right].athlete] = [data[right].athlete, data[left].athlete];
           [data[left].pnumber, data[right].pnumber] = [data[right].pnumber, data[left].pnumber];
+          [data[left].datetime, data[right].datetime] = [data[right].datetime, data[left].datetime];
           left++;
           right--;
         }
@@ -2854,17 +3328,12 @@
         }
         
         this.saveHistory(this.currentFunnelId, desc);
-        this.renderFunnel(this.currentFunnelId);
         this.closeModal('reverseModal');
-        
-        // Update duplicate warnings after reverse
-        this.checkDuplicates();
-        
-        // Re-render all funnels to update duplicate highlighting
-        this.funnels.forEach(f => this.renderFunnel(f.id));
+        this.refreshAll();
       },
 
       swapTokens(funnelId) {
+        if (this.blockedByPendingEdit()) return;
         this.currentFunnelId = funnelId;
         document.getElementById('swapStart').value = '';
         document.getElementById('swapEnd').value = '';
@@ -2913,6 +3382,7 @@
           const targetI = targetIdx + (i - startIdx);
           [data[i].athlete, data[targetI].athlete] = [data[targetI].athlete, data[i].athlete];
           [data[i].pnumber, data[targetI].pnumber] = [data[targetI].pnumber, data[i].pnumber];
+          [data[i].datetime, data[targetI].datetime] = [data[targetI].datetime, data[i].datetime];
           
           data[i].swapped = true;
           data[targetI].swapped = true;
@@ -2945,14 +3415,107 @@
         }
         
         this.saveHistory(this.currentFunnelId, desc);
-        this.renderFunnel(this.currentFunnelId);
         this.closeModal('swapModal');
+        this.refreshAll();
+      },
+
+      moveTokens(funnelId) {
+        if (this.blockedByPendingEdit()) return;
+        this.currentFunnelId = funnelId;
+        ['moveStart', 'moveEnd', 'moveTarget'].forEach(id => document.getElementById(id).value = '');
+        this.validateMove();
+        this.openModal('moveModal');
+        document.getElementById('moveStart').focus();
+      },
+
+      /**
+       * Works out a block move from the form. Returns { error } or the row ranges involved.
+       * The affected rows are from..to. Within them, the block and the athletes it jumps
+       * over change places, each keeping its own order. Rows outside are untouched.
+       */
+      planMove() {
+        const [start, end, target] = ['moveStart', 'moveEnd', 'moveTarget']
+          .map(id => parseInt(document.getElementById(id).value));
+        const data = this.getFunnel(this.currentFunnelId).data;
+        const positions = data.map(r => r.position);
+        const first = Math.min(...positions), last = Math.max(...positions);
         
-        // Update duplicate warnings after swap
-        this.checkDuplicates();
+        if ([start, end, target].some(isNaN)) return { error: 'Fill in all three boxes to see what will happen.' };
+        if (end < start) return { error: 'Block End must not be before Block Start.' };
         
-        // Re-render all funnels to update duplicate highlighting
-        this.funnels.forEach(f => this.renderFunnel(f.id));
+        const startIdx = positions.indexOf(start);
+        const endIdx = positions.indexOf(end);
+        const targetIdx = target === last + 1 ? data.length : positions.indexOf(target);
+        
+        if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
+          return { error: `The block must be within this funnel (positions ${first}-${last}).` };
+        }
+        if (targetIdx === -1) {
+          return { error: `The insert position must be between ${first} and ${last + 1}.` };
+        }
+        if (targetIdx >= startIdx && targetIdx <= endIdx + 1) {
+          return { error: 'The block is already there. Choose an insert position outside the block.' };
+        }
+        
+        const size = endIdx - startIdx + 1;
+        const earlier = targetIdx < startIdx;
+        const from = earlier ? targetIdx : startIdx;
+        const to = earlier ? endIdx : targetIdx - 1;
+        return {
+          start, end, target, startIdx, endIdx, size, earlier, from, to,
+          newStartIdx: earlier ? from : to - size + 1
+        };
+      },
+
+      validateMove() {
+        const plan = this.planMove();
+        const preview = document.getElementById('movePreview');
+        document.getElementById('moveConfirm').disabled = !!plan.error;
+        
+        if (plan.error) {
+          preview.textContent = plan.error;
+          return;
+        }
+        
+        const data = this.getFunnel(this.currentFunnelId).data;
+        const range = (a, b) => a === b ? `${data[a].position}` : `${data[a].position}-${data[b].position}`;
+        const { startIdx, endIdx, size, earlier, from, to, newStartIdx } = plan;
+        const others = earlier ? [from, startIdx - 1] : [endIdx + 1, to];
+        const othersNew = earlier ? [from + size, to] : [from, to - size];
+        
+        preview.innerHTML = `<strong>${range(startIdx, endIdx)}</strong> (${size} token${size === 1 ? '' : 's'}) will move to ` +
+          `<strong>${range(newStartIdx, newStartIdx + size - 1)}</strong><br>` +
+          `<strong>${range(...others)}</strong> will shift to <strong>${range(...othersNew)}</strong><br>` +
+          (from === 0 && to === data.length - 1
+            ? 'This changes every position in the funnel.'
+            : 'All other positions stay the same.');
+      },
+
+      confirmMove() {
+        const plan = this.planMove();
+        if (plan.error) return;
+        
+        const data = this.getFunnel(this.currentFunnelId).data;
+        const { start, end, target, startIdx, endIdx, size, earlier, from, to, newStartIdx } = plan;
+        
+        // Everything that belongs to the athlete travels; position and time stay with the row
+        const rows = data.map(({ athlete, pnumber, datetime, reversed, swapped, moved }) =>
+          ({ athlete, pnumber, datetime, reversed, swapped, moved }));
+        const block = rows.slice(startIdx, endIdx + 1).map(r => ({ ...r, moved: true }));
+        const reordered = earlier
+          ? [...block, ...rows.slice(from, startIdx)]
+          : [...rows.slice(endIdx + 1, to + 1), ...block];
+        reordered.forEach((values, i) => Object.assign(data[from + i], values));
+        
+        const label = (rec) => [rec.athlete, this.lookupAthleteName(rec.athlete)].filter(Boolean).join(' ');
+        const ends = [label(block[0]), label(block[size - 1])].filter(Boolean);
+        const newRange = `${data[newStartIdx].position}-${data[newStartIdx + size - 1].position}`;
+        let desc = `Move tokens ${start}-${end} to before position ${target} (now at ${newRange})`;
+        if (ends.length > 0) desc += ` (${[...new Set(ends)].join(' to ')})`;
+        
+        this.saveHistory(this.currentFunnelId, desc);
+        this.closeModal('moveModal');
+        this.refreshAll();
       },
 
       resetFunnel(funnelId) {
@@ -2975,19 +3538,15 @@
         this.saveHistory(this.currentFunnelId, 'Initial state');
         
         this.pendingEdit = { funnelId: null, index: null, action: null, backup: null };
-        this.renderFunnel(this.currentFunnelId);
+        funnel.olderChanges = [];
         this.closeModal('resetModal');
-        
-        // Update duplicate warnings after reset
-        this.checkDuplicates();
-        
-        // Re-render all funnels to update duplicate highlighting
-        this.funnels.forEach(f => this.renderFunnel(f.id));
+        this.refreshAll();
       },
 
       viewMerged() {
+        if (this.blockedByPendingEdit()) return;
         const merged = [];
-        this.funnels.forEach(f => merged.push(...f.data));
+        this.funnels.forEach(f => merged.push(...f.data.filter(r => r.time || r.athlete)));
         
         merged.sort((a, b) => {
           if (a.time && b.time) return this.timeToSeconds(a.time) - this.timeToSeconds(b.time);
@@ -2996,50 +3555,72 @@
           return a.position - b.position;
         });
         
-        merged.forEach((rec, idx) => rec.finalPosition = idx + 1);
-        
         document.getElementById('mergedModalTitle').textContent = 
           this.funnels.length === 1 ? 'Modified Funnel' : 'Merged Results';
         
-        let warnings = '';
-        const missingTime = merged.filter(r => !r.time).length;
-        const missingAthlete = merged.filter(r => !r.athlete).length;
-        
-        if (missingTime > 0 || missingAthlete > 0) {
-          warnings = '<div class="alert alert-warning">';
-          if (missingTime > 0) warnings += `⚠️ ${missingTime} records missing times<br>`;
-          if (missingAthlete > 0) warnings += `⚠️ ${missingAthlete} records missing athletes`;
-          warnings += '</div>';
-        }
-        
-        document.getElementById('mergedWarnings').innerHTML = warnings;
+        this.checkDuplicates();
+        this.renderDownloadCheck(merged);
         
         let html = '<table><thead><tr><th>Final Pos</th><th>Time</th><th>Athlete</th><th>Name</th><th>Original Pos</th></tr></thead><tbody>';
-        
-        merged.forEach(rec => {
+        merged.forEach((rec, idx) => {
           const rowClass = !rec.time ? 'missing-time' : !rec.athlete ? 'blank-athlete' : 'complete';
-          
-          // Check if athlete is a duplicate
-          const athleteClass = (this.duplicateAthletesList && this.duplicateAthletesList.has(rec.athlete)) ? 'duplicate-athlete' : '';
-          
-          // Get athlete name
-          const athleteName = this.lookupAthleteName(rec.athlete);
-          
+          const duplicate = this.duplicateAthletesList.has(rec.athlete);
           html += `<tr class="${rowClass}">
-            <td>P${rec.finalPosition}</td>
-            <td>${rec.time}</td>
-            <td class="${athleteClass}">${rec.athlete}</td>
-            <td>${athleteName || ''}</td>
+            <td>P${idx + 1}</td>
+            <td>${this.esc(rec.time)}</td>
+            <td class="${duplicate ? 'duplicate-athlete' : ''}">${this.esc(rec.athlete)}</td>
+            <td>${this.esc(this.lookupAthleteName(rec.athlete))}</td>
             <td>${rec.position}</td>
           </tr>`;
         });
-        
         html += '</tbody></table>';
         
         document.getElementById('mergedTable').innerHTML = html;
         this.openModal('mergedModal');
+        document.getElementById('mergedTable').scrollTop = 0;
+        this.updateWorkflow(4);
         
         this.mergedData = merged;
+      },
+
+      // Compares what was loaded with what is about to be downloaded. If anything
+      // doesn't match, the download buttons wait until the user confirms.
+      renderDownloadCheck(merged) {
+        const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+        const loaded = this.funnels.reduce((sum, f) => sum + f.timer.length, 0);
+        const timed = merged.filter(r => r.time).length;
+        const scanned = new Set(this.scans.map(s => s.athlete).filter(Boolean));
+        const present = new Set(merged.map(r => r.athlete).filter(Boolean));
+        const found = [...scanned].filter(a => present.has(a)).length;
+        const added = [...present].filter(a => !scanned.has(a)).length;
+        const noTime = merged.length - timed;
+        const noAthlete = merged.filter(r => r.time && !r.athlete).length;
+        const difference = timed - loaded;
+        
+        const checks = [
+          [difference === 0, `Times: ${loaded} loaded, ${timed} in the results` +
+            (difference ? ` (${Math.abs(difference)} ${difference < 0 ? 'fewer' : 'more'})` : '')],
+          [found === scanned.size, `Athletes: ${scanned.size} scanned, ${found} of them in the results` +
+            (added ? `, plus ${added} added by hand` : '')]
+        ];
+        if (noTime) checks.push([false, `${plural(noTime, 'position')} without a time (placed at the end)`]);
+        if (noAthlete) checks.push([true, `${plural(noAthlete, 'unknown athlete')} (a time but no athlete ID)`]);
+        if (this.clashCount) checks.push([false, `${plural(this.clashCount, 'duplicate or token clash').replace('clashs', 'clashes')} to check`]);
+        
+        const allGood = checks.every(([ok]) => ok);
+        document.getElementById('mergedWarnings').innerHTML = `
+          <div class="alert ${allGood ? 'alert-success' : 'alert-warning'}" style="margin: 0; padding: 10px 14px;">
+            <ul class="check-list">${checks.map(([ok, text]) => `<li>${ok ? '✓' : '⚠️'} ${text}</li>`).join('')}</ul>
+            ${allGood ? '' : `<label style="display: block; margin-top: 8px; font-weight: 600; cursor: pointer;">
+              <input type="checkbox" id="downloadConfirm" onchange="app.allowDownload(this.checked)">
+              I've checked these and want to download</label>`}
+          </div>`;
+        this.allowDownload(allGood);
+      },
+
+      allowDownload(allowed) {
+        document.getElementById('downloadTimerBtn').disabled = !allowed;
+        document.getElementById('downloadScanBtn').disabled = !allowed;
       },
 
       downloadTimer() {
@@ -3063,10 +3644,12 @@
                        now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
         
         let content = '';
+        let lastDatetime = (this.mergedData.find(r => r.datetime) || {}).datetime;
         this.mergedData.forEach((rec, idx) => {
           if (rec.athlete) {
-            // Use original datetime if preserved, otherwise use default
-            const datetime = rec.datetime || defaultDateStr;
+            // Athletes added by hand have no scan time, so use the previous athlete's
+            const datetime = rec.datetime || lastDatetime || defaultDateStr;
+            lastDatetime = datetime;
             content += `${rec.athlete},P${idx + 1},${datetime}\n`;
           }
         });
@@ -3084,262 +3667,118 @@
         URL.revokeObjectURL(url);
       },
 
+      // Finds everything that needs checking and lists it above the tables
       checkDuplicates() {
-        // Get all current funnel data
-        const allFunnelData = [];
-        this.funnels.forEach(f => allFunnelData.push(...f.data));
+        // Where each athlete currently is
+        const places = {}; // athlete -> [{ funnelId, position }]
+        const noTime = []; // unknown athletes are normal, so only missing times are listed
+        this.funnels.forEach(f => f.data.forEach(rec => {
+          if (!rec.time && rec.athlete) noTime.push({ funnelId: f.id, position: rec.position });
+          if (rec.athlete) (places[rec.athlete] = places[rec.athlete] || []).push({ funnelId: f.id, position: rec.position });
+        }));
         
-        // Build map of athletes currently in funnels with their positions
-        const athletePositions = {}; // athlete -> position
-        allFunnelData.forEach(rec => {
-          if (rec.athlete && rec.athlete.trim() !== '') {
-            athletePositions[rec.athlete] = rec.position;
-          }
-        });
+        const label = (athlete) => {
+          const name = this.lookupAthleteName(athlete);
+          return `<strong>${this.esc(athlete)}${name ? ` - ${this.esc(name)}` : ''}</strong>`;
+        };
+        const link = (place) => this.rowLink(place.funnelId, place.position);
+        let html = '';
+        const box = (type, title, body) => html += `<div class="alert alert-${type}"><strong>${title}</strong><br>${body}</div>`;
         
-        // Check scan file for duplicate P-numbers (this is the source of truth for duplicates)
-        const pnumMap = {};
+        // Different athletes scanned with the same token
+        const byToken = {};
         this.scans.forEach(s => {
           const pnum = this.normalizePnum(s.pnumber);
-          if (!pnumMap[pnum]) pnumMap[pnum] = [];
-          pnumMap[pnum].push(s.athlete);
+          if (pnum && s.athlete) (byToken[pnum] = byToken[pnum] || new Set()).add(s.athlete);
         });
+        const originalAthletes = new Set();
+        this.funnels.forEach(f => (f.original || []).forEach(rec => originalAthletes.add(rec.athlete)));
         
-        const duplicates = Object.entries(pnumMap).filter(([_, athletes]) => athletes.length > 1);
-        
-        // Separate into real duplicates and missing P-numbers
-        const realDuplicates = [];
-        const missingPnumbers = [];
-        
-        duplicates.forEach(([pnum, athletes]) => {
-          if (pnum === '' || pnum === '0') {
-            // These athletes had no P-number in scan file
-            missingPnumbers.push(athletes);
-          } else {
-            // Check if this is the same athlete scanned multiple times vs different athletes
-            const uniqueAthletes = [...new Set(athletes)];
-            
-            // Only report as duplicate if there are DIFFERENT athletes with the same P-number
-            if (uniqueAthletes.length > 1) {
-              // Use unique athletes list to avoid showing "A5088785, A5088785, A5088785" in the warning
-              realDuplicates.push([pnum, uniqueAthletes]);
-            }
-            // If uniqueAthletes.length === 1, it's the same athlete scanned multiple times - ignore
-          }
+        const unresolved = [], unedited = [], resolved = [];
+        Object.entries(byToken).forEach(([pnum, set]) => {
+          const athletes = [...set];
+          if (athletes.length < 2) return;
+          
+          // Settled when everyone has a different position. Only call it resolved if an
+          // edit gave someone a position they didn't have to begin with.
+          const positions = athletes.filter(a => places[a]).map(a => places[a][places[a].length - 1].position);
+          const settled = positions.length === athletes.length && new Set(positions).size === positions.length;
+          const list = !settled ? unresolved : athletes.every(a => originalAthletes.has(a)) ? unedited : resolved;
+          list.push({ pnum, athletes });
         });
+        const describe = (clashes) => clashes.map(({ pnum, athletes }) => `<strong>P${this.esc(pnum)}:</strong> ` +
+          athletes.map(a => `${label(a)} ${places[a] ? `is at ${places[a].map(link).join(' and ')}` : 'is not in the tables'}`).join('; ')).join('<br>');
         
-        // Find athletes from scan file not in any funnel
-        const missingAthletes = [];
-        this.scans.forEach(s => {
-          if (s.athlete && !athletePositions[s.athlete]) {
-            missingAthletes.push(s.athlete);
-          }
-        });
-        
-        // Build warnings
-        let alertsHtml = '';
-        
-        // Show duplicate P-numbers warning if any
-        if (realDuplicates.length > 0) {
-          // Separate resolved and unresolved duplicates
-          const unresolvedDuplicates = [];
-          const resolvedDuplicates = [];
-          
-          realDuplicates.forEach(([pnum, athletes]) => {
-            // Check which athletes from this P-number are currently in the funnels
-            const athletesShown = [];
-            const athletesNotShown = [];
-            
-            athletes.forEach(athlete => {
-              if (athletePositions[athlete]) {
-                athletesShown.push({athlete, position: athletePositions[athlete]});
-              } else {
-                athletesNotShown.push(athlete);
-              }
-            });
-            
-            // Check if resolved: all shown athletes have UNIQUE positions (different from each other)
-            const positions = athletesShown.map(item => item.position);
-            const uniquePositions = new Set(positions);
-            const allPositionsUnique = athletesShown.length > 1 && 
-                                      positions.length === uniquePositions.size;
-            
-            if (allPositionsUnique && athletesNotShown.length === 0) {
-              resolvedDuplicates.push({pnum, athletesShown, athletesNotShown});
-            } else {
-              unresolvedDuplicates.push({pnum, athletesShown, athletesNotShown, athletes});
-            }
-          });
-          
-          // Show unresolved duplicates in red alert
-          if (unresolvedDuplicates.length > 0) {
-            let msg = '<div class="alert alert-danger"><strong>⚠️ Duplicate P-numbers found:</strong><br><br>';
-            
-            unresolvedDuplicates.forEach(({pnum, athletesShown, athletesNotShown, athletes}) => {
-              msg += `<strong>P${pnum}:</strong><br>`;
-              
-              if (athletesShown.length > 0) {
-                athletesShown.forEach((item, idx) => {
-                  const athleteName = this.lookupAthleteName(item.athlete);
-                  const nameDisplay = athleteName ? ` - ${athleteName}` : '';
-                  if (idx === 0) {
-                    msg += `&nbsp;&nbsp;→ <strong>${item.athlete}${nameDisplay}</strong> is shown in the table at position ${item.position}<br>`;
-                  } else {
-                    msg += `&nbsp;&nbsp;→ <strong>${item.athlete}${nameDisplay}</strong> is also shown in the table at position ${item.position}<br>`;
-                  }
-                });
-              }
-              
-              if (athletesNotShown.length > 0) {
-                const notShownWithNames = athletesNotShown.map(athlete => {
-                  const athleteName = this.lookupAthleteName(athlete);
-                  return athleteName ? `${athlete} - ${athleteName}` : athlete;
-                });
-                msg += `&nbsp;&nbsp;→ ${notShownWithNames.join(', ')} not shown in table<br>`;
-              }
-              
-              if (athletesShown.length === 0) {
-                const allWithNames = athletes.map(athlete => {
-                  const athleteName = this.lookupAthleteName(athlete);
-                  return athleteName ? `${athlete} - ${athleteName}` : athlete;
-                });
-                msg += `&nbsp;&nbsp;→ ${allWithNames.join(', ')} - none appear in the table<br>`;
-              }
-              
-              msg += '<br>';
-            });
-            
-            msg += '<em>Multiple athletes scanned the same P-number. Additional investigation is required to determine the correct assignments.</em>';
-            msg += '</div>';
-            alertsHtml += msg;
-          }
-          
-          // Show resolved duplicates in green success alert
-          if (resolvedDuplicates.length > 0) {
-            let msg = '<div class="alert" style="background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 15px; border-radius: 8px; margin-bottom: 20px;"><strong>✅ Resolved duplicate P-numbers:</strong><br><br>';
-            
-            resolvedDuplicates.forEach(({pnum, athletesShown}) => {
-              msg += `<strong>P${pnum}:</strong><br>`;
-              
-              athletesShown.forEach((item, idx) => {
-                const athleteName = this.lookupAthleteName(item.athlete);
-                const nameDisplay = athleteName ? ` - ${athleteName}` : '';
-                if (idx === 0) {
-                  msg += `&nbsp;&nbsp;→ <strong>${item.athlete}${nameDisplay}</strong> now at position ${item.position}<br>`;
-                } else {
-                  msg += `&nbsp;&nbsp;→ <strong>${item.athlete}${nameDisplay}</strong> now at position ${item.position}<br>`;
-                }
-              });
-              
-              msg += '<br>';
-            });
-            
-            msg += '<em>These duplicates have been resolved by editing. Athletes who scanned the same P-number are now in different positions.</em>';
-            msg += '</div>';
-            alertsHtml += msg;
-          }
+        if (unresolved.length > 0) {
+          box('danger', '⚠️ Duplicate P-numbers', describe(unresolved) +
+            '<br><em>Different athletes scanned the same P-number. Work out who had which token, then edit the table.</em>');
         }
         
-        // Combine missing P-numbers and missing athletes
-        const allMissing = [];
-        missingPnumbers.forEach(athletes => allMissing.push(...athletes));
-        allMissing.push(...missingAthletes);
-        
-        // Remove duplicates
-        const uniqueMissing = [...new Set(allMissing)];
-        
-        // Filter out any athletes that are NOW in the funnels (after edits)
-        const stillMissing = uniqueMissing.filter(athlete => !athletePositions[athlete]);
-        
-        // Show missing athletes warning if any
-        if (stillMissing.length > 0) {
-          let msg = '<div class="alert alert-warning"><strong>⚠️ Missing athletes:</strong><br><br>';
-          msg += `<strong>The following athletes scanned their ID, but do not appear in the results:</strong><br>`;
-          
-          stillMissing.forEach(athlete => {
-            const athleteName = this.lookupAthleteName(athlete);
-            msg += `&nbsp;&nbsp;→ ${athlete}${athleteName ? ' - ' + athleteName : ''}<br>`;
-          });
-          
-          msg += '<br><em>These athletes may have been given position tokens, but the token scan failed, was not recorded, or the athlete has been edited out of the results.</em>';
-          msg += '</div>';
-          alertsHtml += msg;
+        // The same athlete in more than one position
+        const duplicates = Object.entries(places).filter(([, list]) => list.length > 1);
+        this.duplicateAthletesList = new Set(duplicates.map(([athlete]) => athlete));
+        if (duplicates.length > 0) {
+          box('danger', '⚠️ Athletes in more than one position', duplicates.map(([athlete, list]) =>
+            `${label(athlete)}: ${list.map(p => `${link(p)} (Funnel ${p.funnelId})`).join(' and ')}`).join('<br>') +
+            '<br><em>The same athlete should only appear once.</em>');
         }
         
-        // Check for duplicate athletes (same athlete appearing multiple times across funnels)
-        const athleteOccurrences = {}; // athlete -> array of {funnelId, position}
-        this.funnels.forEach(funnel => {
-          if (funnel.data && funnel.data.length > 0) {
-            funnel.data.forEach(rec => {
-              if (rec.athlete && rec.athlete.trim() !== '') {
-                if (!athleteOccurrences[rec.athlete]) {
-                  athleteOccurrences[rec.athlete] = [];
-                }
-                athleteOccurrences[rec.athlete].push({
-                  funnelId: funnel.id,
-                  position: rec.position
-                });
-              }
-            });
-          }
-        });
-        
-        // Find athletes that appear more than once
-        const duplicateAthletes = Object.entries(athleteOccurrences)
-          .filter(([_, occurrences]) => occurrences.length > 1);
-        
-        // Store list of duplicate athletes for highlighting
-        this.duplicateAthletesList = new Set(duplicateAthletes.map(([athlete, _]) => athlete));
-        
-        if (duplicateAthletes.length > 0) {
-          let msg = '<div class="alert alert-danger"><strong>⚠️ Duplicate athletes found:</strong><br><br>';
-          msg += '<strong>The following athletes appear multiple times:</strong><br><br>';
-          
-          duplicateAthletes.forEach(([athlete, occurrences]) => {
-            // Group occurrences by funnel
-            const byFunnel = {};
-            occurrences.forEach(occ => {
-              if (!byFunnel[occ.funnelId]) byFunnel[occ.funnelId] = [];
-              byFunnel[occ.funnelId].push(occ.position);
-            });
-            
-            const athleteName = this.lookupAthleteName(athlete);
-            msg += `<strong>${athlete}${athleteName ? ' - ' + athleteName : ''}</strong> appears `;
-            
-            const funnelDescriptions = [];
-            Object.entries(byFunnel).forEach(([funnelId, positions]) => {
-              if (positions.length === 1) {
-                funnelDescriptions.push(`in Funnel ${funnelId} (position ${positions[0]})`);
-              } else {
-                funnelDescriptions.push(`${positions.length} times in Funnel ${funnelId} (positions ${positions.join(', ')})`);
-              }
-            });
-            
-            msg += funnelDescriptions.join(' and ');
-            msg += '<br>';
-          });
-          
-          msg += '<br><em>The same athlete should not appear in multiple positions. This requires investigation and correction.</em>';
-          msg += '</div>';
-          alertsHtml += msg;
-        } else {
-          // Clear duplicate athletes list if none found
-          this.duplicateAthletesList = new Set();
+        if (unedited.length > 0) {
+          box('warning', '⚠️ P-numbers scanned by more than one athlete', describe(unedited) +
+            '<br><em>Each of these athletes also has their own position, so this may just be a stray scan. Check that the positions are right.</em>');
         }
         
-        // Update or clear alerts
-        const alertsDiv = document.getElementById('alerts');
-        if (alertsDiv) {
-          alertsDiv.innerHTML = alertsHtml;
+        // Athletes who were scanned but are not in any funnel
+        const missing = [...new Set(this.scans.map(s => s.athlete))].filter(a => a && !places[a]);
+        if (missing.length > 0) {
+          box('warning', '⚠️ Athletes scanned but not in the results', missing.map(label).join('<br>') +
+            '<br><em>Their token may not have scanned, or they have been edited out.</em>');
         }
+        
+        if (noTime.length > 0) {
+          const extra = noTime.length - 20;
+          box('warning', '⚠️ Positions without a time', noTime.slice(0, 20).map(link).join(', ') +
+            (extra > 0 ? ` and ${extra} more` : ''));
+        }
+        
+        if (resolved.length > 0) {
+          box('success', '✅ Resolved duplicate P-numbers', describe(resolved));
+        }
+        
+        this.problemAthletes = new Set([...this.duplicateAthletesList,
+          ...unresolved.concat(unedited).flatMap(c => c.athletes)]);
+        this.clashCount = unresolved.length + unedited.length + duplicates.length;
+        
+        const total = this.clashCount + missing.length + noTime.length;
+        const text = total === 0 ? '✓ Nothing to check' : `⚠️ ${total} to check`;
+        const button = document.getElementById('issuesBtn');
+        button.textContent = text;
+        button.classList.toggle('clear', total === 0);
+        document.getElementById('issuesSummary').textContent = total === 0 ? '✓ No problems found' : `Things to check (${total})`;
+        document.getElementById('alerts').innerHTML = html;
       },
 
       openModal(id) {
-        document.getElementById(id).classList.add('active');
+        const modal = document.getElementById(id);
+        if (!document.querySelector('.modal.active')) this.focusBeforeModal = document.activeElement;
+        modal.classList.add('active');
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', modal.querySelector('.modal-header').textContent);
+        document.querySelector('.container').inert = true;
+        
+        // Start in the first field, or on the last button (Close, Cancel or OK)
+        const buttons = modal.querySelectorAll('.modal-footer button');
+        const target = modal.querySelector('input:not([type="radio"]):not([disabled]), textarea') || buttons[buttons.length - 1];
+        if (target) target.focus({ preventScroll: true });
       },
 
       closeModal(id) {
         document.getElementById(id).classList.remove('active');
+        if (document.querySelector('.modal.active')) return;
+        document.querySelector('.container').inert = false;
+        if (id === 'mergedModal') this.updateWorkflow();
+        if (this.focusBeforeModal && this.focusBeforeModal.isConnected) this.focusBeforeModal.focus({ preventScroll: true });
       },
 
       /**
@@ -3572,14 +4011,8 @@
             loadBtn.style.cursor = 'pointer';
             
             // Refresh tables first
-            setTimeout(() => {
-              this.refreshAllTables();
-              
-              // Then check for issues/duplicates after tables have rendered
-              setTimeout(() => {
-                this.checkDuplicates();
-              }, 200);
-            }, 50);
+            this.updateNamesStatus();
+            if (this.funnelsCreated) this.refreshAll();
           }, 1500);
         }, 100);
       },
@@ -3587,12 +4020,6 @@
       /**
        * Refreshes all visible funnel tables to show updated athlete names
        */
-      refreshAllTables() {
-        // Refresh each funnel that has been created
-        for (const funnel of this.funnels) {
-          this.renderFunnel(funnel.id);
-        }
-      },
 
 
       showAlert(title, message) {
@@ -3713,9 +4140,7 @@
         // Clear all data
         this.funnels = [];
         this.scans = [];
-        this.scanFilesCount = 0; // Reset file counter
-        this.eventDate = null;
-        this.updateStats();
+        this.scanFiles = [];
         
         // Apply the pending action
         if (this.pendingFunnelCountAction === 'increase') {
@@ -3725,7 +4150,7 @@
         }
         
         this.updateFunnelCount();
-        this.createDropzones();
+        this.filesChanged();
         
         // Clear pending action and close modal
         this.pendingFunnelCountAction = null;
@@ -3796,6 +4221,76 @@
         }
       },
 
+      /**
+       * Packs undo history for the browser autosave, which has a limit of about 5 MB.
+       * Each distinct time and athlete is stored once. Every undo step then only holds
+       * index lists, written as runs of [first, step, count].
+       */
+      packHistory(history) {
+        const times = [], athletes = [];
+        const timeIndex = new Map(), athleteIndex = new Map();
+        const lookup = (list, index, key, value) => {
+          if (!index.has(key)) {
+            index.set(key, list.length);
+            list.push(value);
+          }
+          return index.get(key);
+        };
+        const toRuns = (numbers) => {
+          const runs = [];
+          let i = 0;
+          while (i < numbers.length) {
+            const step = i + 1 < numbers.length ? numbers[i + 1] - numbers[i] : 0;
+            let count = 1;
+            while (i + count < numbers.length && numbers[i + count] - numbers[i + count - 1] === step) count++;
+            runs.push([numbers[i], step, count]);
+            i += count;
+          }
+          return runs;
+        };
+        
+        const states = history.map(h => ({
+          timestamp: h.timestamp,
+          description: h.description,
+          positions: toRuns(h.data.map(r => r.position)),
+          times: toRuns(h.data.map(r => lookup(times, timeIndex, r.time, r.time))),
+          athletes: toRuns(h.data.map(r => {
+            const value = [r.athlete, r.pnumber, r.datetime || ''];
+            return lookup(athletes, athleteIndex, value.join('|'), value);
+          })),
+          flags: toRuns(h.data.map(r => (r.reversed ? 1 : 0) + (r.swapped ? 2 : 0) + (r.moved ? 4 : 0)))
+        }));
+        
+        return { times, athletes, states };
+      },
+
+      unpackHistory(packed) {
+        const fromRuns = (runs) => {
+          const numbers = [];
+          runs.forEach(([first, step, count]) => {
+            for (let i = 0; i < count; i++) numbers.push(first + step * i);
+          });
+          return numbers;
+        };
+        
+        return packed.states.map(state => {
+          const times = fromRuns(state.times);
+          const athletes = fromRuns(state.athletes);
+          const flags = fromRuns(state.flags);
+          return {
+            timestamp: state.timestamp,
+            description: state.description,
+            data: fromRuns(state.positions).map((position, i) => {
+              const [athlete, pnumber, datetime] = packed.athletes[athletes[i]];
+              return {
+                position, time: packed.times[times[i]], athlete, pnumber, datetime,
+                reversed: !!(flags[i] & 1), swapped: !!(flags[i] & 2), moved: !!(flags[i] & 4)
+              };
+            })
+          };
+        });
+      },
+
       saveSession() {
         try {
           const session = {
@@ -3809,16 +4304,21 @@
               id: f.id,
               startPos: f.startPos,
               timer: f.timer || [],
-              data: f.data || [],
+              data: this.getCommittedData(f),
               original: f.original || [],
-              history: f.history || [],
-              historyIndex: f.historyIndex !== undefined ? f.historyIndex : -1
+              packedHistory: this.packHistory(f.history || []),
+              historyIndex: f.historyIndex !== undefined ? f.historyIndex : -1,
+              fileName: f.fileName,
+              olderChanges: f.olderChanges || []
             })),
+            scanFileInfo: this.scanFiles.map(f => ({ name: f.name, count: f.scans.length })),
             scans: this.scans
           };
           localStorage.setItem('ems_session', JSON.stringify(session));
+          document.getElementById('autosaveWarning').style.display = 'none';
         } catch (e) {
           console.warn('Failed to save session:', e);
+          document.getElementById('autosaveWarning').style.display = 'block';
         }
       },
 
@@ -3834,11 +4334,14 @@
               id: f.id,
               startPos: f.startPos,
               timer: f.timer || [],
-              data: f.data || [],
+              data: this.getCommittedData(f),
               original: f.original || [],
               history: f.history || [],
-              historyIndex: f.historyIndex !== undefined ? f.historyIndex : -1
+              historyIndex: f.historyIndex !== undefined ? f.historyIndex : -1,
+              fileName: f.fileName,
+              olderChanges: f.olderChanges || []
             })),
+            scanFileInfo: this.scanFiles.map(f => ({ name: f.name, count: f.scans.length })),
             scans: this.scans
           };
           
@@ -3923,6 +4426,51 @@
         input.click();
       },
 
+      // Replaces the current work with a saved session (from the browser or an exported file)
+      loadSession(session) {
+        this.pendingEdit = { funnelId: null, index: null, action: null, backup: null };
+        this.numFunnels = session.numFunnels || 2;
+        this.funnelsCreated = session.funnelsCreated || false;
+        this.twoFunnelLayout = session.twoFunnelLayout || 'side-by-side';
+        
+        this.funnels = (Array.isArray(session.funnels) ? session.funnels : []).map(f => {
+          const history = f.packedHistory ? this.unpackHistory(f.packedHistory) : (f.history || []);
+          return {
+            id: f.id,
+            fileName: f.fileName,
+            startPos: f.startPos || 1,
+            timer: f.timer || [],
+            data: f.data || [],
+            original: f.original || [],
+            history: history,
+            // Return to the step that was current when the session was saved
+            historyIndex: history[f.historyIndex] ? f.historyIndex : history.length - 1,
+            olderChanges: f.olderChanges || []
+          };
+        });
+        
+        // Split the scans back into their files. Older sessions don't have the file names.
+        const scans = session.scans || [];
+        const info = session.scanFileInfo || (scans.length > 0 ? [{ name: 'Scan data', count: scans.length }] : []);
+        let from = 0;
+        this.scanFiles = info.map(({ name, count }) => ({ name, scans: scans.slice(from, from += count) }));
+        
+        this.updateFunnelCount();
+        this.filesChanged();
+        this.eventDate = session.eventDate || this.eventDate;
+        this.updateStats();
+        
+        document.getElementById('restoreBtn').classList.remove('visible');
+        if (this.funnelsCreated) {
+          this.createFunnelUI();
+          this.clearView();
+          this.refreshAll();
+        } else {
+          document.getElementById('funnelContainer').innerHTML = '';
+        }
+        this.updateWorkflow();
+      },
+
       confirmImport() {
         const session = this.pendingImport;
         if (!session) {
@@ -3931,92 +4479,7 @@
         }
         
         try {
-          // Restore state
-            this.numFunnels = session.numFunnels;
-            this.funnelsCreated = session.funnelsCreated || false;
-            this.scans = session.scans || [];
-            this.eventDate = session.eventDate || null; // Restore event date
-            this.twoFunnelLayout = session.twoFunnelLayout || 'side-by-side'; // Restore layout preference
-            
-            this.funnels = [];
-            if (session.funnels && Array.isArray(session.funnels)) {
-              session.funnels.forEach(f => {
-                const history = f.history || [];
-                this.funnels.push({
-                  id: f.id,
-                  startPos: f.startPos || 1,
-                  timer: f.timer || [],
-                  data: f.data || [],
-                  original: f.original || [],
-                  history: history,
-                  // Set historyIndex to last item (no redo available after import)
-                  historyIndex: history.length > 0 ? history.length - 1 : -1
-                });
-              });
-            }
-            
-            // Update UI
-            this.updateFunnelCount();
-            this.createDropzones();
-            
-            // Mark dropzones as loaded
-            for (let i = 0; i < this.numFunnels; i++) {
-              const funnelId = String.fromCharCode(65 + i);
-              const drop = document.getElementById(`funnel${funnelId}Drop`);
-              const funnel = this.funnels.find(f => f.id === funnelId);
-              
-              if (drop && funnel) {
-                if (funnel.timer.length > 0) {
-                  drop.innerHTML = `<div class="dropzone-content"><strong>✓ Timer loaded</strong><p>${funnel.timer.length} records</p></div>`;
-                  drop.classList.add('disabled');
-                }
-              }
-            }
-            
-            // Mark scan dropzone
-            const scanDrop = document.getElementById('scanDrop');
-            if (scanDrop && this.scans.length > 0) {
-              scanDrop.innerHTML = `<div class="dropzone-content"><strong>✓ Scans loaded</strong><p>${this.scans.length} records</p></div>`;
-              scanDrop.classList.add('disabled');
-            }
-            
-            // Show controls and funnels if they were created
-            if (this.funnelsCreated) {
-              const controlsDiv = document.getElementById('controls');
-              if (controlsDiv) controlsDiv.style.display = 'none';
-              
-              this.createFunnelUI();
-              
-              // Update history buttons for all funnels
-              this.funnels.forEach(f => this.updateHistoryButtons(f.id));
-              
-              const statsBtn = document.getElementById('viewStatsBtn');
-              if (statsBtn) statsBtn.style.display = 'inline-block';
-              
-              const viewBtn = document.getElementById('viewMergedBtn');
-              if (viewBtn) viewBtn.style.display = 'inline-block';
-              
-              const downloadSection = document.getElementById('downloadSection');
-              if (downloadSection) downloadSection.style.display = 'block';
-              
-              const exportBtn = document.getElementById('exportBtn');
-              if (exportBtn) exportBtn.style.display = 'inline-block';
-              
-              // Check for duplicates after importing
-              this.checkDuplicates();
-              
-              // Re-render all funnels to update duplicate highlighting
-              this.funnels.forEach(f => this.renderFunnel(f.id));
-            } else {
-              const controlsDiv = document.getElementById('controls');
-              if (controlsDiv) controlsDiv.style.display = 'block';
-            }
-            
-            // Update stats display (including event date)
-            this.updateStats();
-            
-            // Save to localStorage as well
-            this.saveSession();
+          this.loadSession(session);
             
             // Close modal and clear pending
             this.closeModal('importModal');
@@ -4074,97 +4537,7 @@
             return;
           }
 
-          // Restore state
-          this.numFunnels = session.numFunnels || 2;
-          this.funnelsCreated = session.funnelsCreated || false;
-          this.scans = session.scans || [];
-          this.eventDate = session.eventDate || null; // Restore event date
-          this.twoFunnelLayout = session.twoFunnelLayout || 'side-by-side'; // Restore layout preference
-          
-          // Restore funnels with proper structure including history
-          this.funnels = [];
-          if (session.funnels && Array.isArray(session.funnels)) {
-            session.funnels.forEach(f => {
-              const history = f.history || [];
-              this.funnels.push({
-                id: f.id,
-                startPos: f.startPos || 1,
-                timer: f.timer || [],
-                data: f.data || [],
-                original: f.original || [],
-                history: history,
-                // Set historyIndex to last item (no redo available after restore)
-                historyIndex: history.length > 0 ? history.length - 1 : -1
-              });
-            });
-          }
-
-          // Update UI
-          this.updateFunnelCount();
-          this.createDropzones();
-
-          // Mark dropzones as loaded
-          for (let i = 0; i < this.numFunnels; i++) {
-            const funnelId = String.fromCharCode(65 + i);
-            const drop = document.getElementById(`funnel${funnelId}Drop`);
-            const funnel = this.funnels.find(f => f.id === funnelId);
-            
-            if (drop && funnel) {
-              drop.classList.add('disabled');
-              const recordCount = funnel.data ? funnel.data.length : (funnel.timer ? funnel.timer.length : 0);
-              drop.innerHTML = `<div class="dropzone-content"><strong>✓ Funnel ${funnelId}</strong><p>${recordCount} records</p></div>`;
-            }
-          }
-          
-          const scanDrop = document.getElementById('scanDrop');
-          if (scanDrop) {
-            scanDrop.classList.add('disabled');
-            scanDrop.innerHTML = `<div class="dropzone-content"><strong>✓ Scans</strong><p>${this.scans.length} scans</p></div>`;
-          }
-
-          // Update stats
-          this.updateStats();
-
-          // Show controls and funnels if they were created
-          if (this.funnelsCreated) {
-            const controlsDiv = document.getElementById('controls');
-            if (controlsDiv) controlsDiv.style.display = 'none';
-            
-            this.createFunnelUI();
-            
-            // Update history buttons for all funnels
-            this.funnels.forEach(f => this.updateHistoryButtons(f.id));
-            
-            const statsBtn = document.getElementById('viewStatsBtn');
-            if (statsBtn) statsBtn.style.display = 'inline-block';
-            
-            const viewBtn = document.getElementById('viewMergedBtn');
-            if (viewBtn) viewBtn.style.display = 'inline-block';
-            
-            const downloadSection = document.getElementById('downloadSection');
-            if (downloadSection) downloadSection.style.display = 'block';
-            
-            const exportBtn = document.getElementById('exportBtn');
-            if (exportBtn) exportBtn.style.display = 'inline-block';
-            
-            // Check for duplicates after restoring
-            this.checkDuplicates();
-            
-            // Re-render all funnels to update duplicate highlighting
-            this.funnels.forEach(f => this.renderFunnel(f.id));
-          } else {
-            const controlsDiv = document.getElementById('controls');
-            if (controlsDiv) controlsDiv.style.display = 'block';
-            
-            this.createStartInputs();
-          }
-          
-          // Update stats display (including event date)
-          this.updateStats();
-
-          // Hide restore button
-          const restoreBtn = document.getElementById('restoreBtn');
-          if (restoreBtn) restoreBtn.classList.remove('visible');
+          this.loadSession(session);
 
           // Close modal
           this.closeModal('restoreModal');
@@ -4819,7 +5192,7 @@
         this.paceChartMouseDown = (e) => {
           if (this.currentChart !== 'pace') return;
           const rect = canvas.getBoundingClientRect();
-          const x = e.clientX - rect.left;
+          const x = (e.clientX - rect.left) * canvas.width / rect.width;
           const { padding, chartWidth } = this.paceChartData;
           
           if (x >= padding.left && x <= padding.left + chartWidth) {
@@ -4833,7 +5206,7 @@
         this.paceChartMouseMove = (e) => {
           if (this.currentChart !== 'pace' || !this.paceChartSelection.isDragging) return;
           const rect = canvas.getBoundingClientRect();
-          const x = e.clientX - rect.left;
+          const x = (e.clientX - rect.left) * canvas.width / rect.width;
           const { padding, chartWidth } = this.paceChartData;
           
           if (x >= padding.left && x <= padding.left + chartWidth) {
@@ -5213,39 +5586,33 @@
         if (funnel.history.length > this.maxHistory) {
           funnel.history.shift();
           funnel.historyIndex--;
+          // This step can no longer be undone, but it stays in the change log
+          (funnel.olderChanges = funnel.olderChanges || []).push(funnel.history[0].description);
         }
         
         this.updateHistoryButtons(funnelId);
       },
 
       undo(funnelId) {
+        if (this.blockedByPendingEdit()) return;
         const funnel = this.getFunnel(funnelId);
         if (!funnel || funnel.historyIndex <= 0) return;
         
         funnel.historyIndex--;
         funnel.data = JSON.parse(JSON.stringify(funnel.history[funnel.historyIndex].data));
         
-        this.renderFunnel(funnelId);
-        this.updateHistoryButtons(funnelId);
-        this.saveSession();
-        
-        // Update duplicate warnings after undo
-        this.checkDuplicates();
+        this.refreshAll();
       },
 
       redo(funnelId) {
+        if (this.blockedByPendingEdit()) return;
         const funnel = this.getFunnel(funnelId);
         if (!funnel || funnel.historyIndex >= funnel.history.length - 1) return;
         
         funnel.historyIndex++;
         funnel.data = JSON.parse(JSON.stringify(funnel.history[funnel.historyIndex].data));
         
-        this.renderFunnel(funnelId);
-        this.updateHistoryButtons(funnelId);
-        this.saveSession();
-        
-        // Update duplicate warnings after redo
-        this.checkDuplicates();
+        this.refreshAll();
       },
 
       showChanges(funnelId) {
@@ -5257,7 +5624,8 @@
         text += `Generated: ${new Date().toLocaleString('en-GB')}\n\n`;
         
         // Only count changes up to historyIndex (excluding undone changes)
-        const activeHistoryCount = funnel.historyIndex; // historyIndex 0 is initial state
+        const older = funnel.olderChanges || [];
+        const activeHistoryCount = older.length + funnel.historyIndex; // historyIndex 0 is the oldest state that can be undone to
         
         if (activeHistoryCount === 0) {
           text += 'No changes have been made to this funnel yet.\n';
@@ -5268,8 +5636,11 @@
           // Skip index 0 (Initial state) and go up to historyIndex
           for (let i = funnel.historyIndex; i >= 1; i--) {
             const entry = funnel.history[i];
-            const changeNumber = i; // Keep original numbering
+            const changeNumber = older.length + i;
             text += `${changeNumber}. ${entry.description}\n`;
+          }
+          for (let i = older.length; i >= 1; i--) {
+            text += `${i}. ${older[i - 1]}\n`;
           }
         }
         
@@ -5280,6 +5651,7 @@
         const lines = text.split('\n');
         const htmlContent = lines
           .slice(1) // Skip "Change Log - Funnel X" line
+          .map(line => this.esc(line))
           .map(line => {
             if (line.startsWith('Generated:')) {
               return `<p style="color: #666; font-style: italic; margin: 0 0 15px 0;">${line}</p>`;
@@ -5355,55 +5727,6 @@
           redoBtn.title = 'Nothing to redo';
         }
       },
-      
-      toggleActionPopup(event, popupId, funnelId, idx) {
-        event.stopPropagation();
-        
-        // Close any other open popups
-        document.querySelectorAll('.action-popup.active').forEach(popup => {
-          if (popup.id !== popupId) {
-            popup.classList.remove('active');
-          }
-        });
-        
-        const popup = document.getElementById(popupId);
-        const isOpening = !popup.classList.contains('active');
-        
-        if (isOpening) {
-          // Position popup based on available space
-          const button = event.target;
-          const rect = button.getBoundingClientRect();
-          const viewportHeight = window.innerHeight;
-          
-          // Check if there's more room above or below
-          const spaceBelow = viewportHeight - rect.bottom;
-          const spaceAbove = rect.top;
-          
-          // Remove all positioning classes first
-          popup.classList.remove('above', 'below', 'over');
-          
-          // Add appropriate class - prefer below, but use above if not enough space
-          if (spaceBelow < 120 && spaceAbove > spaceBelow) {
-            popup.classList.add('above');
-          } else {
-            popup.classList.add('below');
-          }
-          
-          popup.classList.add('active');
-        } else {
-          popup.classList.remove('active');
-        }
-      },
-
-      clearSession() {
-        try {
-          localStorage.removeItem('ems_session');
-          const restoreBtn = document.getElementById('restoreBtn');
-          if (restoreBtn) restoreBtn.classList.remove('visible');
-        } catch (e) {
-          console.warn('Failed to clear session:', e);
-        }
-      }
     };
 
     app.init();
