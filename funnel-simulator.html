@@ -411,7 +411,7 @@
                     color: rgba(255,255,255,0.85);
                     letter-spacing: 2px;
                     font-weight: 300;
-                ">FINISH LINE FLOW SIMULATION • VERSION 21</p>
+                ">FINISH LINE FLOW SIMULATION • VERSION 21.1</p>
             </div>
             
             <!-- Decorative icon -->
@@ -3308,8 +3308,8 @@ if (runner.sequence <= 10) {
                                             <td style="text-align: right; padding: 8px 4px;"><strong style="color: #667eea;">${buckets.overTwenty}</strong></td>
                                         </tr>
                                         <tr style="border-top: 2px solid #e0e0e0;">
-                                            <td style="padding: 12px 4px 4px 4px; color: #666; font-weight: 500;">Longest</td>
-                                            <td style="text-align: right; padding: 12px 4px 4px 4px;"><strong style="color: #667eea;">${data.stats.longestDelay > 0 ? formatTime(data.stats.longestDelay) : 'None'}</strong>${longestWaitNote(data.stats)}</td>
+                                            <td style="padding: 12px 4px 4px 4px; color: #666; font-weight: 500; vertical-align: top;">Longest<br><small style="font-weight: 400;">Shown in yellow</small></td>
+                                            <td style="text-align: right; padding: 12px 4px 4px 4px; vertical-align: top;"><strong style="color: #667eea;">${data.stats.longestDelay > 0 ? formatTime(data.stats.longestDelay) : 'None'}</strong>${longestWaitNote(data.stats)}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -3528,9 +3528,9 @@ if (runner.sequence <= 10) {
                                         <td style="text-align: right; padding: 8px 4px;"><strong style="color: #9c27b0;">${multiBuckets.overTwenty}</strong></td>
                                     </tr>
                                     <tr style="border-top: 2px solid #e0e0e0;">
-                                        <td style="padding: 12px 4px 4px 4px; color: #666; font-weight: 500;">Longest</td>
-                                        <td style="text-align: right; padding: 12px 4px 4px 4px;"><strong style="color: #667eea;">${single.stats.longestDelay > 0 ? formatTime(single.stats.longestDelay) : 'None'}</strong>${longestWaitNote(single.stats)}</td>
-                                        <td style="text-align: right; padding: 12px 4px 4px 4px;"><strong style="color: #9c27b0;">${multi.stats.longestDelay > 0 ? formatTime(multi.stats.longestDelay) : 'None'}</strong>${longestWaitNote(multi.stats)}</td>
+                                        <td style="padding: 12px 4px 4px 4px; color: #666; font-weight: 500; vertical-align: top;">Longest<br><small style="font-weight: 400;">Shown in yellow</small></td>
+                                        <td style="text-align: right; padding: 12px 4px 4px 4px; vertical-align: top;"><strong style="color: #667eea;">${single.stats.longestDelay > 0 ? formatTime(single.stats.longestDelay) : 'None'}</strong>${longestWaitNote(single.stats)}</td>
+                                        <td style="text-align: right; padding: 12px 4px 4px 4px; vertical-align: top;"><strong style="color: #9c27b0;">${multi.stats.longestDelay > 0 ? formatTime(multi.stats.longestDelay) : 'None'}</strong>${longestWaitNote(multi.stats)}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -3698,7 +3698,9 @@ if (runner.sequence <= 10) {
         // Who waited longest and when they cross the line, for the stats table
         function longestWaitNote(stats) {
             if (!stats.longestDelayRunner) return '';
-            return `<br><small style="color: #666;">🚩 #${stats.longestDelayRunner}, crosses the line at ${formatTime(stats.longestDelayStart)}</small>`;
+            // Same yellow circle and black ring as the highlighted athlete in the animation
+            return `<div style="margin-top: 6px;"><span style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 38px; height: 38px; border-radius: 50%; background: #ffeb3b; border: 3px solid #000; color: #000; font: bold 12px sans-serif;">${stats.longestDelayRunner}</span></div>
+                <div style="margin-top: 4px; color: #666; font-size: 0.8em; line-height: 1.3; white-space: nowrap;">Finishes<br>${formatTime(stats.longestDelayStart)}</div>`;
         }
         
         // Flag the athlete who waits longest, on top of everything else so they can be followed even
