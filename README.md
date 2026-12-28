@@ -33,7 +33,10 @@ Each tool is a single, self-contained HTML file. There is no build step, no serv
 | `funnel-simulator.html` | Simulates finishers arriving at single, traditional and real multi-funnel set-ups, to compare queuing and delays. |
 | `Multi_Funnel_Splitter.html` | Testing aid: splits real single-funnel data into 2–10 funnels, so the merge process can be practised and tested. |
 | `*.png` | Logos, diagrams and screenshots used by the pages above. |
-| `.htaccess` | Apache rule on the live host that redirects `/` to `home.html`. Not needed anywhere else. |
+| `hosting-check.html` | Small test page, not linked from the site. If it loads at [parkrohn.run/hosting-check.html](https://parkrohn.run/hosting-check.html), you are seeing the current Cloudflare-hosted site and not an old cached address. |
+| `_redirects` | Cloudflare rule that sends `/` to `home.html`. |
+| `wrangler.jsonc` | Cloudflare hosting settings: serves this folder as a static site and keeps the `.html` addresses. |
+| `.assetsignore` | Files in this repository that should not be published on the website. |
 
 ## Running it
 
@@ -42,6 +45,15 @@ Download or clone the repository and open any of the HTML files in a modern desk
 - **All processing happens in your browser.** No results, names or athlete numbers are sent anywhere.
 - The tools are designed for a laptop or desktop screen. Small screens are not supported.
 - To host your own copy, upload the files to any static web host (or enable GitHub Pages on this repository).
+
+## Hosting and updates
+
+The live site is hosted on Cloudflare (Workers static assets), connected to this repository.
+
+- **Anything committed to `main` is published to [parkrohn.run](https://parkrohn.run) automatically**, usually within a couple of minutes. There is nothing to upload.
+- Test bigger changes on a separate branch before merging them into `main`, and avoid updating the site on a parkrun morning.
+- To undo a bad update, roll back to an earlier version under **Deployments** in the Cloudflare project, then fix the file here too. Otherwise the next commit will publish the problem again.
+- New files are published as well, unless they are listed in `.assetsignore`.
 
 ## Using it at your event
 
