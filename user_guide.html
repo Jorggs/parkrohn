@@ -284,8 +284,25 @@
                         <li>Block(s) of tokens have been dropped.</li>
                         <li>Blocks of tokens swapped (e.g. blocks 200 to 299 and 100 to 199 given in the wrong order).
                         </li>
+                        <li>A block of tokens has been given out too early or too late (e.g. 300 to 320 given out after 200).</li>
                     </ul>
                 </ul>
+            </div>
+
+            <div class="section">
+                <h2>New in version 6.08</h2>
+                <ul>
+                    <li><strong>Move Tokens</strong> - moves a block of tokens that was given out too early or too late.</li>
+                    <li><strong>Remove Dropped Tokens</strong> - you can correct the start and end of each suggested block, and see whether the tokens and times will match before removing anything.</li>
+                    <li><strong>Things to check</strong> - lists possible problems, with links to the rows.</li>
+                    <li><strong>Search</strong> - finds a position, athlete ID, name or time.</li>
+                    <li><strong>Check and Download</strong> - compares your results with the files you loaded before you download.</li>
+                </ul>
+                <p><strong>Previous version:</strong> if something doesn't behave correctly, tap <strong>Previous version</strong> at
+                    the top right of the page to use version 6.01. Your work doesn't move across by itself. Either load the
+                    original files again, or use <strong>Export Session</strong> in the new version and
+                    <strong>Import Session</strong> in the previous one. Take care with Remove Dropped Tokens in the previous
+                    version: if a block was skipped and someone after it didn't scan, it can give athletes the wrong times.</p>
             </div>
 
             <div class="section">
@@ -303,17 +320,16 @@
                             d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m-7 2h2.5v12H13zm-2 12H8.5V6H11zM4 6h2.5v12H4zm16 12h-2.5V6H20z" />
                     </svg> ) icons at the right hand side in turn then Save and Cancel. This gives a set of data files in
                     your
-                    Downloads folder. These are the files you will use for this parkrohn web app. You may want to download all timer files, so you can check which of each of the funnel files is the better to use, in the same way as you might in EMS.</p>
+                    Downloads folder. These are the files you will use for this parkrohn web app. You may want to download all timer files, so you can check which of the files for each funnel is the better to use, in the same way as you might in EMS.</p>
             </div>
 
             <div class="section">
                 <h2>Single Funnel</h2>
                 <ul>
-                    <li>Drag and drop one timer file into timer A box.</li>
-                    <li>Drag and drop all scanner files into scanner box.</li>
-                    <li>The timer B box must <strong>not</strong> have files dropped onto it for this feature to work.
-                    </li>
-                    <li>Tap ‘<strong>Create Single Funnel</strong>’.</li>
+                    <li>Tap <strong>−</strong> to set the <strong>Number of Funnels</strong> to 1. Do this first, as changing it clears any files already loaded.</li>
+                    <li>Drag and drop one timer file into the Funnel A box.</li>
+                    <li>Drag and drop all scanner files into the Scans box.</li>
+                    <li>Tap ‘<strong>Create Funnel</strong>’.</li>
                     <li>Optionally add details of non scanning athletes.</li>
                     <li>Tidy up the funnel prior to uploading back into EMS.</li>
                 </ul>
@@ -322,25 +338,42 @@
             <div class="section">
                 <h2>Double or Multiple Funnels</h2>
                 <ul>
-                    <li>Drag and drop funnel A timer file into timer A box.</li>
-                    <li>Drag and drop funnel B timer file into timer B box.</li>
-                    <li>Continue to drag and drop timer files until all funnels have files</li>
-                    <li>Drag and drop all scanner files into scanner box.</li>
-                    <li>Change if necessary Funnel B Start Value (first token number of Funnel B) as this may be
-                        different to the default value offered.</li>
-                    <li>Repeat for all remaining funnels</li>
+                    <li>Set the <strong>Number of Funnels</strong> using <strong>−</strong> and <strong>+</strong>. Do this first, as changing it clears any files already loaded.</li>
+                    <li>Drag and drop each funnel's timer file into the box for that funnel.</li>
+                    <li>Drag and drop all scanner files into the Scans box.</li>
+                    <li>If you load a wrong file, use <strong>Replace</strong> or <strong>Remove</strong>, or the <strong>×</strong> next to a scan file.</li>
+                    <li><strong>Check the start position of every funnel after Funnel A.</strong> It should be the first token number given out in that funnel. The value offered is only a suggestion, based on gaps in the scanned token numbers. If a large block of tokens was skipped in Funnel A, it can be mistaken for the start of Funnel B. If the gap between two funnels is small, it can be missed.</li>
                     <li>Tap ‘<strong>Create Funnels</strong>’.</li>
-                    <li>Add details of any non scanning athletes recorded to each funnel, it is important to do this
-                        prior to combining the funnels as position numbers will change once combining has taken place.
-                    </li>
+                    <li>Add details of any non scanning athletes recorded to each funnel. It is important to do this
+                        prior to combining the funnels, as position numbers will change once combining has taken place.</li>
                     <li>Tidy up all funnels prior to combining and uploading back into EMS.</li>
                 </ul>
+                <p>To correct a file or start position later, tap <strong>Change files or start positions</strong>. Your files stay
+                    loaded, but creating the funnels again loses all your edits, so use <strong>Export Session</strong> first if you want to keep a copy.</p>
             </div>
 
             <div class="section">
                 <h2>Optionally add names</h2>
                 <ul>
-                    <li>Click on the <strong>Get Athlete Names</strong> button and follow the instructions on screen</li>
+                    <li>Click on the <strong>Get athlete names</strong> button and follow the instructions on screen</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>Finding your way around</h2>
+                <p>Once the funnels are created, this bar stays at the top of the page as you scroll:</p>
+                <img src="toolbar.png" alt="The toolbar: things to check, search, Statistics, Export Session, Import Session, Check and Download" />
+                <ul>
+                    <li><strong>Things to check</strong> - the button on the left shows how many possible problems there are. Tap it to see the list, then tap a position to go to that row. The list covers:
+                        <ul>
+                            <li>different athletes scanned with the same token</li>
+                            <li>athletes in more than one position</li>
+                            <li>athletes who were scanned but are not in the results</li>
+                            <li>athletes without a time</li>
+                        </ul>
+                    </li>
+                    <li>Unknown athletes (a time but no athlete) are not listed, as it is normal for some people not to scan.</li>
+                    <li><strong>Search</strong> - type a position, athlete ID, name or time. Clear the box to see every row again.</li>
                 </ul>
             </div>
             <div class="section">
@@ -362,31 +395,33 @@
                     <li><Strong>Athlete number</strong></li>
                     <li><Strong>Athlete Name</Strong> (if retrieved)</li>
                 </ul>
-                <p>Buttons (displayed after clicking on discloure arrow)</p>
-                <p>Top row</>
+                <p>Buttons (displayed after clicking on the disclosure arrow ▼)</p>
+                <p>Top row</p>
                 <ul>
-                    <li><Strong>Add Athlete</strong> - Causes athletes from this point onwards to shift down into the
+                    <li><strong>Insert athlete</strong> - Causes athletes from this point onwards to shift down into the
                         times below
                         creating a new empty athlete row.</li>
-                    <li><Strong>Delete Athlete</strong> - Cause athletes from this point onwards to shift upwards and
+                    <li><strong>Delete athlete</strong> - Cause athletes from this point onwards to shift upwards and
                         remove the
                         athlete details of the selected row. </li>
-                    <li><Strong>Amend Athlete</strong> - Allows the athlete number to be amended. Note: There is no
+                    <li><strong>Edit athlete</strong> - Allows the athlete number to be amended. Note: There is no
                         check available
                         to establish if the new athlete number is a valid athlete (unless they are already in the list
                         of names retrieved).</li>
                 </ul>
                 <p>Bottom Row</p>
                 <ul>
-                    <li><Strong>Add Time</strong> - Inserts a new time identical to the row selected and all other times
+                    <li><strong>Insert time</strong> - Inserts a new time identical to the row selected and all other times
                         are shifted
                         down.</li>
-                    <li><Strong>Delete Time</strong> - Removes the time of the row selected and all other times are
+                    <li><strong>Delete time</strong> - Removes the time of the row selected and all other times are
                         shifted up.</li>
-                    <li><Strong>Amend Time</strong> - Allows the selected time to be amended, this can only be amended to
+                    <li><strong>Edit time</strong> - Allows the selected time to be amended, this can only be amended to
                         a time less
                         than the row below and greater than the row above.</li>
                 </ul>
+                <p>The table shows what will change before you save. Tap the tick (or press Enter) to save, or the cross (or press Esc)
+                    to cancel. You need to do one or the other before making another change.</p>
 
                 <p><strong>Colours</strong>
                 <p>A fully populated row will be shown in Green, times without athletes will be in yellow and athletes
@@ -440,14 +475,14 @@
                 </p>
             </div>
             <div class="section">
-                <h1>Optional actions if required</h2>
+                <h1>Optional actions if required</h1>
             </div>
             <div class="section">
                 <h2>Tidy Up Reverse Order</h2>
                 <ul>
                     <li>Tap ‘Reverse Tokens’.</li>
-                    <li>Enter Start and Finish numbers of reversed block.</li>
-                    <li>Tap ‘Reverse selected tokens’.</li>
+                    <li>Enter the Start and End positions of the reversed block.</li>
+                    <li>Tap ‘Reverse’.</li>
                     <li>Token block will be flipped and highlighted in pink along with up/down indicators in Position
                         field.</li>
                 </ul>
@@ -459,9 +494,9 @@
             <div class="section">
                 <h2>Swapped Blocks</h2>
                 <ul>
-                    <li>Tap ‘SwapTokens’.</li>
+                    <li>Tap ‘Swap Tokens’.</li>
                     <li>Enter Start and End of first block, Start of second block.</li>
-                    <li>Tap ‘SwapTokens’.</li>
+                    <li>Tap ‘Swap’.</li>
                     <li>Selected blocks will be swapped and highlighted in lilac along with left/right indicators in
                         Position field.</li>
                 </ul>
@@ -480,45 +515,63 @@
             </div>
 
             <div class="section">
-                <h2>Dropped Tokens</h2>
+                <h2>Moved Blocks</h2>
+                <p>Use this when a block of tokens was given out too early or too late, for example if 260 to 280 were given
+                    out straight after 200.</p>
                 <ul>
-                    <li>Tap ‘Remove dropped tokens’.</li>
-                    <li>Suggested batches of dropped tokens will be shown.</li>
-                    <li>If you agree with the suggestions, tap ‘Remove’.</li>
-                    <li>Tokens will be removed and all athletes moved up.</li>
+                    <li>Tap ‘Move Tokens’.</li>
+                    <li>Enter the Start and End of the block, and the position it should be inserted before (201 in this example).</li>
+                    <li>Check the preview, which shows where the block and the other tokens will end up.</li>
+                    <li>Tap ‘Move’. Only the athletes move, the times stay where they are.</li>
                 </ul>
+                <img src="movetokens.png" alt="Moving tokens 260 to 280 to position 201" style="max-width: min(100%, 460px);" />
+            </div>
+
+            <div class="section">
+                <h2>Dropped Tokens</h2>
+                <p>Use this when a block of tokens was never given out.</p>
+                <ul>
+                    <li>Tap ‘Remove Dropped Tokens’ in the funnel concerned.</li>
+                    <li>Every run of 4 or more positions with no athlete is suggested. This is based only on nobody having
+                        scanned, so a run of unknown athletes looks the same. Untick any that were given out.</li>
+                    <li><strong>Check the start and end of each block.</strong> If the person just before or after the gap didn't scan, their
+                        token will be included by mistake. Correct the numbers so that their token is kept.</li>
+                    <li>Look at the comparison underneath. If the tokens and times match, the blocks are probably right. A
+                        difference can also be caused by a last finisher who didn't scan, or by extra or missed clicks on the timer.</li>
+                    <li>Tap ‘Remove’. The tokens will be removed and all athletes after them moved up.</li>
+                    <li>If there is more than one block, remove them all in one go. Once one has been removed, the
+                        positions after it no longer match the numbers on the tokens.</li>
+                </ul>
+                <img src="droppedtokens.png" alt="Removing dropped tokens 200 to 234" style="max-width: min(100%, 460px);" />
             </div>
 
             <div class="section">
                 <h2>Other Features now available</h2>
                 <ul>
                     <h3>Undo/Redo</h3>
-                    <li>All amendments to the funnel data can be undone or redone to make editing easier.</li>
+                    <li>All amendments to the funnel data can be undone or redone to make editing easier. ‘Show changes’ lists everything that has been changed in a funnel. ‘Reset Funnel’ puts a funnel back to how it started, and can't be undone.</li>
                     <h3>Restore previous session</h3>
-                    <li>This will re-populate the page with the state it was at last time you used it. Very handy if
-                        later amedments need to be made.</li>
+                    <li>This will re-populate the page with the state it was at last time you used it. Very handy if later amendments need to be made. It only works in the same browser on the same computer, so use Export Session to keep a permanent copy.</li>
                     <h3>Import/Export Session</h3>
                     <li>This can be used to download or load the data along with all Undo/Redo history so these can be
-                        shared with others. Useful if you want to send your data off for someone elso to confirm or
+                        shared with others. Useful if you want to send your data off for someone else to confirm or
                         assist with.
                         Also useful so that a permanent copy can be kept.</li>
                     <h3>Tabbed View</h3>
                     <li>Tabbed view is the only option for multiple funnel, but it can be switched on or off for double
                         funnels where screensize prevents easy editing when side by side.</li>
                     <h3>Statistics</h3>
-                    <li>Various graphs detailing runner distibution across funnels/time.</li>
-                    <h3>Info Panels</h3>
-                    <li>These show information in relation to scanning issues, either athletes who have no pnumber or
-                        multiple athletes against a single pnumber.</li>
+                    <li>Various graphs detailing runner distribution across funnels/time.</li>
                 </ul>
             </div>
 
 
             <div class="section">
-                <h1>Final Steps</h2>
+                <h1>Final Steps</h1>
                     <ul>
-                        <li>Tap ‘View merged funnel for download’.</li>
-                        <li>Scroll through the funnel data to the bottom to see save buttons.</li>
+                        <li>Tap ‘Check and Download’.</li>
+                        <li>Look at the checks at the top. They compare the times and athletes you loaded with the ones in the results.</li>
+                        <li>If anything needs checking, look into it, then tick ‘I've checked these and want to download’. Unknown athletes are shown for information and don't need ticking off.</li>
                         <li>Tap ‘Download Timer File’ file will be saved as timer.csv</li>
                         <li>Tap ‘Download Scan File’ file will be saved as scan.txt</li>
                         <li>The files created can now be imported into EMS for processing.</li>
@@ -544,8 +597,7 @@
                     <li>If amendments need to be made after the results have been produced, it may be required in
                         certain circumstances to restore the parkrohn session, make further amendments and republish a
                         whole set of results rather than do small edits. </li>
-                    <li>There is no validation on the files dropped onto sections. If you are seeing very strange
-                        results, reload the page and ensure the correct files are dropped on the correct areas.</li>
+                    <li>Files of the wrong type, and files that have already been loaded, are refused. However, parkrohn can't tell if a timer file has been put in the wrong funnel. If you are seeing very strange results, check that the correct files are in the correct boxes.</li>
                     <li>No validation on athlete numbers, other than the fact it has to be a number. If you enter an
                         unknown athlete number, no checks will be made. </li>
                     <li>This has been tested with source files that have been uploaded directly into EMS via the
@@ -560,11 +612,8 @@
                         of the athletes against that position will be shown in the funnel but all athlete numbers are
                         viewable in the warning given. This situation will require further investigation as it would in
                         EMS although the duplicated position numbers will not end up in the final upload.</li>
-                    <li>If you are seeing a large number of blank rows in Funnel B make sure the starting token number
-                        for funnel B is correct. You can change this value and recreate the funnels without having to
-                        reload the page and drag and drop again.</li>
-                    <li>There is a bug whereby removing a block of dropped tokens at the end of the funnel does not work
-                        correctly. This isn't actually a likely scenario, but is mentioned here for transparency.</li>
+                    <li>If you are seeing a large number of blank rows in Funnel B make sure the starting token number for funnel B is correct. Tap ‘Change files or start positions’ to correct it without having to load the files again. Any edits you have made will be lost.</li>
+                    <li>‘Remove Dropped Tokens’ does not suggest a block at the very end of a funnel, as there are no athletes after it to move up.</li>
                     <li>No provision has been made for smaller screens other than tabbed funnels, and is not going to be
                         implemented due to the amount of effort required to do so, and the fact that John and Robin prefer a
                         bigger screen!</li>
@@ -573,6 +622,12 @@
                         functionality is not available as it stands in the official EMS web app and we wanted some way
                         to easily process results using a real double funnel.
                     <li>Finally, this is supplied as is and used at your own risk. If you are thinking of trialling a
-                        real double funnel, then please <a
-                           <a href="mailto:report@parkrohn.run?subject=RDF Query">send us an
-                            email</a> and we will endeavour to help you get prepared.
+                        real double funnel, then please <a href="mailto:report@parkrohn.run?subject=RDF Query">send us an
+                            email</a> and we will endeavour to help you get prepared.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
