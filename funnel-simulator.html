@@ -411,7 +411,7 @@
                     color: rgba(255,255,255,0.85);
                     letter-spacing: 2px;
                     font-weight: 300;
-                ">FINISH LINE FLOW SIMULATION • VERSION 21.1</p>
+                ">FINISH LINE FLOW SIMULATION • VERSION 21.2</p>
             </div>
             
             <!-- Decorative icon -->
@@ -3698,8 +3698,8 @@ if (runner.sequence <= 10) {
         // Who waited longest and when they cross the line, for the stats table
         function longestWaitNote(stats) {
             if (!stats.longestDelayRunner) return '';
-            // Same yellow circle and black ring as the highlighted athlete in the animation
-            return `<div style="margin-top: 6px;"><span style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 38px; height: 38px; border-radius: 50%; background: #ffeb3b; border: 3px solid #000; color: #000; font: bold 12px sans-serif;">${stats.longestDelayRunner}</span></div>
+            // Same yellow circle as the highlighted athlete in the animation
+            return `<div style="margin-top: 6px;"><span style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; border-radius: 50%; background: #ffeb3b; color: #000; font: bold 12px sans-serif;">${stats.longestDelayRunner}</span></div>
                 <div style="margin-top: 4px; color: #666; font-size: 0.8em; line-height: 1.3; white-space: nowrap;">Finishes<br>${formatTime(stats.longestDelayStart)}</div>`;
         }
         
@@ -3727,13 +3727,13 @@ if (runner.sequence <= 10) {
             
             ctx.save();
             
-            // The athlete, redrawn on top: yellow with a black ring (still purple while getting their token)
+            // The athlete, redrawn on top: yellow, with the same outline as everyone else (still purple while getting their token)
             ctx.beginPath();
             ctx.arc(x, y, 18, 0, Math.PI * 2);
             ctx.fillStyle = receiving ? '#9c27b0' : '#ffeb3b';
             ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = receiving ? '#ffeb3b' : '#000';
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#fff';
             ctx.stroke();
             ctx.fillStyle = receiving ? '#fff' : '#000';
             ctx.font = 'bold 12px sans-serif';
@@ -3741,14 +3741,14 @@ if (runner.sequence <= 10) {
             ctx.fillText(runner.id, x, y + 4);
             
             // Pill-shaped label on a pole, showing how long they have waited so far
-            const text = `Waited ${formatTime(snapshot.time - data.stats.longestDelayStart)}`;
+            const text = formatTime(snapshot.time - data.stats.longestDelayStart);
             ctx.font = '14px sans-serif';
             const pillWidth = ctx.measureText(text).width + 22;
             const pillHeight = 22;
             const pillTop = y - 57;
             
             ctx.strokeStyle = '#000';
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(x, y - 18);
             ctx.lineTo(x, pillTop + pillHeight);
