@@ -411,7 +411,7 @@
                     color: rgba(255,255,255,0.85);
                     letter-spacing: 2px;
                     font-weight: 300;
-                ">FINISH LINE FLOW SIMULATION • VERSION 21.2</p>
+                ">FINISH LINE FLOW SIMULATION • VERSION 21.3</p>
             </div>
             
             <!-- Decorative icon -->
@@ -3745,25 +3745,33 @@ if (runner.sequence <= 10) {
             ctx.font = '14px sans-serif';
             const pillWidth = ctx.measureText(text).width + 22;
             const pillHeight = 22;
-            const pillTop = y - 57;
+            let pillTop = y - 57;
+            let pillX = x; // centre of the pill
             
             ctx.strokeStyle = '#000';
             ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(x, y - 18);
-            ctx.lineTo(x, pillTop + pillHeight);
-            ctx.stroke();
+            if (runner.batchMarker) {
+                // First in a batch: their letter is already above them, so put the time beside it
+                pillTop = y - 35 - pillHeight / 2;
+                const offset = 15 + pillWidth / 2;
+                pillX = x + offset + pillWidth / 2 > startX + width ? x - offset : x + offset;
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(x, y - 18);
+                ctx.lineTo(x, pillTop + pillHeight);
+                ctx.stroke();
+            }
             
             const r = pillHeight / 2;
             ctx.beginPath();
-            ctx.arc(x - pillWidth / 2 + r, pillTop + r, r, Math.PI / 2, Math.PI * 1.5);
-            ctx.arc(x + pillWidth / 2 - r, pillTop + r, r, Math.PI * 1.5, Math.PI / 2);
+            ctx.arc(pillX - pillWidth / 2 + r, pillTop + r, r, Math.PI / 2, Math.PI * 1.5);
+            ctx.arc(pillX + pillWidth / 2 - r, pillTop + r, r, Math.PI * 1.5, Math.PI / 2);
             ctx.closePath();
             ctx.fillStyle = '#ffeb3b';
             ctx.fill();
             ctx.stroke();
             ctx.fillStyle = '#000';
-            ctx.fillText(text, x, pillTop + 16);
+            ctx.fillText(text, pillX, pillTop + 16);
             
             ctx.restore();
         }
