@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrohn - EMS Pre-processing Tool v6.11</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.13</title>
     <style>
         * {
             box-sizing: border-box;
@@ -1012,7 +1012,7 @@
             }
         }
 
-        /* ---- v6.11 layout ---- */
+        /* ---- v6.13 layout ---- */
         .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
         .brand img { width: 52px; height: 52px; border-radius: 10px; }
         .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
@@ -1078,6 +1078,12 @@
         .funnel-tabs { box-sizing: border-box; min-height: 44px; }
         .funnel-tab, .funnel-tab.active { box-sizing: border-box; height: 38px; }
         .funnel-wrapper { padding: 10px; min-width: 625px; scroll-margin-top: var(--tabs-top, 0); }
+        /* 3 or more funnels side by side. The page gets wider, but the funnels stay the same size.
+           The widths match wideWidth() */
+        body.created.wide-funnels { padding-left: 8px; padding-right: 8px; }
+        body.created.wide-funnels .container { box-sizing: border-box; max-width: max(1600px, var(--wide-width)); padding-left: 12px; padding-right: 12px; }
+        .funnel-grid.wide-grid { grid-template-columns: repeat(var(--funnel-count), 615px); gap: 8px; justify-content: center; }
+        .wide-grid .funnel-wrapper { padding: 10px 5px; min-width: 615px; }
         .funnel-header { max-width: none; margin-bottom: 4px; justify-content: flex-start; gap: 12px; align-items: baseline; }
         .funnel-title { font-size: 1.25em; }
         .funnel-note { color: #555; font-size: 0.9em; }
@@ -1086,6 +1092,8 @@
         #funnelContainer td, #mergedTable td { padding: 3px 8px; font-size: 0.93em; height: 30px; }
         #funnelContainer td:nth-child(1) { padding-right: 12px; }
         #funnelContainer td:nth-child(5) { padding: 2px 4px; white-space: nowrap; overflow: visible; }
+        body.created .before-funnels, .setup-summary .names-status:empty { display: none; }
+        #layoutToggle button { margin: 0; }
         #lineUpBtn { display: none; }
         #lineUpBtn.available { display: inline-block; }
         #funnelContainer tr.time-gap td { height: inherit; padding-top: 0; padding-bottom: 0; border: 0; background: #f1f1f6; }
@@ -1125,7 +1133,7 @@
         <header class="brand">
             <img src="data:image/jpeg;base64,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" alt="parkrohn logo">
             <div>
-                <h1>parkrohn: EMS Pre-processing Tool v6.11</h1>
+                <h1>parkrohn: EMS Pre-processing Tool v6.13</h1>
                 <p>Process parkrun timing data for single or multiple funnel configurations</p>
             </div>
             <nav>
@@ -1199,17 +1207,18 @@
             <button onclick="app.requestReopenSetup()">Change files or start positions</button>
             <button class="names-btn" onclick="app.openNamesModal()" title="Optional: get athlete names from EMS">👤 Get athlete names</button>
             <span class="names-status"></span>
-            <button id="lineUpBtn" onclick="app.toggleLineUp()" title="Leaves gaps so that finishers with the same time are level in both funnels">Line Up Times</button>
-            <span id="layoutToggle"><button id="toggleLayoutBtn" onclick="app.toggleFunnelLayout()">Tabbed View</button></span>
+            <button id="exportBtn">💾 Export Session</button>
+            <button onclick="app.importSession()">📂 Import Session</button>
         </div>
 
         <div class="toolbar" id="toolbar">
             <button id="issuesBtn" class="needs-funnels" onclick="app.showIssues()"></button>
             <input type="search" id="searchBox" class="needs-funnels" placeholder="Find position, ID or name" aria-label="Find a position, athlete ID, name or time">
             <span class="spacer needs-funnels"></span>
+            <button id="lineUpBtn" onclick="app.toggleLineUp()" title="Leaves gaps so that finishers with the same time are level with each other">Line Up Times</button>
+            <span id="layoutToggle" class="needs-funnels"><button id="toggleLayoutBtn" onclick="app.toggleFunnelLayout()">Tabbed View</button></span>
             <button class="needs-funnels" id="viewStatsBtn">📊 Statistics</button>
-            <button class="needs-funnels" id="exportBtn">💾 Export Session</button>
-            <button id="importBtn">📂 Import Session</button>
+            <button id="importBtn" class="before-funnels">📂 Import Session</button>
             <button class="needs-funnels" id="viewMergedBtn">⬇️ Check and Download</button>
         </div>
 
@@ -1716,7 +1725,11 @@
         };
         window.addEventListener('resize', () => {
           this.updateStickyOffsets();
-          this.lineUpTimes();
+          if (!this.funnelsCreated) return;
+          const grid = document.getElementById('funnelContainer');
+          const tabbed = this.funnels.length > 1 && (this.twoFunnelLayout === 'tabbed' || !this.sideBySideFits());
+          if (tabbed !== grid.classList.contains('tabbed-funnels')) this.changeLayout(() => this.applyLayout());
+          else this.lineUpTimes();
         });
         document.addEventListener('keydown', (e) => this.handleKey(e));
         
@@ -2176,78 +2189,16 @@
 
       createFunnelUI() {
         const container = document.getElementById('funnelContainer');
-        const tabsContainer = document.getElementById('funnelTabs');
-        const layoutToggle = document.getElementById('layoutToggle');
-        const grid = container;
-        
-        // Initialize layout preference if not set
-        if (!this.twoFunnelLayout) {
-          this.twoFunnelLayout = 'side-by-side'; // default
-        }
-        
-        // Determine layout based on funnel count
-        if (this.funnels.length === 1) {
-          grid.classList.add('single-funnel');
-          grid.classList.remove('stacked', 'tabbed-funnels');
-          tabsContainer.style.display = 'none';
-          layoutToggle.style.display = 'none';
-        } else if (this.funnels.length === 2) {
-          // Show layout toggle for 2 funnels
-          layoutToggle.style.display = 'inline';
-          
-          if (this.twoFunnelLayout === 'tabbed') {
-            // Use tabbed layout
-            grid.classList.remove('single-funnel', 'stacked');
-            grid.classList.add('tabbed-funnels');
-            tabsContainer.style.display = 'flex';
-            document.getElementById('toggleLayoutBtn').textContent = 'Side-by-Side View';
-            
-            // Create tabs
-            let tabsHtml = '';
-            this.funnels.forEach((funnel, idx) => {
-              const activeClass = idx === 0 ? 'active' : '';
-              tabsHtml += `
-                <button class="funnel-tab ${activeClass}" id="tab${funnel.id}" onclick="app.switchTab('${funnel.id}')">
-                  Funnel ${funnel.id}
-                </button>
-              `;
-            });
-            tabsContainer.innerHTML = tabsHtml;
-          } else {
-            // Use side-by-side layout
-            grid.classList.remove('single-funnel', 'stacked', 'tabbed-funnels');
-            tabsContainer.style.display = 'none';
-            document.getElementById('toggleLayoutBtn').textContent = 'Tabbed View';
-          }
-        } else {
-          // 3+ funnels: use tabbed centered layout
-          grid.classList.remove('single-funnel', 'stacked');
-          grid.classList.add('tabbed-funnels');
-          tabsContainer.style.display = 'flex';
-          layoutToggle.style.display = 'none';
-          
-          // Create tabs
-          let tabsHtml = '';
-          this.funnels.forEach((funnel, idx) => {
-            const activeClass = idx === 0 ? 'active' : '';
-            tabsHtml += `
-              <button class="funnel-tab ${activeClass}" id="tab${funnel.id}" onclick="app.switchTab('${funnel.id}')">
-                Funnel ${funnel.id}
-              </button>
-            `;
-          });
-          tabsContainer.innerHTML = tabsHtml;
-        }
+        this.twoFunnelLayout = this.twoFunnelLayout || 'side-by-side';
+        document.getElementById('funnelTabs').innerHTML = this.funnels.map((funnel, idx) =>
+          `<button class="funnel-tab ${idx === 0 ? 'active' : ''}" id="tab${funnel.id}" onclick="app.switchTab('${funnel.id}')">Funnel ${funnel.id}</button>`).join('');
         
         // Create funnel content
         let html = '';
         
-        this.funnels.forEach((funnel, idx) => {
-          // For 2 funnels in tabbed mode or 3+ funnels, only first is active
-          const showAllForSideBySide = this.funnels.length === 2 && this.twoFunnelLayout === 'side-by-side';
-          const activeClass = (showAllForSideBySide || idx === 0) ? 'active' : '';
+        this.funnels.forEach(funnel => {
           html += `
-            <div class="funnel-wrapper ${activeClass}" id="funnel${funnel.id}Wrapper">
+            <div class="funnel-wrapper" id="funnel${funnel.id}Wrapper">
               <div class="funnel-header">
                 <div class="funnel-title">Funnel ${funnel.id}</div>
                 <div class="funnel-note" id="funnel${funnel.id}Note"></div>
@@ -2265,19 +2216,71 @@
         });
         
         container.innerHTML = html;
+        this.applyLayout();
         
         // Render all funnels
         this.funnels.forEach(funnel => this.renderFunnel(funnel.id));
       },
       
+      // The window width needed to show every funnel side by side, margins included
+      wideWidth() {
+        const count = this.funnels.length;
+        return count * 615 + (count - 1) * 8 + 40;
+      },
+
+      sideBySideFits() {
+        return this.funnels.length <= 2 || document.documentElement.clientWidth >= this.wideWidth();
+      },
+
+      // Shows the funnels side by side or in tabs. With 3 or more, tabs are used if the window is too narrow.
+      applyLayout() {
+        const count = this.funnels.length;
+        const tabbed = count > 1 && (this.twoFunnelLayout === 'tabbed' || !this.sideBySideFits());
+        const wide = count > 2 && !tabbed;
+        const activeTab = document.querySelector('.funnel-tab.active');
+        const root = document.documentElement.style;
+        root.setProperty('--funnel-count', count);
+        root.setProperty('--wide-width', `${this.wideWidth() - 16}px`);
+        document.body.classList.toggle('wide-funnels', wide);
+        
+        const grid = document.getElementById('funnelContainer');
+        grid.classList.toggle('single-funnel', count === 1);
+        grid.classList.toggle('tabbed-funnels', tabbed);
+        grid.classList.toggle('wide-grid', wide);
+        document.getElementById('funnelTabs').style.display = tabbed ? 'flex' : 'none';
+        document.getElementById('layoutToggle').style.display = count > 1 ? 'inline' : 'none';
+        document.getElementById('toggleLayoutBtn').textContent = tabbed ? 'Side-by-Side View' : 'Tabbed View';
+        this.funnels.forEach(funnel => {
+          document.getElementById(`funnel${funnel.id}Wrapper`).classList.toggle('active', !tabbed || activeTab.id === `tab${funnel.id}`);
+        });
+      },
+
+      // Changes the layout while keeping the first row in view where it is
+      changeLayout(change) {
+        const id = document.querySelector('.funnel-tab.active').id.replace('tab', '');
+        const headerBottom = () => document.querySelector(`#funnel${id}Table .table-header-bar`).getBoundingClientRect().bottom;
+        const row = window.scrollY > 0 && [...document.querySelectorAll(`#funnel${id}Table tbody tr:not(.time-gap)`)]
+          .find(tr => tr.getBoundingClientRect().top >= headerBottom() - 1);
+        const before = row && row.getBoundingClientRect().top - headerBottom();
+        change();
+        this.lineUpTimes();
+        this.measureStickyOffsets();
+        if (row && this.firstRowScroll(id) <= window.scrollY + row.getBoundingClientRect().top) {
+          window.scrollBy(0, row.getBoundingClientRect().top - headerBottom() - before);
+        }
+      },
+
       toggleFunnelLayout() {
-        if (this.funnels.length !== 2) return; // Only for 2 funnels
+        if (this.funnels.length < 2) return;
+        const tabbed = document.getElementById('funnelContainer').classList.contains('tabbed-funnels');
+        this.twoFunnelLayout = tabbed ? 'side-by-side' : 'tabbed';
+        this.changeLayout(() => this.applyLayout());
         
-        // Toggle layout preference
-        this.twoFunnelLayout = this.twoFunnelLayout === 'side-by-side' ? 'tabbed' : 'side-by-side';
-        
-        // Recreate UI with new layout
-        this.createFunnelUI();
+        if (tabbed && !this.sideBySideFits()) {
+          this.showAlert('Not Enough Room Yet',
+            `${this.funnels.length} funnels side by side need a window at least ${this.wideWidth()} pixels wide. This one is ${document.documentElement.clientWidth}. ` +
+            'Make the window bigger, or zoom out in your browser (Ctrl and −, or Cmd and − on a Mac). The funnels will move side by side as soon as they fit.');
+        }
         
         // Save preference
         this.saveSession();
@@ -2564,13 +2567,13 @@
         if (row && window.scrollY > 0) window.scrollBy(0, row.getBoundingClientRect().top - before);
       },
 
-      // Leaves gaps so that finishers with the same time are level in both funnels. The gaps are only
+      // Leaves gaps so that finishers with the same time are level in every funnel. The gaps are only
       // on the page. They are never part of the results.
       lineUpTimes() {
         const button = document.getElementById('lineUpBtn');
         const container = document.getElementById('funnelContainer');
         const wrappers = [...container.querySelectorAll('.funnel-wrapper.active')];
-        const sideBySide = this.funnelsCreated && wrappers.length === 2 && wrappers[0].offsetTop === wrappers[1].offsetTop;
+        const sideBySide = this.funnelsCreated && wrappers.length > 1 && wrappers.every(w => w.offsetTop === wrappers[0].offsetTop);
         button.classList.toggle('available', sideBySide);
         // The browser's own way of keeping its place doesn't work while gaps are redrawn, so refreshAll does it
         container.style.overflowAnchor = sideBySide && this.linedUp ? 'none' : '';
