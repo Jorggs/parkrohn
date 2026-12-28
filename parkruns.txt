@@ -1,0 +1,17 @@
+# Parkruns that have used parkrohn, shown in the banner on the Home, News and User Guide pages.
+# One name per line, without the word "parkrun". Lines starting with # are ignored.
+
+Preston Park
+Hove Promenade
+Norwich
+Milton Keynes
+Worcester
+University Parks
+Coventry
+Green Park
+Victoria Embankment
+Cassiobury
+Tilgate
+Worcester Pitchcroft
+Harrogate
+Seaton

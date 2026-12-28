@@ -260,66 +260,8 @@
             </div>
         </div>
 
-        <script>
-            // ── ADD NEW PARKRUNS HERE ──────────────────────────────────────────
-        const PARKRUNS = [
-            "Preston Park",
-            "Hove Promenade",
-            "Norwich",
-            "Milton Keynes",
-            "Worcester",
-            "University Parks",
-            "Coventry",
-            "Green Park",
-			"Victoria Embankment",
-			"Cassiobury",
-        ];
-        // ──────────────────────────────────────────────────────────────────
-
-        (function () {
-            const ticker = document.getElementById('ticker');
-            const dotStrip = document.getElementById('dots');
-            const countLabel = document.getElementById('count-label');
-
-            countLabel.textContent = PARKRUNS.length;
-
-
-            // Build slides
-            const slides = PARKRUNS.map((name, i) => {
-                const el = document.createElement('div');
-                el.className = 'ticker-slide' + (i === 0 ? ' active' : '');
-                el.innerHTML = `<span class="parkrun-name">${name} parkrun</span>`;
-                ticker.appendChild(el);
-                return el;
-            });
-
-            // Build dots
-            const dots = PARKRUNS.map((_, i) => {
-                const d = document.createElement('div');
-                d.className = 'dot' + (i === 0 ? ' active' : '');
-                dotStrip.appendChild(d);
-                return d;
-            });
-
-            let current = 0;
-
-            function advance() {
-                const prev = current;
-                current = (current + 1) % PARKRUNS.length;
-
-                slides[prev].classList.remove('active');
-                slides[prev].classList.add('leaving');
-                dots[prev].classList.remove('active');
-
-                setTimeout(() => slides[prev].classList.remove('leaving'), 500);
-
-                slides[current].classList.add('active');
-                dots[current].classList.add('active');
-            }
-
-            setInterval(advance, 2800);
-        })();
-        </script>
+        <!-- The banner list is in parkruns.txt -->
+        <script src="parkrun-banner.js"></script>
         <div class="container">
             <div class="nav-buttons">
                 <a href="home.html">Home</a>
@@ -460,7 +402,7 @@
                     additional steps to process the results is much less of a pain than dealing with multiple funnel
                     duckers and other inaccuracies of data. </p>
                 <h3>Proof is in the pudding!</h3>
-                <p>parkrohn has now been used by <span id="other-count"></span> other parkruns, each adopting it for
+                <p>parkrohn has now been used by <span id="parkrun-count">several</span> parkruns, each adopting it for
                     their own reasons, we've had possitive feedback and it's been referred to as a 'game changer' which
                     was a very welcome comment given the hard work that John and Robin have put into it all. </p>
             

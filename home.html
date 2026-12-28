@@ -260,66 +260,8 @@
             </div>
         </div>
 
-        <script>
-            // ── ADD NEW PARKRUNS HERE ──────────────────────────────────────────
-        const PARKRUNS = [
-            "Preston Park",
-            "Hove Promenade",
-            "Norwich",
-            "Milton Keynes",
-            "Worcester",
-            "University Parks",
-            "Coventry",
-            "Green Park",
-			"Victoria Embankment",
-			"Cassiobury",
-        ];
-        // ──────────────────────────────────────────────────────────────────
-
-        (function () {
-            const ticker = document.getElementById('ticker');
-            const dotStrip = document.getElementById('dots');
-            const countLabel = document.getElementById('count-label');
-
-            countLabel.textContent = PARKRUNS.length;
-
-
-            // Build slides
-            const slides = PARKRUNS.map((name, i) => {
-                const el = document.createElement('div');
-                el.className = 'ticker-slide' + (i === 0 ? ' active' : '');
-                el.innerHTML = `<span class="parkrun-name">${name} parkrun</span>`;
-                ticker.appendChild(el);
-                return el;
-            });
-
-            // Build dots
-            const dots = PARKRUNS.map((_, i) => {
-                const d = document.createElement('div');
-                d.className = 'dot' + (i === 0 ? ' active' : '');
-                dotStrip.appendChild(d);
-                return d;
-            });
-
-            let current = 0;
-
-            function advance() {
-                const prev = current;
-                current = (current + 1) % PARKRUNS.length;
-
-                slides[prev].classList.remove('active');
-                slides[prev].classList.add('leaving');
-                dots[prev].classList.remove('active');
-
-                setTimeout(() => slides[prev].classList.remove('leaving'), 500);
-
-                slides[current].classList.add('active');
-                dots[current].classList.add('active');
-            }
-
-            setInterval(advance, 2800);
-        })();
-        </script>
+        <!-- The banner list is in parkruns.txt -->
+        <script src="parkrun-banner.js"></script>
         <div class="container">
             <div class="nav-buttons">
                 <a href="user_guide.html">User Guide</a>
