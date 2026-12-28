@@ -1660,12 +1660,14 @@
             
             let longestDelay = 0;
             let longestDelayRunner = null;
+            let longestDelayStart = null; // when they crossed the finish line
             for (const runner of runners) {
                 if (runner.tokenReceivedAt !== null) {
                     const delay = runner.tokenReceivedAt - runner.finishTime;
                     if (delay > 4.0 && delay > longestDelay) {
                         longestDelay = delay;
                         longestDelayRunner = runner.id;
+                        longestDelayStart = runner.finishTime;
                     }
                 }
             }
@@ -1737,6 +1739,7 @@
                     allScannedTime: snapshots[snapshots.length - 1].time,
                     longestDelay: longestDelay,
                     longestDelayRunner: longestDelayRunner,
+                    longestDelayStart: longestDelayStart,
                     avgTimeInFunnel: avgTimeInFunnel,
                     
                     delayBuckets: delayBuckets
@@ -1962,12 +1965,14 @@
             
             let longestDelay = 0;
             let longestDelayRunner = null;
+            let longestDelayStart = null; // when they crossed the finish line
             for (const runner of allRunners) {
                 if (runner.enteredAt !== null) {
                     const delay = runner.enteredAt - runner.finishTime;
                     if (delay > 4.0 && delay > longestDelay) {
                         longestDelay = delay;
                         longestDelayRunner = runner.id;
+                        longestDelayStart = runner.finishTime;
                     }
                 }
             }
@@ -2004,6 +2009,7 @@
                     allScannedTime: snapshots.length > 0 ? snapshots[snapshots.length - 1].time : 0,
                     longestDelay: longestDelay,
                     longestDelayRunner: longestDelayRunner,
+                    longestDelayStart: longestDelayStart,
                     avgTimeInFunnel: avgTimeInFunnel
                 }
             };
@@ -2214,6 +2220,7 @@
             
             let longestDelay = 0;
             let longestDelayRunner = null;
+            let longestDelayStart = null; // when they crossed the finish line
             for (const label of funnelLabels) {
                 for (const runner of funnelRunners[label]) {
                     if (runner.tokenReceivedAt !== null) {
@@ -2221,6 +2228,7 @@
                         if (delay > 4.0 && delay > longestDelay) {
                             longestDelay = delay;
                             longestDelayRunner = runner.id;
+                            longestDelayStart = runner.finishTime;
                         }
                     }
                 }
@@ -2283,6 +2291,7 @@
                     lastScanTime: lastScanTime,
                     longestDelay: longestDelay,
                     longestDelayRunner: longestDelayRunner,
+                    longestDelayStart: longestDelayStart,
                     avgTimeInFunnel: avgTimeInFunnel,
                     
                     delayBuckets: delayBuckets
@@ -2826,12 +2835,14 @@ if (runner.sequence <= 10) {
             
             let longestDelay = 0;
             let longestDelayRunner = null;
+            let longestDelayStart = null; // when they crossed the finish line
             for (const runner of allRunners) {
                 if (runner.tokenReceivedAt !== null) {
                     const delay = runner.tokenReceivedAt - runner.finishTime;
                     if (delay > 4.0 && delay > longestDelay) {
                         longestDelay = delay;
                         longestDelayRunner = runner.id;
+                        longestDelayStart = runner.finishTime;
                     }
                 }
             }
@@ -2910,6 +2921,7 @@ if (runner.sequence <= 10) {
                     allScannedTime: snapshots.length > 0 ? snapshots[snapshots.length - 1].time : 0,
                     longestDelay: longestDelay,
                     longestDelayRunner: longestDelayRunner,
+                    longestDelayStart: longestDelayStart,
                     avgTimeInFunnel: avgTimeInFunnel,
                     delayBuckets: delayBuckets     // Breakdown by time ranges
                 }
@@ -3297,7 +3309,7 @@ if (runner.sequence <= 10) {
                                         </tr>
                                         <tr style="border-top: 2px solid #e0e0e0;">
                                             <td style="padding: 12px 4px 4px 4px; color: #666; font-weight: 500;">Longest</td>
-                                            <td style="text-align: right; padding: 12px 4px 4px 4px;"><strong style="color: #667eea;">${data.stats.longestDelay > 0 ? formatTime(data.stats.longestDelay) : 'None'}</strong></td>
+                                            <td style="text-align: right; padding: 12px 4px 4px 4px;"><strong style="color: #667eea;">${data.stats.longestDelay > 0 ? formatTime(data.stats.longestDelay) : 'None'}</strong>${longestWaitNote(data.stats)}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -3517,8 +3529,8 @@ if (runner.sequence <= 10) {
                                     </tr>
                                     <tr style="border-top: 2px solid #e0e0e0;">
                                         <td style="padding: 12px 4px 4px 4px; color: #666; font-weight: 500;">Longest</td>
-                                        <td style="text-align: right; padding: 12px 4px 4px 4px;"><strong style="color: #667eea;">${single.stats.longestDelay > 0 ? formatTime(single.stats.longestDelay) : 'None'}</strong></td>
-                                        <td style="text-align: right; padding: 12px 4px 4px 4px;"><strong style="color: #9c27b0;">${multi.stats.longestDelay > 0 ? formatTime(multi.stats.longestDelay) : 'None'}</strong></td>
+                                        <td style="text-align: right; padding: 12px 4px 4px 4px;"><strong style="color: #667eea;">${single.stats.longestDelay > 0 ? formatTime(single.stats.longestDelay) : 'None'}</strong>${longestWaitNote(single.stats)}</td>
+                                        <td style="text-align: right; padding: 12px 4px 4px 4px;"><strong style="color: #9c27b0;">${multi.stats.longestDelay > 0 ? formatTime(multi.stats.longestDelay) : 'None'}</strong>${longestWaitNote(multi.stats)}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -3683,6 +3695,77 @@ if (runner.sequence <= 10) {
             document.getElementById('comparisonStats').innerHTML = html;
         }
 
+        // Who waited longest and when they cross the line, for the stats table
+        function longestWaitNote(stats) {
+            if (!stats.longestDelayRunner) return '';
+            return `<br><small style="color: #666;">🚩 #${stats.longestDelayRunner}, crosses the line at ${formatTime(stats.longestDelayStart)}</small>`;
+        }
+        
+        // Flag the athlete who waits longest, on top of everything else so they can be followed even
+        // when the queue is squeezed up. Works for every funnel type. If they are held at the finish
+        // line, the flag waits there with them; it goes once they have their token.
+        function drawLongestWaitFlag(data, snapshot, canvasId) {
+            const id = data.stats.longestDelayRunner;
+            if (!id || snapshot.time < data.stats.longestDelayStart) return;
+            
+            const labels = data.laneLabels || data.funnelLabels;
+            const lanes = labels ? labels.map(label => snapshot[`runners${label}`]) : [snapshot.runners];
+            let runner = null, laneIndex = 0;
+            for (let i = 0; i < lanes.length && !runner; i++) {
+                runner = (lanes[i] || []).find(r => r.id === id) || null;
+                laneIndex = i;
+            }
+            if (!runner || runner.phase === 'EXITED') return;
+            
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            const startX = 100, width = 1000; // same layout as the funnel drawings
+            const x = startX + (Math.max(0, runner.position) / data.config.funnelLength) * width;
+            const y = 90 + laneIndex * 60;
+            const receiving = runner.phase === 'RECEIVING_TOKEN';
+            
+            ctx.save();
+            
+            // The athlete, redrawn on top: yellow with a black ring (still purple while getting their token)
+            ctx.beginPath();
+            ctx.arc(x, y, 18, 0, Math.PI * 2);
+            ctx.fillStyle = receiving ? '#9c27b0' : '#ffeb3b';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = receiving ? '#ffeb3b' : '#000';
+            ctx.stroke();
+            ctx.fillStyle = receiving ? '#fff' : '#000';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(runner.id, x, y + 4);
+            
+            // Pill-shaped label on a pole, showing how long they have waited so far
+            const text = `Waited ${formatTime(snapshot.time - data.stats.longestDelayStart)}`;
+            ctx.font = '14px sans-serif';
+            const pillWidth = ctx.measureText(text).width + 22;
+            const pillHeight = 22;
+            const pillTop = y - 57;
+            
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 18);
+            ctx.lineTo(x, pillTop + pillHeight);
+            ctx.stroke();
+            
+            const r = pillHeight / 2;
+            ctx.beginPath();
+            ctx.arc(x - pillWidth / 2 + r, pillTop + r, r, Math.PI / 2, Math.PI * 1.5);
+            ctx.arc(x + pillWidth / 2 - r, pillTop + r, r, Math.PI * 1.5, Math.PI / 2);
+            ctx.closePath();
+            ctx.fillStyle = '#ffeb3b';
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#000';
+            ctx.fillText(text, x, pillTop + 16);
+            
+            ctx.restore();
+        }
+        
         function drawFrame() {
             if (!singleFunnelData && !multiFunnelData) return;
             
@@ -3724,6 +3807,7 @@ if (runner.sequence <= 10) {
                     // Traditional single funnel
                     drawSingleFunnel(singleSnapshot, singleFunnelData.config, 'canvasSingle');
                 }
+                drawLongestWaitFlag(singleFunnelData, singleSnapshot, 'canvasSingle');
             }
             
             // Draw multi-funnel if enabled and data available
@@ -3738,6 +3822,7 @@ if (runner.sequence <= 10) {
                     // Traditional single funnel
                     drawSingleFunnel(multiSnapshot, multiFunnelData.config, 'canvasMulti');
                 }
+                drawLongestWaitFlag(multiFunnelData, multiSnapshot, 'canvasMulti');
             }
         }
         
@@ -3982,7 +4067,10 @@ if (runner.sequence <= 10) {
                         const maxGap = config.personalSpace * 1.5;
                         
                         // If gap is roughly personalSpace, this is part of chain
-                        if (gap >= minGap && gap <= maxGap) {
+                        // The gap behind whoever is getting their token briefly doubles as they step to the front
+                        const stepGap = ahead.phase === 'RECEIVING_TOKEN' && gap <= config.personalSpace * 2.6;
+                        
+                        if (gap >= minGap && (gap <= maxGap || stepGap)) {
                             currentPos = ahead.position;
                             
                             // If we reached a queue runner OR a visually queued runner, mark this walker
@@ -4279,7 +4367,10 @@ if (runner.sequence <= 10) {
                             const minGap = config.personalSpace * 0.5;
                             const maxGap = config.personalSpace * 1.5;
                             
-                            if (gap >= minGap && gap <= maxGap) {
+                            // The gap behind whoever is getting their token briefly doubles as they step to the front
+                            const stepGap = ahead.phase === 'RECEIVING_TOKEN' && gap <= config.personalSpace * 2.6;
+                            
+                            if (gap >= minGap && (gap <= maxGap || stepGap)) {
                                 currentPos = ahead.position;
                                 if (ahead.phase === 'IN_QUEUE' || ahead.phase === 'RECEIVING_TOKEN' || visuallyQueued.has(ahead.id)) {
                                     visuallyQueued.add(walker.id);
@@ -4609,7 +4700,10 @@ if (runner.sequence <= 10) {
                                 const minGap = config.personalSpace * 0.5;
                                 const maxGap = config.personalSpace * 1.5;
                                 
-                                if (gap >= minGap && gap <= maxGap) {
+                                // The gap behind whoever is getting their token briefly doubles as they step to the front
+                                const stepGap = ahead.phase === 'RECEIVING_TOKEN' && gap <= config.personalSpace * 2.6;
+                                
+                                if (gap >= minGap && (gap <= maxGap || stepGap)) {
                                     currentPos = ahead.position;
                                     if (ahead.phase === 'IN_QUEUE' || ahead.phase === 'RECEIVING_TOKEN' || visuallyQueued.has(ahead.id)) {
                                         visuallyQueued.add(walker.id);
@@ -4795,7 +4889,10 @@ if (runner.sequence <= 10) {
                             const minGap = config.personalSpace * 0.5;
                             const maxGap = config.personalSpace * 1.5;
                             
-                            if (gap >= minGap && gap <= maxGap) {
+                            // The gap behind whoever is getting their token briefly doubles as they step to the front
+                            const stepGap = ahead.phase === 'RECEIVING_TOKEN' && gap <= config.personalSpace * 2.6;
+                            
+                            if (gap >= minGap && (gap <= maxGap || stepGap)) {
                                 currentPos = ahead.position;
                                 
                                 if (ahead.phase === 'IN_QUEUE' || ahead.phase === 'RECEIVING_TOKEN' || visuallyQueued.has(ahead.id)) {
@@ -4964,7 +5061,10 @@ if (runner.sequence <= 10) {
                                 const minGap = config.personalSpace * 0.5;
                                 const maxGap = config.personalSpace * 1.5;
                                 
-                                if (gap >= minGap && gap <= maxGap) {
+                                // The gap behind whoever is getting their token briefly doubles as they step to the front
+                                const stepGap = ahead.phase === 'RECEIVING_TOKEN' && gap <= config.personalSpace * 2.6;
+                                
+                                if (gap >= minGap && (gap <= maxGap || stepGap)) {
                                     currentPos = ahead.position;
                                     if (ahead.phase === 'IN_QUEUE' || ahead.phase === 'RECEIVING_TOKEN' || visuallyQueued.has(ahead.id)) {
                                         visuallyQueued.add(walker.id);
