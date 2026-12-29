@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrohn - EMS Pre-processing Tool v6.17</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.18</title>
     <style>
         * {
             box-sizing: border-box;
@@ -42,110 +42,16 @@
             font-size: 0.95em;
         }
 
-        .dropzone-grid {
-            display: grid;
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-
-        /* Dynamic column sizing based on number of dropzones */
-        .dropzone-grid.cols-2 {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .dropzone-grid.cols-3 {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        .dropzone-grid.cols-4 {
-            grid-template-columns: repeat(4, 1fr);
-        }
-
-        .dropzone-grid.cols-5 {
-            grid-template-columns: repeat(5, 1fr);
-        }
-
-        .dropzone-grid.cols-6 {
-            grid-template-columns: repeat(6, 1fr);
-        }
-
-        .dropzone-grid.cols-7 {
-            grid-template-columns: repeat(7, 1fr);
-        }
-
-        .dropzone-grid.cols-8 {
-            grid-template-columns: repeat(8, 1fr);
-        }
-
-        .dropzone-grid.cols-9 {
-            grid-template-columns: repeat(9, 1fr);
-        }
-
-        .dropzone-grid.cols-10 {
-            grid-template-columns: repeat(10, 1fr);
-        }
-
-        .dropzone-grid.cols-11 {
-            grid-template-columns: repeat(11, 1fr);
-        }
-
-        .dropzone {
-            border: 3px dashed #4B0082;
-            border-radius: 12px;
-            padding: 30px 15px;
-            text-align: center;
-            background: #f8f9ff;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            position: relative;
-            min-height: 120px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Compact mode for 5+ funnels */
-        .dropzone-grid.cols-6 .dropzone,
-        .dropzone-grid.cols-7 .dropzone,
-        .dropzone-grid.cols-8 .dropzone,
-        .dropzone-grid.cols-9 .dropzone,
-        .dropzone-grid.cols-10 .dropzone,
-        .dropzone-grid.cols-11 .dropzone {
-            padding: 20px 10px;
-            min-height: 100px;
-        }
-
-        .dropzone-grid.cols-6 .dropzone-icon,
-        .dropzone-grid.cols-7 .dropzone-icon,
-        .dropzone-grid.cols-8 .dropzone-icon,
-        .dropzone-grid.cols-9 .dropzone-icon,
-        .dropzone-grid.cols-10 .dropzone-icon,
-        .dropzone-grid.cols-11 .dropzone-icon {
-            font-size: 2em;
-        }
-
-        .dropzone-grid.cols-6 .dropzone strong,
-        .dropzone-grid.cols-7 .dropzone strong,
-        .dropzone-grid.cols-8 .dropzone strong,
-        .dropzone-grid.cols-9 .dropzone strong,
-        .dropzone-grid.cols-10 .dropzone strong,
-        .dropzone-grid.cols-11 .dropzone strong {
-            font-size: 0.9em;
-        }
-
-        .dropzone-grid.cols-6 .dropzone p,
-        .dropzone-grid.cols-7 .dropzone p,
-        .dropzone-grid.cols-8 .dropzone p,
-        .dropzone-grid.cols-9 .dropzone p,
-        .dropzone-grid.cols-10 .dropzone p,
-        .dropzone-grid.cols-11 .dropzone p {
-            font-size: 0.8em;
-        }
+        /* Slim file boxes: timers side by side, scans in one row underneath */
+        .dropzone-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .dropzone { display: flex; flex: 1 1 340px; min-width: 0; align-items: center; min-height: 58px; padding: 7px 14px; position: relative; cursor: pointer;
+            border: 2px dashed #4B0082; border-radius: 10px; background: #f8f9ff; transition: all 0.3s ease; }
+        .dropzone.loaded { border-style: solid; }
+        .dropzone.wide { flex-basis: 100%; }
 
         .dropzone:hover:not(.disabled) {
             background: #f0f2ff;
             border-color: #6B46C1;
-            transform: translateY(-2px);
         }
 
         .dropzone.disabled {
@@ -154,15 +60,10 @@
             background: #f5f5f5;
         }
 
-        .dropzone-content {
-            pointer-events: none;
-        }
-
-        .dropzone-icon {
-            font-size: 3em;
-            margin-bottom: 10px;
-            opacity: 0.3;
-        }
+        .dropzone-content { pointer-events: none; flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+        .dropzone-icon { font-size: 1.6em; line-height: 1; opacity: 0.6; }
+        .dropzone-text { flex: 1; min-width: 0; line-height: 1.4; }
+        .dropzone-detail { color: #555; font-size: 0.88em; }
 
         .stats {
             display: flex;
@@ -1012,7 +913,7 @@
             }
         }
 
-        /* ---- v6.17 layout ---- */
+        /* ---- v6.18 layout ---- */
         .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
         .brand img { width: 52px; height: 52px; border-radius: 10px; }
         .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
@@ -1055,14 +956,13 @@
         button.row-link:hover { background: rgba(75, 0, 130, 0.1); box-shadow: none; transform: none; }
         button.row-link:focus-visible { outline: 3px solid #f59e0b; }
 
-        .dropzone p { margin: 6px 0; }
         .dropzone.loaded .dropzone-content { pointer-events: auto; }
         button.file-btn { margin: 2px; padding: 4px 10px; font-size: 0.82em; white-space: nowrap; background: #E6E6FA; color: #000; border: 1px solid #c8c8dc; }
         button.file-btn:hover:not(:disabled) { background: #dcd0ff; transform: none; box-shadow: none; }
         .file-name { overflow-wrap: anywhere; }
-        .file-list { display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: center;
-            gap: 3px 10px; margin: 8px 0; font-size: 0.92em; text-align: left; }
-        .file-list .count { color: #666; text-align: right; }
+        .file-list { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px 8px; font-size: 0.9em; }
+        .file-tag { display: inline-flex; align-items: center; gap: 8px; padding: 2px 3px 2px 10px; background: white; border: 1px solid #c8c8dc; border-radius: 8px; }
+        .file-list .count { color: #666; }
         .file-list button.file-btn { margin: 0; padding: 0; width: 24px; height: 24px; font-size: 1em; line-height: 1; }
 
         /* sticky offsets are measured in updateStickyOffsets() */
@@ -1092,7 +992,9 @@
         #funnelContainer td, #mergedTable td { padding: 3px 8px; font-size: 0.93em; height: 30px; }
         #funnelContainer td:nth-child(1) { padding-right: 12px; }
         #funnelContainer td:nth-child(5) { padding: 2px 4px; white-space: nowrap; overflow: visible; }
-        body.created .before-funnels, .setup-summary .names-status:empty { display: none; }
+        body:not(.created) .toolbar, .setup-summary .names-status:empty { display: none; }
+        .funnel-manager { flex-wrap: wrap; }
+        #importBtn { margin: 0; padding: 8px 16px; font-size: 0.9em; }
         #layoutToggle button { margin: 0; }
         #lineUpBtn { display: none; }
         #lineUpBtn.available { display: inline-block; }
@@ -1131,7 +1033,6 @@
 
         @media (max-width: 900px) {
             .container { padding: 16px; }
-            .dropzone-grid[class*="cols-"] { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
         }
     </style>
 </head>
@@ -1141,7 +1042,7 @@
         <header class="brand">
             <img src="data:image/jpeg;base64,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" alt="parkrohn logo">
             <div>
-                <h1>parkrohn: EMS Pre-processing Tool v6.17</h1>
+                <h1>parkrohn: EMS Pre-processing Tool v6.18</h1>
                 <p>Process parkrun timing data for single or multiple funnel configurations</p>
             </div>
             <nav>
@@ -1165,6 +1066,7 @@
             <span class="funnel-count" id="funnelCount">2</span>
             <button class="funnel-btn" id="increaseFunnels" onclick="app.increaseFunnels()">+</button>
             <button class="restore-btn" id="restoreBtn" onclick="app.restoreSession()">🔄 Restore Previous Session</button>
+            <button id="importBtn">📂 Import Session</button>
         </div>
         <div class="names-row">
             <button class="names-btn" id="pasteNamesBtn" onclick="app.openNamesModal()" title="Get athlete names from EMS">👤 Get athlete names</button>
@@ -1226,7 +1128,6 @@
             <button id="lineUpBtn" onclick="app.toggleLineUp()" title="Leaves gaps so that finishers with the same time are level with each other">Line Up Times</button>
             <span id="layoutToggle" class="needs-funnels"><button id="toggleLayoutBtn" onclick="app.toggleFunnelLayout()">Tabbed View</button></span>
             <button class="needs-funnels" id="viewStatsBtn">📊 Statistics</button>
-            <button id="importBtn" class="before-funnels">📂 Import Session</button>
             <button class="needs-funnels" id="viewMergedBtn">⬇️ Check and Download</button>
         </div>
 
@@ -1672,7 +1573,6 @@
       // Draws the file boxes from what is currently loaded
       createDropzones() {
         const container = document.getElementById('dropzoneContainer');
-        container.className = 'dropzone-grid cols-' + (this.numFunnels + 1);
         
         let html = '';
         for (let i = 0; i < this.numFunnels; i++) {
@@ -1682,16 +1582,16 @@
           if (funnel) {
             const { timer } = funnel;
             content = `
-                <strong>✓ Funnel ${funnelId}</strong>
-                <p class="file-name" title="${this.esc(funnel.fileName)}">${this.esc(this.shortFileName(funnel.fileName) || 'Timer file')}</p>
-                <p>${timer.length} times${timer[0].time ? ` (${this.esc(timer[0].time)} - ${this.esc(timer[timer.length - 1].time)})` : ''}</p>
-                <button class="file-btn" data-action="browse">Replace</button>
-                <button class="file-btn" data-action="remove-timer">Remove</button>`;
+                <div class="dropzone-text">
+                  <strong>✓ Funnel ${funnelId}</strong> &nbsp;<span class="file-name" title="${this.esc(funnel.fileName)}">${this.esc(this.shortFileName(funnel.fileName) || 'Timer file')}</span>
+                  <div class="dropzone-detail">${timer.length} times${timer[0].time ? ` (${this.esc(timer[0].time)} - ${this.esc(timer[timer.length - 1].time)})` : ''}</div>
+                </div>
+                <div><button class="file-btn" data-action="browse">Replace</button><button class="file-btn" data-action="remove-timer">Remove</button></div>`;
           } else {
             content = `
                 <div class="dropzone-icon">⏱️</div>
-                <strong>Funnel ${funnelId}</strong>
-                <p>Timer file</p>`;
+                <div class="dropzone-text"><strong>Funnel ${funnelId}</strong>
+                  <div class="dropzone-detail">Drop the timer file here, or click to choose</div></div>`;
           }
           html += `
             <div class="dropzone ${funnel ? 'loaded' : ''}" id="funnel${funnelId}Drop" data-funnel="${funnelId}" tabindex="0" aria-label="Funnel ${funnelId} timer file">
@@ -1709,16 +1609,16 @@
         const scanContent = hasScans ? `
                 <strong>✓ Scans (${this.scans.length})</strong>
                 <div class="file-list">${this.scanFiles.map((f, i) => `
-                  <span class="file-name" title="${this.esc(f.name)}">${this.esc(scanNames[i])}</span>
+                  <span class="file-tag"><span class="file-name" title="${this.esc(f.name)}">${this.esc(scanNames[i])}</span>
                   <span class="count">${f.scans.length}</span>
-                  <button class="file-btn" data-action="remove-scan" data-index="${i}" title="Remove this file" aria-label="Remove ${this.esc(f.name)}">×</button>`).join('')}
+                  <button class="file-btn" data-action="remove-scan" data-index="${i}" title="Remove this file" aria-label="Remove ${this.esc(f.name)}">×</button></span>`).join('')}
                 </div>
                 <button class="file-btn" data-action="browse">Add another scan file</button>` : `
                 <div class="dropzone-icon">📋</div>
-                <strong>Scans</strong>
-                <p>Scan file(s)</p>`;
+                <div class="dropzone-text"><strong>Scans</strong>
+                  <div class="dropzone-detail">Drop all the scan files here, or click to choose</div></div>`;
         html += `
-          <div class="dropzone ${hasScans ? 'loaded' : ''}" id="scanDrop" tabindex="0" aria-label="Scan files">
+          <div class="dropzone ${this.numFunnels > 1 ? 'wide' : ''} ${hasScans ? 'loaded' : ''}" id="scanDrop" tabindex="0" aria-label="Scan files">
             <div class="dropzone-content">${scanContent}</div>
             <input type="file" id="scanFile" style="display:none" accept=".txt,.csv" multiple>
           </div>
