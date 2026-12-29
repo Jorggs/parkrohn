@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrohn - EMS Pre-processing Tool v6.16</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.17</title>
     <style>
         * {
             box-sizing: border-box;
@@ -1012,7 +1012,7 @@
             }
         }
 
-        /* ---- v6.16 layout ---- */
+        /* ---- v6.17 layout ---- */
         .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
         .brand img { width: 52px; height: 52px; border-radius: 10px; }
         .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
@@ -1118,6 +1118,10 @@
         #mergedTable { overflow: auto; min-height: 120px; }
         #mergedTable th { position: sticky; top: 0; z-index: 1; padding: 8px; }
         #mergedModal .modal-footer { margin: 12px 0; flex-wrap: wrap; }
+        .names-choice { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 10px 14px;
+            background: #f0f2ff; border-left: 4px solid #667eea; border-radius: 6px; line-height: 1.5; cursor: pointer; }
+        .names-choice input { width: auto; margin: 5px 0 0; flex: none; }
+        .names-choice[hidden] { display: none; }
         .export-reminder { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 10px 14px;
             background: #f0f2ff; border-left: 4px solid #667eea; border-radius: 6px; line-height: 1.5; }
         .export-reminder span { flex: 1; }
@@ -1137,7 +1141,7 @@
         <header class="brand">
             <img src="data:image/jpeg;base64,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" alt="parkrohn logo">
             <div>
-                <h1>parkrohn: EMS Pre-processing Tool v6.16</h1>
+                <h1>parkrohn: EMS Pre-processing Tool v6.17</h1>
                 <p>Process parkrun timing data for single or multiple funnel configurations</p>
             </div>
             <nav>
@@ -1408,6 +1412,20 @@
         </div>
     </div>
 
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">💾 Export Session</div>
+            <p>This saves a copy of all your work, which you can open again with Import Session.</p>
+            <label class="names-choice"><input type="checkbox" id="exportNames">
+                <span><strong>Include athlete names</strong><br>Useful if someone else needs to check your work.
+                Please delete the file once you've finished with it, and ask anyone you share it with to do the same.</span></label>
+            <div class="modal-footer">
+                <button onclick="app.confirmExport()">Export</button>
+                <button onclick="app.closeModal('exportModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="funnelCountModal">
         <div class="modal-content">
             <div class="modal-header">⚠️ Clear Data</div>
@@ -1490,6 +1508,8 @@
         <div class="modal-content" style="max-width: 700px;">
             <div class="modal-header" id="changesModalTitle">Change Log</div>
             <div id="changesContent" style="max-height: 500px; overflow-y: auto; padding: 10px 0;"></div>
+            <label class="names-choice" id="changesNamesChoice"><input type="checkbox" id="changesNames">
+                <span><strong>Include athlete names in the text file</strong><br>Please delete the file once you've finished with it.</span></label>
             <div class="modal-footer">
                 <button onclick="app.downloadChanges()">💾 Download as Text File</button>
                 <button onclick="app.closeModal('changesModal')">Close</button>
@@ -1505,6 +1525,7 @@
       searchText: '',
       problemAthletes: new Set(), // Athletes involved in a duplicate or token clash
       athleteNames: {}, // Storage for athlete ID to name mapping
+      namesLoadedAt: 0, // When the names were loaded: the browser's copy is only kept for a day
       pendingEdit: { funnelId: null, index: null, action: null, backup: null },
       pendingRestore: null,
       pendingImport: null,
@@ -1596,11 +1617,37 @@
         return found;
       },
 
-      // Cleans the session kept in this browser, even if it is never restored
+      hasNames() {
+        return Object.keys(this.athleteNames).length > 0;
+      },
+
+      namesExpired(loadedAt) {
+        return !(Date.now() - loadedAt < 24 * 60 * 60 * 1000);
+      },
+
+      // Brings back names saved with a session. Names already loaded are newer, so they win.
+      useSavedNames(session) {
+        const saved = Object.entries(session.athleteNames || {})
+          .filter(([id, name]) => /^A\d+$/.test(id) && typeof name === 'string');
+        if (saved.length === 0) return;
+        this.athleteNames = { ...Object.fromEntries(saved), ...this.athleteNames };
+        // Exported files don't say when, so the day starts when the file is opened
+        this.namesLoadedAt = Math.max(this.namesLoadedAt, session.namesLoadedAt || Date.now());
+      },
+
+      // Cleans the session kept in this browser, even if it is never restored:
+      // names go after a day, and never belong in the change notes
       cleanSavedSession() {
         try {
           const session = JSON.parse(localStorage.getItem('ems_session'));
-          if (session && this.removeSavedNames(session)) localStorage.setItem('ems_session', JSON.stringify(session));
+          if (!session) return;
+          let changed = this.removeSavedNames(session);
+          if (session.athleteNames && this.namesExpired(session.namesLoadedAt)) {
+            delete session.athleteNames;
+            delete session.namesLoadedAt;
+            changed = true;
+          }
+          if (changed) localStorage.setItem('ems_session', JSON.stringify(session));
         } catch (e) {
           console.warn('Could not check the saved session for names:', e);
         }
@@ -1742,7 +1789,7 @@
         };
         document.getElementById('viewMergedBtn').onclick = () => this.viewMerged();
         document.getElementById('viewStatsBtn').onclick = () => this.viewStats();
-        document.getElementById('exportBtn').onclick = () => this.exportSession();
+        document.getElementById('exportBtn').onclick = () => this.startExport();
         document.getElementById('importBtn').onclick = () => this.importSession();
         
         ['reverseStart', 'reverseEnd'].forEach(id => {
@@ -1813,6 +1860,8 @@
             } else if (same) {
               repeated.push(`${file.name} has the same times as the file loaded for Funnel ${same.id}, so it was not added to Funnel ${funnelId}.`);
             } else {
+              const old = this.getFunnel(funnelId);
+              if (old && JSON.stringify(old.timer) !== content) this.forgetNames();
               this.funnels = this.funnels.filter(f => f.id !== funnelId);
               this.funnels.push({ id: funnelId, fileName: file.name, timer, data: [], original: [], startPos: 1 });
               this.funnels.sort((a, b) => a.id.localeCompare(b.id));
@@ -1825,13 +1874,26 @@
         if (repeated.length > 0) this.showAlert('File Already Loaded', repeated.join(' '));
       },
 
+      // Names belong with the files they were loaded for, so they go when a file is replaced
+      // or removed. Adding another file keeps them.
+      forgetNames() {
+        if (!this.hasNames()) return;
+        this.athleteNames = {};
+        this.namesLoadedAt = 0;
+        document.querySelectorAll('.names-status').forEach(el => {
+          el.textContent = 'Names cleared because a file changed. Load them again if you need them.';
+        });
+      },
+
       removeTimerFile(funnelId) {
         this.funnels = this.funnels.filter(f => f.id !== funnelId);
+        this.forgetNames();
         this.filesChanged();
       },
 
       removeScanFile(index) {
         this.scanFiles.splice(index, 1);
+        this.forgetNames();
         this.filesChanged();
       },
 
@@ -4108,6 +4170,7 @@
           
           // Save to app state
           this.athleteNames = result.athleteNames;
+          this.namesLoadedAt = Date.now();
           
           // Show success message
           statusDiv.textContent = `✓ Successfully loaded ${result.processedCount} athlete names!`;
@@ -4257,6 +4320,7 @@
       
       confirmFunnelCountChange() {
         // Clear all data
+        this.forgetNames();
         this.funnels = [];
         this.scans = [];
         this.scanFiles = [];
@@ -4420,6 +4484,10 @@
             scanFileInfo: this.scanFiles.map(f => ({ name: f.name, count: f.scans.length })),
             scans: this.scans
           };
+          if (this.hasNames() && !this.namesExpired(this.namesLoadedAt)) {
+            session.athleteNames = this.athleteNames;
+            session.namesLoadedAt = this.namesLoadedAt;
+          }
           localStorage.setItem('ems_session', JSON.stringify(session));
           document.getElementById('autosaveWarning').style.display = 'none';
         } catch (e) {
@@ -4428,7 +4496,22 @@
         }
       },
 
-      exportSession() {
+      // Asks about names first, but only if there are any
+      startExport(whenDone) {
+        this.exportDone = whenDone;
+        document.getElementById('exportNames').checked = false;
+        if (this.hasNames()) this.openModal('exportModal');
+        else this.confirmExport();
+      },
+
+      confirmExport() {
+        const includeNames = this.hasNames() && document.getElementById('exportNames').checked;
+        if (document.getElementById('exportModal').classList.contains('active')) this.closeModal('exportModal');
+        const filename = this.exportSession(includeNames);
+        if (filename && this.exportDone) this.exportDone(filename, includeNames);
+      },
+
+      exportSession(includeNames) {
         try {
           const session = {
             version: '4.10',
@@ -4450,6 +4533,12 @@
             scanFileInfo: this.scanFiles.map(f => ({ name: f.name, count: f.scans.length })),
             scans: this.scans
           };
+          
+          if (includeNames) {
+            // Only the athletes in this session, not everyone in the names that were pasted
+            const ids = new Set(JSON.stringify(session).match(/\bA\d+/g));
+            session.athleteNames = Object.fromEntries(Object.entries(this.athleteNames).filter(([id]) => ids.has(id)));
+          }
           
           const jsonString = JSON.stringify(session, null, 2);
           const blob = new Blob([jsonString], { type: 'application/json' });
@@ -4485,10 +4574,11 @@
 
       // Export from the download window, and say when it is done
       exportFromDownload() {
-        const filename = this.exportSession();
-        if (!filename) return;
-        document.getElementById('exportReminder').innerHTML = `<strong>✓ Session exported</strong> as “${this.esc(filename)}”. ` +
-          'To open it again, use Import Session.';
+        this.startExport((filename, withNames) => {
+          document.getElementById('exportReminder').innerHTML = `<strong>✓ Session exported</strong> as “${this.esc(filename)}”. ` +
+            'To open it again, use Import Session.' +
+            (withNames ? " It includes names, so please delete it once you've finished with it." : '');
+        });
       },
 
       importSession() {
@@ -4544,6 +4634,7 @@
       // Replaces the current work with a saved session (from the browser or an exported file)
       loadSession(session) {
         this.removeSavedNames(session);
+        this.useSavedNames(session);
         this.pendingEdit = { funnelId: null, index: null, action: null, backup: null };
         this.numFunnels = session.numFunnels || 2;
         this.funnelsCreated = session.funnelsCreated || false;
@@ -4575,6 +4666,7 @@
         this.filesChanged();
         this.eventDate = session.eventDate || this.eventDate;
         this.updateStats();
+        this.updateNamesStatus();
         
         document.getElementById('restoreBtn').classList.remove('visible');
         if (this.funnelsCreated) {
@@ -5785,10 +5877,13 @@
         
         document.getElementById('changesContent').innerHTML = htmlContent;
         
-        // Store text for download (includes the full header, but never names)
+        // Store text for download (includes the full header). Names are only added if asked for
         this.currentChangesText = text;
         this.currentChangesFunnelId = funnelId;
         
+        document.getElementById('changesNames').checked = false;
+        document.getElementById('changesNames').disabled = !this.hasNames();
+        document.getElementById('changesNamesChoice').hidden = !this.hasNames();
         this.openModal('changesModal');
       },
 
@@ -5796,7 +5891,8 @@
         if (!this.currentChangesText) return;
         
         const filename = `Funnel_${this.currentChangesFunnelId}_Changes.txt`;
-        this.download(filename, this.currentChangesText);
+        const includeNames = document.getElementById('changesNames').checked;
+        this.download(filename, includeNames ? this.withNames(this.currentChangesText) : this.currentChangesText);
       },
 
       updateHistoryButtons(funnelId) {
