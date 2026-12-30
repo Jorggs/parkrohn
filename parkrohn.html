@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrohn - EMS Pre-processing Tool v6.28</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.29</title>
     <style>
         * {
             box-sizing: border-box;
@@ -913,7 +913,7 @@
             }
         }
 
-        /* ---- v6.28 layout ---- */
+        /* ---- v6.29 layout ---- */
         .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
         .brand img { width: 52px; height: 52px; border-radius: 10px; }
         .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
@@ -970,6 +970,7 @@
         .place-list button:hover, .place-list button:focus-visible { background: #f0f2ff; }
         .place-list button.chosen { background: #4B0082; color: white; }
         .place-list button span:first-child { min-width: 44px; font-weight: 600; }
+        .place-list h4 { margin: 0; padding: 6px 12px; background: #f0f2ff; color: #4B0082; font-size: 0.88em; }
         .place-list p { margin: 0; padding: 9px 12px; color: #555; }
         .timer-order { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -8px 0 20px; padding: 9px 14px; line-height: 1.5; }
         .timer-order[hidden] { display: none; }
@@ -1056,7 +1057,7 @@
         <header class="brand">
             <img src="data:image/jpeg;base64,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" alt="parkrohn logo">
             <div>
-                <h1>parkrohn: EMS Pre-processing Tool v6.28</h1>
+                <h1>parkrohn: EMS Pre-processing Tool v6.29</h1>
                 <p>Process parkrun timing data for single or multiple funnel configurations</p>
             </div>
             <nav>
@@ -3786,21 +3787,17 @@
         this.placing = athlete;
         const name = this.lookupAthleteName(athlete);
         
-        // Who the same volunteer scanned just before and after is a clue to where they finished
-        const find = (id) => {
-          for (const f of this.funnels) {
-            const rec = f.data.find(d => d.athlete === id);
-            if (rec) return rec.position;
-          }
-        };
+        // They must have finished before they were scanned, and most people are scanned within two minutes
+        const scan = this.firstScan(athlete);
+        const start = scan && this.estimateStart(athlete);
+        this.placeWindow = start ? { from: scan.seconds - start - 120, to: scan.seconds - start } : null;
         let clue = '';
-        const file = this.scanFiles.find(f => f.scans.some(s => s.athlete === athlete));
-        if (file) {
-          const at = file.scans.findIndex(s => s.athlete === athlete);
-          const before = file.scans.slice(0, at).reverse().map(s => find(s.athlete)).find(Boolean);
-          const after = file.scans.slice(at + 1).map(s => find(s.athlete)).find(Boolean);
-          const parts = [before && `after position ${before}`, after && `before position ${after}`].filter(Boolean);
-          if (parts.length > 0) clue = `<p>Scanned just ${parts.join(' and ')}. This may help you find their place, but people aren't always scanned in order.</p>`;
+        if (this.placeWindow && this.placeWindow.to > 0) {
+          const time = (seconds) => this.formatTimeFromSeconds(Math.max(0, seconds));
+          clue = `<p>Scanned at ${this.esc(scan.clock)}. The run seems to have started at about ${this.formatClock(start)}, so they probably finished between ` +
+            `<strong>${time(this.placeWindow.from)}</strong> and <strong>${time(this.placeWindow.to)}</strong>, or a little earlier if they had to queue.</p>`;
+        } else {
+          this.placeWindow = null;
         }
         document.getElementById('placeAbout').innerHTML =
           `<p style="margin-top: 0;"><strong>${this.esc(athlete)}${name ? ` - ${this.esc(name)}` : ''}</strong></p>${clue}`;
@@ -3813,6 +3810,48 @@
         this.openModal('placeModal');
       },
 
+      // The time of day an athlete was first scanned, if the scan has one with seconds
+      firstScan(athlete, scans = this.scans) {
+        return scans.filter(s => s.athlete === athlete).map(s => this.scanClock(s)).filter(Boolean)
+          .sort((a, b) => a.seconds - b.seconds)[0];
+      },
+
+      scanClock(scan) {
+        const match = (scan.datetime || '').match(/(\d{1,2}):(\d{2}):(\d{2})\s*$/);
+        return match && { clock: match[0].trim(), seconds: match[1] * 3600 + match[2] * 60 + +match[3] };
+      },
+
+      formatClock(seconds) {
+        return [seconds / 3600, seconds % 3600 / 60, seconds % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
+      },
+
+      // Works out when the run started, as a time of day in seconds. Scan time minus finish time is the
+      // start time plus the wait to be scanned, so the smallest values are closest to the start. Rows that
+      // still need fixing give stray values, so it only uses the 90 seconds that holds the most athletes.
+      // Uses the same volunteer's scans if there are enough, in case the clock on their phone is wrong.
+      estimateStart(athlete) {
+        const times = new Map();
+        this.funnels.forEach(f => f.data.forEach(rec => {
+          if (rec.time && rec.athlete) times.set(rec.athlete, this.timeToSeconds(rec.time));
+        }));
+        const estimate = (scans) => {
+          const gaps = [];
+          new Set(scans.map(s => s.athlete)).forEach(a => {
+            const scan = times.has(a) && this.firstScan(a, scans);
+            if (scan) gaps.push(scan.seconds - times.get(a));
+          });
+          gaps.sort((a, b) => a - b);
+          let first = 0, most = 0;
+          for (let i = 0, end = 0; i < gaps.length; i++) {
+            while (end < gaps.length && gaps[end] <= gaps[i] + 90) end++;
+            if (end - i > most) [first, most] = [i, end - i];
+          }
+          return most >= 20 && most >= gaps.length / 4 ? gaps[first + Math.floor(most * 0.02)] : null;
+        };
+        const file = this.scanFiles.find(f => f.scans.some(s => s.athlete === athlete));
+        return (file && estimate(file.scans)) || estimate(this.scans);
+      },
+
       // The typed position narrows the list. It can only be added to a row with a time and no athlete.
       validatePlace() {
         const typed = document.getElementById('placePosition').value.trim();
@@ -3822,9 +3861,17 @@
         const match = rows.find(({ rec }) => String(rec.position) === typed);
         this.placeAt = unknown.find(({ rec }) => String(rec.position) === typed) || null;
         
-        document.getElementById('placeList').innerHTML = shown.map(({ funnelId, rec }) =>
-          `<button class="${String(rec.position) === typed ? 'chosen' : ''}" onclick="app.choosePlace(${rec.position})">` +
-          `<span>${rec.position}</span><span>${this.esc(rec.time)}</span>${this.funnels.length > 1 ? `<span>Funnel ${funnelId}</span>` : ''}</button>`).join('') ||
+        // Clocks differ by a few seconds, so allow half a minute either way
+        const window = this.placeWindow;
+        const seconds = ({ rec }) => this.timeToSeconds(rec.time);
+        const isLikely = (row) => window && seconds(row) >= window.from - 30 && seconds(row) <= window.to + 30;
+        const likely = shown.filter(isLikely), others = shown.filter(row => !isLikely(row));
+        const buttons = (list) => list.map(row =>
+          `<button class="${String(row.rec.position) === typed ? 'chosen' : ''}" onclick="app.choosePlace(${row.rec.position})">` +
+          `<span>${row.rec.position}</span><span>${this.esc(row.rec.time)}</span>${this.funnels.length > 1 ? `<span>Funnel ${row.funnelId}</span>` : ''}` +
+          `${window && seconds(row) > window.to + 30 ? '<span>finished after the scan</span>' : ''}</button>`).join('');
+        document.getElementById('placeList').innerHTML =
+          (likely.length > 0 ? `<h4>Most likely</h4>${buttons(likely)}${others.length > 0 ? '<h4>Other unknown athletes</h4>' : ''}` : '') + buttons(others) ||
           `<p>${unknown.length === 0 ? 'There are no unknown athletes in the tables.' : 'No unknown athletes match that number.'}</p>`;
         
         let text = 'Choose where they finished.';
