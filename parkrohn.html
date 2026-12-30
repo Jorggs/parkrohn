@@ -3925,7 +3925,7 @@
         if (this.placeWindow && this.placeWindow.to > 0) {
           const time = (seconds) => this.formatTimeFromSeconds(Math.max(0, seconds));
           clue = `<p>Scanned at ${this.esc(scan.clock)}. The run seems to have started at about ${this.formatClock(start)}, so they probably finished between ` +
-            `<strong>${time(this.placeWindow.from)}</strong> and <strong>${time(this.placeWindow.to)}</strong>, or a little earlier if they had to queue.</p>`;
+            `<strong>${time(this.placeWindow.from)}</strong> and <strong>${time(this.placeWindow.to)}</strong>, or earlier if they had to queue or chose to wait a while before scanning.</p>`;
         } else {
           this.placeWindow = null;
         }
