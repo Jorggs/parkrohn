@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrohn - EMS Pre-processing Tool v6.33</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.40</title>
     <style>
         * {
             box-sizing: border-box;
@@ -913,7 +913,7 @@
             }
         }
 
-        /* ---- v6.33 layout ---- */
+        /* ---- v6.40 layout ---- */
         .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
         .brand img { width: 52px; height: 52px; border-radius: 10px; }
         .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
@@ -934,6 +934,7 @@
 
         .names-row { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 0 20px; }
         .names-row button { flex: none; margin: 0; }
+        .names-status:not(:empty) ~ div { display: none; }
         .names-notes { color: #666; font-size: 0.85em; line-height: 1.5; }
         .names-status { color: #155724; font-weight: 600; }
         .setup-summary button, .toolbar button { margin: 0; padding: 8px 12px; font-size: 0.88em; }
@@ -949,11 +950,15 @@
 
         #issuesPanel { margin: 12px 0; border: 1px solid #ddd; border-radius: 8px; }
         #issuesPanel summary { padding: 10px 14px; cursor: pointer; font-weight: 600; color: #4B0082; }
-        #alerts { max-height: 45vh; overflow-y: auto; padding: 0 12px; }
+        #alerts { padding: 0 12px; }
         #alerts .alert { padding: 10px 14px; margin-bottom: 10px; font-size: 0.93em; line-height: 1.5; }
         .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         button.row-link { all: unset; cursor: pointer; text-decoration: underline; font-weight: 700; color: #4B0082; }
         button.row-link:hover { background: rgba(75, 0, 130, 0.1); box-shadow: none; transform: none; }
+        #alerts .scanned-list { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; align-items: center; gap: 6px 16px; margin: 5px 0; }
+        #alerts .scanned-row { display: contents; }
+        #alerts .scanned-row a { color: #4B0082; }
+        #alerts .scanned-row button { margin: 0; padding: 3px 14px; font-size: 0.95em; }
         button.row-link:focus-visible { outline: 3px solid #f59e0b; }
 
         .dropzone.loaded .dropzone-content { pointer-events: auto; }
@@ -971,6 +976,9 @@
         .place-list button.chosen { background: #4B0082; color: white; }
         .place-list button span:first-child { min-width: 44px; font-weight: 600; }
         #placePreview.too-late { background: #f8d7da; border-left-color: #dc3545; color: #721c24; }
+        .ems-list { margin-top: 6px; }
+        #alerts .ems-list summary, #missingScans .ems-list summary { cursor: pointer; font-weight: 600; font-size: inherit; color: inherit; padding: 0; }
+        .ems-list ul { margin: 6px 0 0; padding-left: 20px; }
         .place-list h4 { margin: 0; padding: 6px 12px; background: #f0f2ff; color: #4B0082; font-size: 0.88em; }
         .place-list p { margin: 0; padding: 9px 12px; color: #555; }
         .timer-order { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -8px 0 20px; padding: 9px 14px; line-height: 1.5; }
@@ -1058,7 +1066,7 @@
         <header class="brand">
             <img src="data:image/jpeg;base64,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" alt="parkrohn logo">
             <div>
-                <h1>parkrohn: EMS Pre-processing Tool v6.33</h1>
+                <h1>parkrohn: EMS Pre-processing Tool v6.40</h1>
                 <p>Process parkrun timing data for single or multiple funnel configurations</p>
             </div>
             <nav>
@@ -1088,8 +1096,8 @@
             <button class="names-btn" id="pasteNamesBtn" onclick="app.openNamesModal()" title="Get athlete names from EMS">👤 Get athlete names</button>
             <div class="names-notes">
                 <div class="names-status"></div>
-                <div><em>Getting athlete names is optional - the tool works without them.</em></div>
-                <div>If you manually amend an athlete ID that wasn't in the original list, the name won't be available.</div>
+                <div><strong>We recommend getting the names.</strong> They make athletes easier to check, and help spot a missing scan file.</div>
+                <div>Copying from EMS can be awkward on a phone or tablet, so you can carry on without them if you need to.</div>
             </div>
         </div>
 
@@ -1133,7 +1141,7 @@
         <div class="setup-summary needs-funnels">
             <span id="setupSummary"></span>
             <button onclick="app.requestReopenSetup()">Change files or start positions</button>
-            <button class="names-btn" onclick="app.openNamesModal()" title="Optional: get athlete names from EMS">👤 Get athlete names</button>
+            <button class="names-btn" onclick="app.openNamesModal()" title="Get athlete names from EMS">👤 Get athlete names</button>
             <span class="names-status"></span>
             <button id="exportBtn">💾 Export Session</button>
             <button onclick="app.importSession()">📂 Import Session</button>
@@ -1404,17 +1412,13 @@
         </div>
     </div>
 
-    <div class="modal" id="namesModal">
+    <div class="modal" id="namesModal" ondragover="app.ignoreDroppedFiles(event)" ondrop="app.ignoreDroppedFiles(event)">
         <div class="modal-content" style="max-width: 950px; max-height: 90vh;">
             <div class="modal-header">👤 Get Athlete Names</div>
             <div style="padding: 20px 0;">
                 <div
                     style="background: #f0f2ff; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #667eea; color: #333;">
-                    <strong style="font-size: 1.05em; color: #333;">How to get names (Optional):</strong>
-                    <p style="margin: 10px 0 5px 0; color: #333;">
-                        <em><strong>Note:</strong> This is completely optional - the tool works fine without athlete names. This is a workaround due to the lack of API access.</p>
-          <p><strong>This functionality is not really suited to iPads without a keyboard attached as copy all and paste all isn't fully supported on those devices.</strong> </em>
-                    </p>
+                    <strong style="font-size: 1.05em; color: #333;">How to get names:</strong>
                     <ol style="margin: 5px 0 5px 20px; line-height: 1.6; color: #333;">
                         <li>In EMS, select all scan files for the week, and click next</li>
                         <li>Press <strong>Ctrl+A</strong> (or Cmd+A on Mac) to select the entire contents of the page
@@ -1423,14 +1427,13 @@
                         <li>Come back here and press <strong>Ctrl+V</strong> (or Cmd+V on Mac) to paste them in the box
                             below, then click <strong>Load Names</strong></li>
                     </ol>
+                    <p style="margin: 10px 0 0; color: #333;">This can be awkward on a phone or tablet, especially without a keyboard. If you can't do it, you can carry on without the names.</p>
+                    <p style="margin: 8px 0 0; color: #333;">If you change an athlete ID to one that isn't in this list, their name won't be available.</p>
                 </div>
                 <textarea id="namesTextarea"
                   style="width: 100%; height: 220px; padding: 10px; font-family: monospace; font-size: 0.9em; border: 2px solid #4B0082; border-radius: 8px; resize: vertical;"
                   placeholder="Paste EMS results here...&#10;&#10;Example format:&#10;1    A5088785Robin Davey&#10;2    A51733John Jaap"></textarea>
                 <div id="namesStatus" style="margin-top: 10px; padding: 10px; border-radius: 6px; display: none;"></div>
-                <button id="downloadOptimizedBtn" onclick="app.downloadOptimizedNames()" style="display: none; margin-top: 10px; padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9em; transition: all 0.3s ease;" onmouseover="this.style.background='#5568d3'" onmouseout="this.style.background='#667eea'">
-          💾 Download Optimized File
-        </button>
             </div>
             <div class="modal-footer">
                 <button id="loadNamesBtn" onclick="app.parseAndSaveNames()">✓ Load Names</button>
@@ -1460,6 +1463,8 @@
       searchText: '',
       problemAthletes: new Set(), // Athletes involved in a duplicate or token clash
       athleteNames: {}, // Storage for athlete ID to name mapping
+      emsPlaces: {}, // Each athlete's [position, time] in EMS, kept and removed along with the names
+      emsListOpen: null, // Whether the user opened or closed the list of athletes missing from the scan files
       namesLoadedAt: 0, // When the names were loaded: the browser's copy is only kept for a day
       pendingEdit: { funnelId: null, index: null, action: null, backup: null },
       pendingRestore: null,
@@ -1566,6 +1571,8 @@
           .filter(([id, name]) => /^A\d+$/.test(id) && typeof name === 'string');
         if (saved.length === 0) return;
         this.athleteNames = { ...Object.fromEntries(saved), ...this.athleteNames };
+        const places = Object.entries(session.emsPlaces || {}).filter(([id, place]) => /^A\d+$/.test(id) && Array.isArray(place));
+        this.emsPlaces = { ...Object.fromEntries(places), ...this.emsPlaces };
         // Exported files don't say when, so the day starts when the file is opened
         this.namesLoadedAt = Math.max(this.namesLoadedAt, session.namesLoadedAt || Date.now());
       },
@@ -1579,6 +1586,7 @@
           let changed = this.removeSavedNames(session);
           if (session.athleteNames && this.namesExpired(session.namesLoadedAt)) {
             delete session.athleteNames;
+            delete session.emsPlaces;
             delete session.namesLoadedAt;
             changed = true;
           }
@@ -2789,7 +2797,7 @@
         
         const box = document.getElementById('missingScans');
         box.hidden = !check.warning;
-        box.innerHTML = check.warning ? `<span><strong>${check.title}</strong> ${check.warning}</span>` : '';
+        box.innerHTML = check.warning ? `<span><strong>${check.title}</strong> ${check.warning}${this.emsList(check.missing)}</span>` : '';
       },
 
       // Until the results are processed in EMS, its names come only from the event's scan files, so any
@@ -2802,7 +2810,8 @@
         
         const known = new Set(scanned);
         this.funnels.forEach(f => f.data.forEach(rec => known.add(rec.athlete)));
-        const missing = inEms.filter(a => !known.has(a)).length;
+        const missingIds = inEms.filter(a => !known.has(a));
+        const missing = missingIds.length;
         if (missing === 0) return { warning: '' };
         
         const named = [...scanned].filter(a => this.athleteNames[a]).length;
@@ -2810,9 +2819,24 @@
           return { title: 'Are these names from the same event?',
             warning: `Only ${named} of the ${scanned.size} athletes in your scan files are in the names from EMS.` };
         }
-        return { title: 'Is a scan file missing?',
+        return { title: 'Is a scan file missing?', missing: missingIds,
           warning: `${missing} of the ${inEms.length} athletes in EMS ${missing === 1 ? "isn't" : "aren't"} in any of the scan files loaded here.` +
             (missing < 5 ? ' If you copied the names after processing the results in EMS, they may have been added by hand.' : '') };
+      },
+
+      // Lists the athletes who are in EMS but not in the scan files. The position is the one EMS shows,
+      // which is not their token number once the results have been processed.
+      emsList(athletes) {
+        if (!athletes) return '';
+        const place = (id) => this.emsPlaces[id] || [];
+        const items = [...athletes].sort((a, b) => (place(a)[0] || Infinity) - (place(b)[0] || Infinity) || a.localeCompare(b)).map(id => {
+          const [position, time] = place(id);
+          return `<li><strong>${this.esc(id)} - ${this.esc(this.athleteNames[id])}</strong>` +
+            (position ? `, position ${this.esc(position)} in EMS${time ? ` (${this.esc(time)})` : ''}` : '') + '</li>';
+        });
+        const open = this.emsListOpen === null ? athletes.length <= 5 : this.emsListOpen;
+        return `<details class="ems-list"${open ? ' open' : ''}><summary onclick="app.emsListOpen = !this.parentNode.open">` +
+          `Who ${athletes.length === 1 ? 'is it' : 'are they'}?</summary><ul>${items.join('')}</ul></details>`;
       },
 
       // Stacks the sticky toolbar, tabs, funnel buttons and table heading under each other
@@ -4039,7 +4063,11 @@
         // Where each athlete currently is
         const places = {}; // athlete -> [{ funnelId, position }]
         const noTime = []; // unknown athletes are normal, so only missing times are listed
+        let lastTime = -1, lastUnknown = null; // except at the last time, which should be the tail walker
         this.funnels.forEach(f => f.data.forEach(rec => {
+          const seconds = rec.time ? this.timeToSeconds(rec.time) : -1;
+          if (seconds > lastTime) [lastTime, lastUnknown] = [seconds, null];
+          if (rec.time && seconds === lastTime && !rec.athlete) lastUnknown = { funnelId: f.id, position: rec.position, time: rec.time };
           if (!rec.time && rec.athlete) noTime.push({ funnelId: f.id, position: rec.position });
           if (rec.athlete) (places[rec.athlete] = places[rec.athlete] || []).push({ funnelId: f.id, position: rec.position });
         }));
@@ -4054,8 +4082,8 @@
         
         const names = this.compareNamesWithScans();
         if (names.warning) {
-          box('warning', `⚠️ ${names.title}`, names.warning +
-            '<br><em>To add a file, or load the names again, tap Change files or start positions.</em>');
+          box('warning', `⚠️ ${names.title}`, names.warning + this.emsList(names.missing) +
+            `<em>${names.missing ? 'To add a file, tap Change files or start positions.' : '<br>To load the names again, tap Get athlete names.'}</em>`);
         }
         
         // Different athletes scanned with the same token
@@ -4104,9 +4132,22 @@
         // Athletes who were scanned but are not in any funnel
         const missing = [...new Set(this.scans.map(s => s.athlete))].filter(a => a && !places[a]);
         if (missing.length > 0) {
-          box('warning', '⚠️ Athletes scanned but not in the results', missing.map(a =>
-            `${label(a)} <button class="row-link" data-athlete="${this.esc(a)}" onclick="app.openPlace(this.dataset.athlete)">add to table</button>`).join('<br>') +
-            '<br><em>Their token may not have scanned, or they have been edited out.</em>');
+          // EMS leaves out scans without a position, so there is often no name: link to their parkrun page instead
+          const profile = (a) => /^A\d+$/.test(a)
+            ? `<a href="https://www.parkrun.org.uk/parkrunner/${a.slice(1)}/" target="_blank" rel="noopener noreferrer" title="See their parkrun page (opens in a new tab)">${label(a)}</a>`
+            : label(a);
+          box('warning', '⚠️ Athletes scanned but not in the results', '<div class="scanned-list">' + missing.map(a =>
+            `<div class="scanned-row">${profile(a)}<button data-athlete="${this.esc(a)}" onclick="app.openPlace(this.dataset.athlete)" aria-label="Add ${this.esc(a)} to the table">Add</button></div>`).join('') +
+            '</div><em>Their token may not have scanned, or they have been edited out.</em>');
+        }
+        
+        // Without any athletes at all, everyone is unknown and this says nothing useful. If that funnel has
+        // athletes without a time, the tail walker is probably one of them, so those need fixing first.
+        const noTailWalker = lastUnknown && Object.keys(places).length > 0 &&
+          !noTime.some(place => place.funnelId === lastUnknown.funnelId);
+        if (noTailWalker) {
+          box('warning', '⚠️ No athlete at the last finish time', `The last time is ${this.esc(lastUnknown.time)}, at ${link(lastUnknown)} in Funnel ${lastUnknown.funnelId}. ` +
+            'This should usually be the tail walker.<br><em>Check who it was, or whether the timer was tapped once too often.</em>');
         }
         
         if (noTime.length > 0) {
@@ -4123,7 +4164,7 @@
           ...unresolved.concat(unedited).flatMap(c => c.athletes)]);
         this.clashCount = unresolved.length + unedited.length + duplicates.length;
         
-        const total = this.clashCount + missing.length + noTime.length + (names.warning ? 1 : 0);
+        const total = this.clashCount + missing.length + noTime.length + (noTailWalker ? 1 : 0) + (names.warning ? 1 : 0);
         const text = total === 0 ? '✓ Nothing to check' : `⚠️ ${total} to check`;
         const button = document.getElementById('issuesBtn');
         button.textContent = text;
@@ -4165,76 +4206,14 @@
         const statusDiv = document.getElementById('namesStatus');
         statusDiv.style.display = 'none';
         
-        // Hide download button (only shows after file drop)
-        const downloadBtn = document.getElementById('downloadOptimizedBtn');
-        if (downloadBtn) downloadBtn.style.display = 'none';
-        
-        // Setup hidden drag-and-drop functionality (no UI indication)
-        this.setupDragDrop(textarea);
-        
         this.openModal('namesModal');
       },
 
-      /**
-       * Setup drag-and-drop for file reading (hidden feature, no UI indication)
-       */
-      setupDragDrop(textarea) {
-        // Prevent default drag behaviors
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-          textarea.addEventListener(eventName, (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }, false);
-        });
-
-        // Handle dropped files
-        textarea.addEventListener('drop', (e) => {
-          const files = e.dataTransfer.files;
-          
-          if (files.length > 0) {
-            const file = files[0];
-            
-            // Only process text files
-            if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
-              const reader = new FileReader();
-              
-              reader.onload = (event) => {
-                const fileContent = event.target.result;
-                const existingContent = textarea.value;
-                
-                // Append file content to existing content
-                if (existingContent.trim()) {
-                  // Add newline separator if existing content doesn't end with one
-                  const separator = existingContent.endsWith('\n') ? '' : '\n';
-                  textarea.value = existingContent + separator + fileContent;
-                } else {
-                  // No existing content, just use file content
-                  textarea.value = fileContent;
-                }
-                
-                // Show download button after successful file drop
-                const downloadBtn = document.getElementById('downloadOptimizedBtn');
-                if (downloadBtn) downloadBtn.style.display = 'block';
-              };
-              
-              reader.onerror = () => {
-                // Silent fail - no indication to user
-                console.error('Failed to read file');
-              };
-              
-              reader.readAsText(file);
-            }
-          }
-        }, false);
-        
-        // Hide download button if user manually edits the textarea
-        textarea.addEventListener('input', (e) => {
-          // Any manual editing should hide the button
-          const downloadBtn = document.getElementById('downloadOptimizedBtn');
-          if (downloadBtn && downloadBtn.style.display === 'block') {
-            downloadBtn.style.display = 'none';
-          }
-        }, false);
+      // Names can only be pasted. Without this, a file dropped here would open in place of parkrohn.
+      ignoreDroppedFiles(e) {
+        if (![...e.dataTransfer.types].includes('Files')) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'none';
       },
 
       /**
@@ -4246,7 +4225,7 @@
        *          Robin DAVEY (name on next line)
        */
       parseEMSData(text) {
-        const athleteNames = {};
+        const athleteNames = {}, emsPlaces = {};
         let processedCount = 0;
         let errorCount = 0;
         
@@ -4279,44 +4258,14 @@
             // Only add if we got a valid name
             if (name) {
               athleteNames[parkrunId] = name;
+              const place = line.match(/^\s*(\d+)\s+(?:(\d[\d:]*)\s+)?A\d/);
+              if (place) emsPlaces[parkrunId] = [Number(place[1]), place[2] || ''];
               processedCount++;
             }
           }
         }
         
-        return { athleteNames, processedCount, errorCount };
-      },
-
-      /**
-       * Downloads an optimized (deduplicated) version of the names file
-       * Only available after dropping a file (hidden feature)
-       */
-      downloadOptimizedNames() {
-        const text = document.getElementById('namesTextarea').value;
-        
-        if (!text.trim()) return;
-        
-        // Parse and deduplicate using the same parsing logic
-        const result = this.parseEMSData(text);
-        
-        if (result.processedCount === 0) return;
-        
-        // Create optimized output (just athlete ID and name, no position numbers)
-        let output = '';
-        const sortedIds = Object.keys(result.athleteNames).sort();
-        
-        sortedIds.forEach(athleteId => {
-          output += `${athleteId}${result.athleteNames[athleteId]}\n`;
-        });
-        
-        // Download the file
-        const blob = new Blob([output], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'athlete-names-optimized.txt';
-        a.click();
-        URL.revokeObjectURL(url);
+        return { athleteNames, emsPlaces, processedCount, errorCount };
       },
 
       /**
@@ -4363,6 +4312,8 @@
           
           // Save to app state
           this.athleteNames = result.athleteNames;
+          this.emsPlaces = result.emsPlaces;
+          this.emsListOpen = null;
           this.namesLoadedAt = Date.now();
           
           // Show success message
@@ -4374,10 +4325,6 @@
           // Close modal after short delay
           setTimeout(() => {
             this.closeModal('namesModal');
-            
-            // Hide download button
-            const downloadBtn = document.getElementById('downloadOptimizedBtn');
-            if (downloadBtn) downloadBtn.style.display = 'none';
             
             // Reset button AFTER modal closes
             loadBtn.innerHTML = originalButtonText;
@@ -4655,6 +4602,7 @@
           };
           if (this.hasNames() && !this.namesExpired(this.namesLoadedAt)) {
             session.athleteNames = this.athleteNames;
+            session.emsPlaces = this.emsPlaces;
             session.namesLoadedAt = this.namesLoadedAt;
           }
           localStorage.setItem('ems_session', JSON.stringify(session));
