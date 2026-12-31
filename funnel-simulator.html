@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrun Funnel Simulator v21 - Multi-Funnel</title>
+    <title>parkrun Funnel Simulator v24 - Multi-Funnel</title>
     <style>
         * {
             margin: 0;
@@ -411,7 +411,7 @@
                     color: rgba(255,255,255,0.85);
                     letter-spacing: 2px;
                     font-weight: 300;
-                ">FINISH LINE FLOW SIMULATION • VERSION 23</p>
+                ">FINISH LINE FLOW SIMULATION • VERSION 24</p>
             </div>
             
             <!-- Decorative icon -->
@@ -509,7 +509,7 @@
 
                 <div class="control-group" id="numRunnersGroup">
                     <label for="numRunners">Number of Runners (if no file)</label>
-                    <input type="number" id="numRunners" value="1000" min="10" max="4000" step="10">
+                    <input type="number" id="numRunners" onchange="if (this.value > 10000) this.value = 10000" value="1000" min="10" max="10000" step="10">
                     <small>Used if no timer file uploaded<br><span id="numRunnersHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 1000)</span></small>
                 </div>
 
@@ -685,6 +685,19 @@
         }
 
         // Generate synthetic finish times based on REAL aggregate parkrun data
+        // Runners finishing in the same second go 0.1 seconds apart, or closer if there are too many to fit
+        function spreadSameSecond(times) {
+            times.sort((a, b) => a - b);
+            for (let i = 0; i < times.length;) {
+                const second = Math.floor(times[i]);
+                let count = 1;
+                while (i + count < times.length && Math.floor(times[i + count]) === second) count++;
+                for (let k = 0; k < count; k++) times[i + k] = second + (count > 10 ? k / count : k * 0.1);
+                i += count;
+            }
+            return times;
+        }
+
         function generateFinishTimes(numRunners) {
             const times = [];
             
@@ -752,18 +765,8 @@
                 finalTimes[i] = Math.round(finalTimes[i]);
             }
             
-            // Add 0.1 second offsets to duplicates
-            for (let i = 0; i < finalTimes.length; i++) {
-                let duplicateCount = 0;
-                // Count how many runners before this one have the same rounded time
-                for (let j = 0; j < i; j++) {
-                    if (Math.floor(finalTimes[j]) === Math.floor(finalTimes[i])) {
-                        duplicateCount++;
-                    }
-                }
-                // Add offset: 20:34 stays 20:34.0, next 20:34 becomes 20:34.1, etc.
-                finalTimes[i] = Math.floor(finalTimes[i]) + (duplicateCount * 0.1);
-            }
+            // Space out runners finishing in the same second
+            spreadSameSecond(finalTimes);
             
             return finalTimes;
         }
@@ -814,22 +817,8 @@
                     }
                 }
                 
-                // Sort times and add offsets only to duplicates
-                times.sort((a, b) => a - b);
-                
-                // Times from CSV are already whole seconds (MM:SS format)
-                // Add 0.1 second offsets to duplicates
-                for (let i = 0; i < times.length; i++) {
-                    let duplicateCount = 0;
-                    // Count how many runners before this one have the same time
-                    for (let j = 0; j < i; j++) {
-                        if (Math.floor(times[j]) === Math.floor(times[i])) {
-                            duplicateCount++;
-                        }
-                    }
-                    // Add offset: 20:34 stays 20:34.0, next 20:34 becomes 20:34.1, etc.
-                    times[i] = Math.floor(times[i]) + (duplicateCount * 0.1);
-                }
+                // Times from CSV are whole seconds, so space out runners finishing in the same second
+                spreadSameSecond(times);
                 
                 timerData = times;
                 
@@ -1115,6 +1104,23 @@
         }
 
         // ---- Speed helpers ----
+        // Counts the people in part of a list who have been held up at the line for more than a number of seconds.
+        // They were held up in list order, so it only has to look at those whose answer can have changed.
+        function createDelayCounter(list) {
+            let marked = 0, delayed = 0;
+            return {
+                count(from, end, currentTime, seconds) {
+                    marked = Math.max(marked, from);
+                    for (; marked < end; marked++) {
+                        if (list[marked].blockedSince === null) list[marked].blockedSince = currentTime;
+                    }
+                    delayed = Math.max(delayed, from);
+                    while (delayed < end && currentTime - list[delayed].blockedSince > seconds) delayed++;
+                    return Math.max(0, delayed - from);
+                }
+            };
+        }
+        
         // Runners who have crossed the line and not yet exited. Tokens are handed out in finish
         // order, so these are always one continuous block of the list; everyone else can be skipped.
         function createLiveWindow(runners) {
@@ -1124,19 +1130,118 @@
             for (let i = n - 1; i >= 0; i--) {
                 earliest[i] = i === n - 1 ? runners[i].finishTime : Math.min(runners[i].finishTime, earliest[i + 1]);
             }
-            let start = 0, end = 0;
+            let start = 0, end = 0;   // crossed the line, not yet exited
+            let entered = 0;          // the first runner still waiting to enter
+            const waiting = createDelayCounter(runners);
+            const skipExited = () => { while (start < end && runners[start].phase === 'EXITED') start++; };
             return {
-                update(currentTime) {
+                advance(currentTime) {
                     while (end < n && earliest[end] <= currentTime) end++;
-                    while (start < end && runners[start].phase === 'EXITED') start++;
-                    return runners.slice(start, end);
+                    skipExited();
                 },
+                // Everyone who has crossed the line and not exited
+                everyone() { return runners.slice(start, end); },
+                // Everyone in the funnel and the first person waiting. When runners enter in finish order, nobody
+                // behind that person can move, so they don't need processing: they are only counted, by countWaiting.
+                front() {
+                    entered = Math.max(entered, start);
+                    while (entered < end && runners[entered].phase !== 'BEFORE_FINISH') entered++;
+                    return runners.slice(start, Math.min(entered + 1, end));
+                },
+                // Of those behind the first person waiting, how many have been held up for more than this many seconds
+                countWaiting(currentTime, seconds) { return waiting.count(entered + 1, end, currentTime, seconds); },
+                // How many have crossed the line so far
+                crossed() { return end; },
                 exitedBefore() { return start; },
                 finished() {
-                    while (start < end && runners[start].phase === 'EXITED') start++;
+                    skipExited();
                     return start === n;
                 }
             };
+        }
+        
+        // ---- Animation frames ----
+        // A big event has tens of thousands of frames with thousands of people in each, so they are packed.
+        // People in the funnel are kept as plain numbers. Those waiting at the line are always next to each
+        // other in the finish order, so each frame only needs the first one and how many there are.
+        const PHASES = ['BEFORE_FINISH', 'WALKING', 'IN_QUEUE', 'RECEIVING_TOKEN', 'EXITED'];
+        const PHASE_NUMBER = Object.fromEntries(PHASES.map((phase, i) => [phase, i]));
+        const FRAME_CHUNK = 1 << 17;
+        
+        function createFrameStore(runners, withBatches) {
+            const Ids = runners.length < 65536 ? Uint16Array : Uint32Array;
+            const byId = [];
+            for (const runner of runners) byId[runner.id] = runner;
+            const orders = {};
+            let chunk = null, used = 0;
+            let openFrame = null, openLists = null; // the frame last looked at
+            
+            return {
+                pack(name, list) {
+                    if (!orders[name]) orders[name] = { ids: [], place: [] };
+                    const { ids, place } = orders[name];
+                    for (const runner of list) {
+                        if (place[runner.id] === undefined) place[runner.id] = ids.push(runner.id) - 1;
+                    }
+                    
+                    let stored = list.length;
+                    while (stored > 0 && list[stored - 1].phase === 'BEFORE_FINISH' && list[stored - 1].position === -1 &&
+                        (stored === list.length || place[list[stored - 1].id] === place[list[stored].id] - 1)) stored--;
+                    
+                    if (!chunk || used + stored > chunk.id.length) {
+                        const size = Math.max(FRAME_CHUNK, stored);
+                        chunk = { id: new Ids(size), phase: new Uint8Array(size), position: new Float32Array(size) };
+                        used = 0;
+                    }
+                    const packed = { chunk, from: used, stored, waiting: list.length - stored, firstWaiting: stored < list.length ? place[list[stored].id] : 0, inFunnel: 0 };
+                    for (let i = 0; i < stored; i++) {
+                        const runner = list[i];
+                        chunk.id[used] = runner.id;
+                        chunk.phase[used] = PHASE_NUMBER[runner.phase];
+                        chunk.position[used] = runner.position;
+                        used++;
+                        if (runner.phase === 'WALKING' || runner.phase === 'IN_QUEUE') packed.inFunnel++;
+                    }
+                    return packed;
+                },
+                
+                unpack(frame, name) {
+                    if (openFrame !== frame) {
+                        openFrame = frame;
+                        openLists = {};
+                    }
+                    if (openLists[name]) return openLists[name];
+                    const { chunk, from, stored, waiting, firstWaiting } = frame.packed[name];
+                    const person = (id, phase, position) => withBatches
+                        ? { id, sequence: byId[id].sequence, phase, position, batchMarker: byId[id].batchMarker }
+                        : { id, phase, position };
+                    const list = [];
+                    for (let i = from; i < from + stored; i++) list.push(person(chunk.id[i], PHASES[chunk.phase[i]], chunk.position[i]));
+                    for (let i = 0; i < waiting; i++) list.push(person(orders[name].ids[firstWaiting + i], 'BEFORE_FINISH', -1));
+                    return openLists[name] = list;
+                }
+            };
+        }
+        
+        // One frame. Its lists of runners (runners, or runnersA, runnersB...) are unpacked when they are used
+        class Frame {
+            constructor(store, details) {
+                Object.assign(this, details);
+                Object.defineProperty(this, 'store', { value: store });
+                this.packed = {};
+            }
+            get inFunnel() { return Object.values(this.packed).reduce((sum, list) => sum + list.inFunnel, 0); }
+        }
+        for (const name of ['runners', 'runnersA', 'runnersB', 'runnersC', 'runnersD', 'runnersE', 'runnersF']) {
+            Object.defineProperty(Frame.prototype, name, {
+                get() { return this.packed[name] && this.store.unpack(this, name); },
+                set(list) { this.packed[name] = this.store.pack(name, list); }
+            });
+        }
+        
+        // The average number of runners in the funnels, over the whole event
+        function averageInFunnel(data) {
+            return data.snapshots.reduce((sum, frame) => sum + frame.inFunnel, 0) / data.snapshots.length;
         }
         
         // Let the page refresh without using timers, which browsers slow right down in background tabs
@@ -1366,6 +1471,7 @@
             let iterationCount = 0;
 
             const liveWindow = createLiveWindow(allRunners);
+            const store = createFrameStore(allRunners);
             
             // Run until all runners have exited
             while (true) {
@@ -1377,7 +1483,8 @@
                 }
                 
                 // Only runners in the funnel or waiting at the line need processing
-                const runners = liveWindow.update(currentTime);
+                liveWindow.advance(currentTime);
+                const runners = liveWindow.front();
                 const byId = new Map(runners.map(r => [r.id, r]));
                 
                 // Update progress every 100ms to keep UI responsive
@@ -1548,7 +1655,7 @@
                 const allInFunnel = runners.filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE' || r.phase === 'RECEIVING_TOKEN');
                 const minPos = allInFunnel.length > 0 ? Math.min(...allInFunnel.map(r => r.position)) : 999;
                 const blocked = minPos < config.personalSpace;
-                let blockedCount = 0;
+                let blockedCount = liveWindow.countWaiting(currentTime, 2.0);
                 let oneEntered = false;
                 
                 for (let runner of runners) {
@@ -1594,18 +1701,13 @@
                 // PHASE 6: Record snapshot AFTER all updates
                 const snapshotInterval = 5;
                 if (snapshots.length === 0 || Math.floor(currentTime / timeStep) % snapshotInterval === 0) {
-                    snapshots.push({
+                    const snapshot = new Frame(store, {
                         time: currentTime,
-                        runners: runners
-                            .filter(r => r.phase !== 'EXITED')
-                            .map(r => ({
-                                id: r.id,
-                                phase: r.phase,
-                                position: r.position
-                            })),
                         queueLength: queue.length,
                         blocked: blockedCount
                     });
+                    snapshot.runners = liveWindow.everyone().filter(r => r.phase !== 'EXITED');
+                    snapshots.push(snapshot);
                 }
                 
                 // PHASE 7: Token distribution
@@ -2077,6 +2179,7 @@
             
             const liveWindows = {};
             for (const label of funnelLabels) liveWindows[label] = createLiveWindow(funnelRunners[label]);
+            const store = createFrameStore(funnelLabels.flatMap(label => funnelRunners[label]));
             
             while (true) {
                 iterationCount++;
@@ -2128,7 +2231,8 @@
                 const blockedCounts = {};
                 const live = {}; // only runners in a funnel or waiting at the line need processing
                 for (const label of funnelLabels) {
-                    live[label] = liveWindows[label].update(currentTime);
+                    liveWindows[label].advance(currentTime);
+                    live[label] = liveWindows[label].front();
                     blockedCounts[label] = processFunnel(
                         live[label], 
                         queues[label], 
@@ -2136,7 +2240,7 @@
                         currentTime, 
                         timeStep, 
                         config
-                    );
+                    ) + liveWindows[label].countWaiting(currentTime, 4.0);
                 }
                 
                 // Check who should exit after receiving token
@@ -2189,16 +2293,10 @@
                 // Create snapshot - use iteration count for consistency
                 const snapshotInterval = 5;
                 if (snapshots.length === 0 || iterationCount % snapshotInterval === 0) {
-                    const snapshot = { time: currentTime };
+                    const snapshot = new Frame(store, { time: currentTime });
                     
                     for (const label of funnelLabels) {
-                        snapshot[`runners${label}`] = live[label]
-                            .filter(r => r.phase !== 'EXITED')
-                            .map(r => ({
-                                id: r.id,
-                                phase: r.phase,
-                                position: r.position
-                            }));
+                        snapshot[`runners${label}`] = liveWindows[label].everyone().filter(r => r.phase !== 'EXITED');
                         snapshot[`queue${label}Length`] = queues[label].length;
                         snapshot[`blocked${label}`] = blockedCounts[label];
                     }
@@ -2369,6 +2467,11 @@
             }
             
             const liveWindow = createLiveWindow(allRunners);
+            const store = createFrameStore(allRunners, true);
+            const timeLimit = finishTimes[finishTimes.length - 1] + 5000 + allRunners.length * config.tokenTime;
+            let assigned = 0; // how many runners have been given a lane
+            let inLanes = []; // runners who have entered and not yet exited
+            const waitingFor = laneLabels.map(() => { const list = []; return { list, first: 0, delays: createDelayCounter(list) }; });
             
             // Squeezing up: when a whole batch has been held stationary, it shuffles closer together.
             // Never applies to the lane being given tokens, so a flowing funnel keeps normal spacing.
@@ -2381,24 +2484,25 @@
                 iterationCount++;
                 
                 // Only runners in the funnel or waiting at the line need processing
-                const live = liveWindow.update(currentTime);
+                liveWindow.advance(currentTime);
+                const everyone = assigned < liveWindow.crossed() ? liveWindow.everyone() : [];
                 
                 // Assign runners to lanes as they finish - switch lanes when blocking likely
-                for (let runner of live) {
+                for (let runner of everyone) {
                     if (runner.phase === 'BEFORE_FINISH' && 
                         currentTime >= runner.finishTime && 
                         runner.assignedLane === null) {
                         
                         // Count how many runners are ASSIGNED to current lane (not yet exited)
                         const currentLane = laneLabels[currentLaneIdx];
-                        const inCurrentLane = laneLoad(live.filter(r => 
+                        const inCurrentLane = laneLoad(everyone.filter(r => 
                             r.assignedLane === currentLane && 
                             r.phase !== 'EXITED' && 
                             r.phase !== 'BEFORE_FINISH'
                         ));
                         
                         // Check if any runner waiting for current lane has been blocked > 4 seconds
-                        const trueBlockedCount = live.filter(r =>
+                        const trueBlockedCount = everyone.filter(r =>
                             r.assignedLane === currentLane &&
                             r.phase === 'BEFORE_FINISH' &&
                             currentTime >= r.finishTime &&
@@ -2409,7 +2513,7 @@
                         // Check if all lanes are nearly full (emergency situation)
                         let allLanesNearlyFull = true;
                         for (let i = 0; i < numLanes; i++) {
-                            const laneRunners = laneLoad(live.filter(r => 
+                            const laneRunners = laneLoad(everyone.filter(r => 
                                 r.assignedLane === laneLabels[i] && 
                                 r.phase !== 'EXITED' && 
                                 r.phase !== 'BEFORE_FINISH'
@@ -2441,7 +2545,7 @@
                             let maxSpaceAtEntrance = -1;
                             
                             for (let i = 0; i < numLanes; i++) {
-                                const laneRunners = live.filter(r => 
+                                const laneRunners = everyone.filter(r => 
                                     r.assignedLane === laneLabels[i] && 
                                     r.phase !== 'EXITED' && 
                                     r.phase !== 'BEFORE_FINISH'
@@ -2489,6 +2593,22 @@
                         // console.log(`  → Runner #${runner.sequence} assigned to lane ${runner.assignedLane}`);
                     }
                 }
+                
+                for (; assigned < liveWindow.crossed(); assigned++) {
+                    waitingFor[laneLabels.indexOf(allRunners[assigned].assignedLane)].list.push(allRunners[assigned]);
+                }
+                
+                // Only the first person waiting for each lane can enter, so those behind them are just counted
+                let waitingBlocked = 0;
+                const firstWaiting = [];
+                inLanes = inLanes.filter(r => r.phase !== 'EXITED');
+                for (const lane of waitingFor) {
+                    while (lane.first < lane.list.length && lane.list[lane.first].phase !== 'BEFORE_FINISH') inLanes.push(lane.list[lane.first++]);
+                    if (lane.first < lane.list.length) firstWaiting.push(lane.list[lane.first]);
+                    waitingBlocked += lane.delays.count(lane.first + 1, lane.list.length, currentTime, 4.0);
+                }
+                inLanes.sort((a, b) => a.sequence - b.sequence);
+                const live = [...inLanes, ...firstWaiting].sort((a, b) => a.sequence - b.sequence);
                 
                 if (canSqueeze) {
                     // The lane being given tokens is flowing: nobody in it squeezes up
@@ -2734,7 +2854,7 @@ if (runner.sequence <= 10) {
                 }
                 
                 // Blocking count
-                let totalBlocked = 0;
+                let totalBlocked = waitingBlocked;
                 for (let runner of live) {
                     if (runner.phase === 'BEFORE_FINISH' && 
                         currentTime >= runner.finishTime && 
@@ -2787,27 +2907,20 @@ if (runner.sequence <= 10) {
                         }
                     }
                     
-                    const snapshot = {
+                    const snapshot = new Frame(store, {
                         time: currentTime,
                         blocked: totalBlocked,
                         activeBatchMarker: currentBatchMarker,  // Show current active batch
                         activeLane: lastActiveLane  // Always show which lane is active
-                    };
+                    });
                     
+                    const visible = liveWindow.everyone();
                     for (const label of laneLabels) {
-                        // Only copy runners that are visible (not EXITED)
-                        snapshot[`runners${label}`] = live
-                            .filter(r => r.assignedLane === label && r.phase !== 'EXITED')
-                            .map(r => ({ // just what the drawing needs, to save memory
-                                id: r.id,
-                                sequence: r.sequence,
-                                phase: r.phase,
-                                position: r.position,
-                                batchMarker: r.batchMarker
-                            }));
+                        const inLane = visible.filter(r => r.assignedLane === label);
+                        // Only runners that are visible (not EXITED)
+                        snapshot[`runners${label}`] = inLane.filter(r => r.phase !== 'EXITED');
                         
-                        snapshot[`blocked${label}`] = live.filter(r =>
-                            r.assignedLane === label &&
+                        snapshot[`blocked${label}`] = inLane.filter(r =>
                             r.phase === 'BEFORE_FINISH' &&
                             currentTime >= r.finishTime &&
                             r.blockedSince !== null &&
@@ -2823,7 +2936,7 @@ if (runner.sequence <= 10) {
                     // console.log(`All runners exited! Max blocked: ${maxBlocked}`);
                     break;
                 }
-                if (currentTime > finishTimes[finishTimes.length - 1] + 5000) break;
+                if (currentTime > timeLimit) break;
                 
                 currentTime += timeStep;
             }
@@ -3214,33 +3327,7 @@ if (runner.sequence <= 10) {
                 
                 // Calculate avg runners in funnel - detect configuration type from data
                 let avgInFunnel;
-                if (data.funnelLabels) {
-                    // Multi-funnel
-                    avgInFunnel = data.snapshots.reduce((sum, s) => {
-                        let total = 0;
-                        for (const fLabel of data.funnelLabels) {
-                            total += s[`runners${fLabel}`].filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE').length;
-                        }
-                        return sum + total;
-                    }, 0) / data.snapshots.length;
-                } else if (data.laneLabels) {
-                    // Multi-lane reservoir
-                    avgInFunnel = data.snapshots.reduce((sum, s) => {
-                        let total = 0;
-                        for (const laneLabel of data.laneLabels) {
-                            const runners = s[`runners${laneLabel}`];
-                            if (runners) {
-                                total += runners.filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE').length;
-                            }
-                        }
-                        return sum + total;
-                    }, 0) / data.snapshots.length;
-                } else {
-                    // Traditional single funnel
-                    avgInFunnel = data.snapshots.reduce((sum, s) => {
-                        return sum + s.runners.filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE').length;
-                    }, 0) / data.snapshots.length;
-                }
+                avgInFunnel = averageInFunnel(data);
                 
                 // Get total runners delayed and breakdown (discrete count from stats)
                 const totalDelayed = data.stats.runnersDelayed || 0;
@@ -3380,63 +3467,11 @@ if (runner.sequence <= 10) {
             
             // Calculate average runners in funnel for single
             let singleAvgInFunnel;
-            if (single.funnelLabels) {
-                // Multi-funnel
-                singleAvgInFunnel = single.snapshots.reduce((sum, s) => {
-                    let total = 0;
-                    for (const label of single.funnelLabels) {
-                        total += s[`runners${label}`].filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE').length;
-                    }
-                    return sum + total;
-                }, 0) / single.snapshots.length;
-            } else if (single.laneLabels) {
-                // Multi-lane reservoir funnel
-                singleAvgInFunnel = single.snapshots.reduce((sum, s) => {
-                    let total = 0;
-                    for (const label of single.laneLabels) {
-                        const runners = s[`runners${label}`];
-                        if (runners) {
-                            total += runners.filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE').length;
-                        }
-                    }
-                    return sum + total;
-                }, 0) / single.snapshots.length;
-            } else {
-                // Traditional single funnel
-                singleAvgInFunnel = single.snapshots.reduce((sum, s) => {
-                    return sum + s.runners.filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE').length;
-                }, 0) / single.snapshots.length;
-            }
+            singleAvgInFunnel = averageInFunnel(single);
             
             // Calculate average runners in funnel for multi
             let multiAvgInFunnel;
-            if (multi.funnelLabels) {
-                // Multi-funnel
-                multiAvgInFunnel = multi.snapshots.reduce((sum, s) => {
-                    let total = 0;
-                    for (const label of multi.funnelLabels) {
-                        total += s[`runners${label}`].filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE').length;
-                    }
-                    return sum + total;
-                }, 0) / multi.snapshots.length;
-            } else if (multi.laneLabels) {
-                // Multi-lane reservoir funnel
-                multiAvgInFunnel = multi.snapshots.reduce((sum, s) => {
-                    let total = 0;
-                    for (const label of multi.laneLabels) {
-                        const runners = s[`runners${label}`];
-                        if (runners) {
-                            total += runners.filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE').length;
-                        }
-                    }
-                    return sum + total;
-                }, 0) / multi.snapshots.length;
-            } else {
-                // Traditional single funnel
-                multiAvgInFunnel = multi.snapshots.reduce((sum, s) => {
-                    return sum + s.runners.filter(r => r.phase === 'WALKING' || r.phase === 'IN_QUEUE').length;
-                }, 0) / multi.snapshots.length;
-            }
+            multiAvgInFunnel = averageInFunnel(multi);
             
             // Get delay buckets from stats
             const singleBuckets = single.stats.delayBuckets || {zeroToTwo: 0, twoToFive: 0, fiveToTen: 0, tenToTwenty: 0, overTwenty: 0};
