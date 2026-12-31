@@ -31,7 +31,7 @@ Each tool is a single, self-contained HTML file. There is no build step, no serv
 | `user_guide.html` | Step-by-step guide to using parkrohn for single, double and multiple funnels, with screenshots. |
 | `news.html` | News, updates and observations from events that have used it. |
 | `funnel-simulator.html` | Simulates finishers arriving at single, traditional and real multi-funnel set-ups, to compare queuing and delays. |
-| `Multi_Funnel_Splitter.html` | Testing aid: splits real single-funnel data into 2–10 funnels, so the merge process can be practised and tested. |
+| `Multi_Funnel_Splitter.html` | Create Sample Data: makes a fictional event for 2–10 funnels, with chosen problems, volunteers' notes and answers, so parkrohn can be practised and tested. It can also split real single-funnel data into 2–10 funnels. |
 | `parkruns.txt` | **List of parkruns shown in the banner** on the Home, News and User Guide pages. To add one, put its name on a new line. |
 | `parkrun-banner.js` | Displays that list. Doesn't need changing when a parkrun is added. |
 | `*.png` | Logos, diagrams and screenshots used by the pages above. |
