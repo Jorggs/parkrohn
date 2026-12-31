@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrohn - EMS Pre-processing Tool v6.45</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.46</title>
     <style>
         * {
             box-sizing: border-box;
@@ -347,12 +347,12 @@
         }
 
         th:nth-child(1) {
-            width: 60px;
+            width: 74px;
         }
 
         /* Position column */
         th:nth-child(2) {
-            width: 90px;
+            width: 84px;
         }
 
         /* Time column (wider for HH:MM:SS) */
@@ -362,7 +362,7 @@
 
         /* Athlete ID column */
         th:nth-child(4) {
-            width: 270px;
+            width: 262px;
         }
 
         /* Name column */
@@ -390,14 +390,14 @@
 
         /* Column widths - MUST exactly match th and header bar widths */
         td:nth-child(1) {
-            width: 60px;
+            width: 74px;
             text-align: right;
             padding-right: 12px;
             font-weight: 600;
         }
 
         td:nth-child(2) {
-            width: 90px;
+            width: 84px;
         }
 
         td:nth-child(3) {
@@ -405,7 +405,7 @@
         }
 
         td:nth-child(4) {
-            width: 270px;
+            width: 262px;
         }
 
         td:nth-child(5) {
@@ -913,7 +913,7 @@
             }
         }
 
-        /* ---- v6.45 layout ---- */
+        /* ---- v6.46 layout ---- */
         .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
         .brand img { width: 52px; height: 52px; border-radius: 10px; }
         .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
@@ -1085,7 +1085,7 @@
         <header class="brand">
             <img src="data:image/jpeg;base64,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" alt="parkrohn logo">
             <div>
-                <h1>parkrohn: EMS Pre-processing Tool v6.45</h1>
+                <h1>parkrohn: EMS Pre-processing Tool v6.46</h1>
                 <p>Process parkrun timing data for single or multiple funnel configurations</p>
             </div>
             <nav>
@@ -2601,10 +2601,10 @@
         
         let html = `
           <div class="table-header-bar">
-            <div class="table-header-cell" style="width: 60px;">Pos</div>
-            <div class="table-header-cell" style="width: 90px;">Time</div>
+            <div class="table-header-cell" style="width: 74px;">Pos</div>
+            <div class="table-header-cell" style="width: 84px;">Time</div>
             <div class="table-header-cell" style="width: 115px;">Athlete</div>
-            <div class="table-header-cell" style="width: 270px; justify-content: space-between;">
+            <div class="table-header-cell" style="width: 262px; justify-content: space-between;">
               <span>Name</span>
               <span style="display: flex; gap: 4px;">
                 <button class="history-btn" style="padding: 4px 8px; font-size: 0.75em;" onclick="app.showChanges('${funnelId}')" title="View all changes made to this funnel">Show changes</button>
@@ -4638,6 +4638,27 @@
         }
       },
 
+      toRuns(numbers) {
+        const runs = [];
+        let i = 0;
+        while (i < numbers.length) {
+          const step = i + 1 < numbers.length ? numbers[i + 1] - numbers[i] : 0;
+          let count = 1;
+          while (i + count < numbers.length && numbers[i + count] - numbers[i + count - 1] === step) count++;
+          runs.push([numbers[i], step, count]);
+          i += count;
+        }
+        return runs;
+      },
+
+      fromRuns(runs) {
+        const numbers = [];
+        runs.forEach(([first, step, count]) => {
+          for (let i = 0; i < count; i++) numbers.push(first + step * i);
+        });
+        return numbers;
+      },
+
       /**
        * Packs undo history for the browser autosave, which has a limit of about 5 MB.
        * Each distinct time and athlete is stored once. Every undo step then only holds
@@ -4653,51 +4674,32 @@
           }
           return index.get(key);
         };
-        const toRuns = (numbers) => {
-          const runs = [];
-          let i = 0;
-          while (i < numbers.length) {
-            const step = i + 1 < numbers.length ? numbers[i + 1] - numbers[i] : 0;
-            let count = 1;
-            while (i + count < numbers.length && numbers[i + count] - numbers[i + count - 1] === step) count++;
-            runs.push([numbers[i], step, count]);
-            i += count;
-          }
-          return runs;
-        };
         
         const states = history.map(h => ({
           timestamp: h.timestamp,
           description: h.description,
-          positions: toRuns(h.data.map(r => r.position)),
-          times: toRuns(h.data.map(r => lookup(times, timeIndex, r.time, r.time))),
-          athletes: toRuns(h.data.map(r => {
+          positions: this.toRuns(h.data.map(r => r.position)),
+          times: this.toRuns(h.data.map(r => lookup(times, timeIndex, r.time, r.time))),
+          athletes: this.toRuns(h.data.map(r => {
             const value = [r.athlete, r.pnumber, r.datetime || ''];
             return lookup(athletes, athleteIndex, value.join('|'), value);
           })),
-          flags: toRuns(h.data.map(r => (r.reversed ? 1 : 0) + (r.swapped ? 2 : 0) + (r.moved ? 4 : 0)))
+          flags: this.toRuns(h.data.map(r => (r.reversed ? 1 : 0) + (r.swapped ? 2 : 0) + (r.moved ? 4 : 0)))
         }));
         
         return { times, athletes, states };
       },
 
       unpackHistory(packed) {
-        const fromRuns = (runs) => {
-          const numbers = [];
-          runs.forEach(([first, step, count]) => {
-            for (let i = 0; i < count; i++) numbers.push(first + step * i);
-          });
-          return numbers;
-        };
         
         return packed.states.map(state => {
-          const times = fromRuns(state.times);
-          const athletes = fromRuns(state.athletes);
-          const flags = fromRuns(state.flags);
+          const times = this.fromRuns(state.times);
+          const athletes = this.fromRuns(state.athletes);
+          const flags = this.fromRuns(state.flags);
           return {
             timestamp: state.timestamp,
             description: state.description,
-            data: fromRuns(state.positions).map((position, i) => {
+            data: this.fromRuns(state.positions).map((position, i) => {
               const [athlete, pnumber, datetime] = packed.athletes[athletes[i]];
               return {
                 position, time: packed.times[times[i]], athlete, pnumber, datetime,
@@ -4736,12 +4738,86 @@
             session.emsPlaces = this.emsPlaces;
             session.namesLoadedAt = this.namesLoadedAt;
           }
-          localStorage.setItem('ems_session', JSON.stringify(session));
+          try {
+            localStorage.setItem('ems_session', JSON.stringify(session));
+          } catch (e) {
+            // Too big for this browser, so try again with the lists packed
+            localStorage.setItem('ems_session', JSON.stringify(this.packSession(session)));
+          }
           document.getElementById('autosaveWarning').style.display = 'none';
         } catch (e) {
           console.warn('Failed to save session:', e);
           document.getElementById('autosaveWarning').style.display = 'block';
         }
+      },
+
+      /**
+       * Makes the autosave of a very large event smaller. Each distinct value is stored once
+       * for the whole session, and the lists only hold its number, as runs of [first, step, count]
+       * where that is shorter. Nothing is left out: unpackSession gives back the same session.
+       */
+      packSession(session) {
+        const values = {}, numbers = {};
+        const packRows = (rows) => {
+          const columns = {};
+          [...new Set(rows.flatMap(row => Object.keys(row)))].forEach(key => {
+            if (!numbers[key]) {
+              values[key] = [];
+              numbers[key] = new Map();
+            }
+            const list = rows.map(row => {
+              const value = row[key];
+              if (value === undefined) return -1;
+              if (!numbers[key].has(value)) numbers[key].set(value, values[key].push(value) - 1);
+              return numbers[key].get(value);
+            });
+            const runs = this.toRuns(list);
+            columns[key] = runs.length * 3 < list.length ? { runs } : { list };
+          });
+          return { count: rows.length, columns };
+        };
+        
+        const funnels = session.funnels.map(f => ({
+          ...f,
+          data: packRows(f.data),
+          original: packRows(f.original),
+          timer: packRows(f.timer),
+          packedHistory: {
+            ...f.packedHistory,
+            times: packRows(f.packedHistory.times.map(time => ({ time }))),
+            athletes: packRows(f.packedHistory.athletes.map(([athlete, pnumber, datetime]) => ({ athlete, pnumber, datetime })))
+          }
+        }));
+        return { ...session, funnels, scans: packRows(session.scans), packed: values };
+      },
+
+      unpackSession(session) {
+        if (!session || !session.packed) return session;
+        const { packed: values, ...rest } = session;
+        const unpackRows = ({ count, columns }) => {
+          const rows = Array.from({ length: count }, () => ({}));
+          Object.entries(columns).forEach(([key, { runs, list }]) => {
+            (list || this.fromRuns(runs)).forEach((number, i) => {
+              if (number >= 0) rows[i][key] = values[key][number];
+            });
+          });
+          return rows;
+        };
+        return {
+          ...rest,
+          scans: unpackRows(session.scans),
+          funnels: session.funnels.map(f => ({
+            ...f,
+            data: unpackRows(f.data),
+            original: unpackRows(f.original),
+            timer: unpackRows(f.timer),
+            packedHistory: {
+              ...f.packedHistory,
+              times: unpackRows(f.packedHistory.times).map(row => row.time),
+              athletes: unpackRows(f.packedHistory.athletes).map(row => [row.athlete, row.pnumber, row.datetime])
+            }
+          }))
+        };
       },
 
       // Asks about names first, but only if there are any
@@ -4961,7 +5037,7 @@
             return;
           }
 
-          const session = JSON.parse(savedSession);
+          const session = this.unpackSession(JSON.parse(savedSession));
           
           // Store session for confirmation
           this.pendingRestore = session;
