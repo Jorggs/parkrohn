@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrohn - EMS Pre-processing Tool v6.54</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.55</title>
     <style>
         * {
             box-sizing: border-box;
@@ -913,7 +913,7 @@
             }
         }
 
-        /* ---- v6.54 layout ---- */
+        /* ---- v6.55 layout ---- */
         .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
         .brand img { width: 52px; height: 52px; border-radius: 10px; }
         .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
@@ -965,7 +965,7 @@
         #alerts .scanned-list { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; align-items: center; gap: 6px 16px; margin: 5px 0; }
         #alerts .scanned-row { display: contents; }
         #alerts .scanned-row a { color: #4B0082; }
-        #alerts .scanned-row button { margin: 0; padding: 3px 14px; font-size: 0.95em; }
+        #alerts .scanned-row button:not(.row-link) { margin: 0; padding: 3px 14px; font-size: 0.95em; }
         button.row-link:focus-visible { outline: 3px solid #f59e0b; }
 
         .dropzone.loaded .dropzone-content { pointer-events: auto; }
@@ -1097,7 +1097,7 @@
         <header class="brand">
             <img src="data:image/jpeg;base64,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" alt="parkrohn logo">
             <div>
-                <h1>parkrohn: EMS Pre-processing Tool v6.54</h1>
+                <h1>parkrohn: EMS Pre-processing Tool v6.55</h1>
                 <p>Process parkrun timing data for single or multiple funnel configurations</p>
             </div>
             <nav>
@@ -2030,7 +2030,7 @@
           return [...messages, `The timer files would make ${loaded.length} funnels, and the maximum is 10, so none of them were added.`];
         }
         const first = ([{ timer }]) => timer[0].time ? this.timeToSeconds(this.firstFinish(timer)) : Infinity;
-        loaded.sort((a, b) => first(a) === first(b) ? 0 : first(a) - first(b));
+        loaded.sort((a, b) => first(a) === first(b) ? (a[0].fileName || '').localeCompare(b[0].fileName || '') : first(a) - first(b));
         this.funnels = [];
         loaded.forEach((list, i) => this.setTimers(String.fromCharCode(65 + i), list));
         this.numFunnels = Math.max(this.numFunnels, loaded.length);
@@ -3741,6 +3741,13 @@
         this.refreshAll();
       },
 
+      // A few people in a row not scanning looks the same as dropped tokens, except that dropped tokens
+      // leave the funnel with more tokens than times. Some may be hidden by extra timer clicks.
+      likelyDropped(data) {
+        const short = data.filter(rec => !rec.time).length;
+        return this.findDroppedGroups(data).filter(g => short >= g.count / 2);
+      },
+
       findDroppedGroups(data) {
         const groups = [];
         let start = -1;
@@ -4444,6 +4451,20 @@
             '</div><em>Their token may not have scanned, or they have been edited out.</em>');
         }
         
+        // Blocks of tokens that look to have been dropped. Their funnel's last athletes have no time because of it,
+        // so those are included here instead of being listed one by one.
+        const dropped = this.funnels.map(f => ({ id: f.id, groups: this.likelyDropped(f.data) })).filter(d => d.groups.length > 0);
+        const noTimeListed = noTime.filter(place => !dropped.some(d => d.id === place.funnelId));
+        if (dropped.length > 0) {
+          box('warning', '⚠️ Tokens may have been dropped', '<div class="scanned-list">' + dropped.map(({ id, groups }) => {
+            const last = noTime.filter(place => place.funnelId === id).length;
+            return `<div class="scanned-row"><span><strong>Funnel ${id}:</strong> nobody was scanned at ${groups.map(g =>
+              `${link({ funnelId: id, position: g.start })} to ${link({ funnelId: id, position: g.end }).replace('position ', '')}`).join(' or ')}` +
+              `${last ? `, and the last ${last === 1 ? 'athlete has' : `${last} athletes have`} no time` : ''}.</span>` +
+              `<button onclick="app.removeDropped('${id}')" aria-label="Check dropped tokens in Funnel ${id}">Check</button></div>`;
+          }).join('') + '</div><em>Check that the funnel start position is right first. You can correct each block before anything is removed.</em>');
+        }
+        
         // Without any athletes at all, everyone is unknown and this says nothing useful. If that funnel has
         // athletes without a time, the tail walker is probably one of them, so those need fixing first.
         const noTailWalker = lastUnknown && Object.keys(places).length > 0 &&
@@ -4453,9 +4474,9 @@
             'This should usually be the tail walker.<br><em>Check who it was, or whether the timer was tapped once too often.</em>');
         }
         
-        if (noTime.length > 0) {
-          const extra = noTime.length - 20;
-          box('warning', '⚠️ Positions without a time', noTime.slice(0, 20).map(link).join(', ') +
+        if (noTimeListed.length > 0) {
+          const extra = noTimeListed.length - 20;
+          box('warning', '⚠️ Positions without a time', noTimeListed.slice(0, 20).map(link).join(', ') +
             (extra > 0 ? ` and ${extra} more` : ''));
         }
         
@@ -4467,7 +4488,7 @@
           ...unresolved.concat(unedited).flatMap(c => c.athletes)]);
         this.clashCount = unresolved.length + unedited.length + duplicates.length;
         
-        const total = this.clashCount + missing.length + noTime.length + (noTailWalker ? 1 : 0) + (names.warning ? 1 : 0);
+        const total = this.clashCount + missing.length + dropped.reduce((sum, d) => sum + d.groups.length, 0) + noTimeListed.length + (noTailWalker ? 1 : 0) + (names.warning ? 1 : 0);
         const text = total === 0 ? '✓ Nothing to check' : `⚠️ ${total} to check`;
         const button = document.getElementById('issuesBtn');
         button.textContent = text;
