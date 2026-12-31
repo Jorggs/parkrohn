@@ -34,6 +34,7 @@ Each tool is a single, self-contained HTML file. There is no build step, no serv
 | `Multi_Funnel_Splitter.html` | Create Sample Data: makes a fictional event for 2–10 funnels, with chosen problems, volunteers' notes and answers, so parkrohn can be practised and tested. It can also split real single-funnel data into 2–10 funnels. |
 | `parkruns.txt` | **List of parkruns shown in the banner** on the Home, News and User Guide pages. To add one, put its name on a new line. |
 | `parkrun-banner.js` | Displays that list. Doesn't need changing when a parkrun is added. |
+| `new-stars.js` | **NEW stars** on the page buttons on the Home, News and User Guide pages. When a page is updated, change its date here and the star shows for two weeks. |
 | `*.png` | Logos, diagrams and screenshots used by the pages above. |
 | `hosting-check.html` | Small test page, not linked from the site. If it loads at [parkrohn.run/hosting-check.html](https://parkrohn.run/hosting-check.html), you are seeing the current Cloudflare-hosted site and not an old cached address. |
 | `_redirects` | Cloudflare rule that sends `/` to `home.html`. |
