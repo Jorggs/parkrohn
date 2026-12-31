@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>parkrohn - Create Sample Data v1.3</title>
+  <title>parkrohn - Create Sample Data v1.4</title>
   <style>
     * { box-sizing: border-box; }
     
@@ -295,7 +295,7 @@
 <body>
   <div class="container">
     <div class="top-links"><a href="home.html">Home</a><a href="user_guide.html">User Guide</a><a href="parkrohn.html">Process Funnels</a></div>
-    <h1>Create Sample Data v1.3</h1>
+    <h1>Create Sample Data v1.4</h1>
     <p class="subtitle">Practise using parkrohn before you need it for real</p>
     <div class="tabs" role="tablist">
       <button id="createTab" role="tab" aria-selected="true" aria-controls="createPanel">Create a made-up event</button>
@@ -328,8 +328,8 @@
         <p>The names are made up, and the athlete numbers start with A9, far above any real one, so links to those athletes'
           parkrun pages won't work. The only real people are parkrohn's authors, John Jaap and Robin Davey, who finish every time.</p>
         <ol class="steps">
-          <li><strong>Download the files.</strong> The zip has everything in it, including the notes and answers.<br>
-            <button id="downloadZip">💾 Download everything (zip)</button><span id="fileButtons"></span></li>
+          <li><strong>Download the files.</strong> They come in one zip, with the athlete names, notes and answers.<br>
+            <button id="downloadZip">💾 Download sample data</button></li>
           <li><strong>Load them into <a href="parkrohn.html" target="_blank">parkrohn</a>.</strong>
             Set the number of funnels, then add each timer file and all the scan files. Check the start positions match the notes below.</li>
           <li><strong>Add the athlete names.</strong> Copy them here, then paste them in with <strong>Get athlete names</strong>.
@@ -1095,11 +1095,11 @@
         });
         const stamp = `${date.getFullYear()}${this.two(date.getMonth() + 1)}${this.two(date.getDate())}110000`;
         const files = funnels.map(f => ({
-          name: `vv_Stopwatch_Funnel${f.id}_${stamp}.csv`, label: `Funnel ${f.id} timer`,
+          name: `vv_Stopwatch_Funnel${f.id}_${stamp}.csv`,
           text: 'I, CP520, 78, SAMPLE\r\nS, 001, SPLIT,\r\n' + f.clicks.map((t, i) => `T,${i + 1},1,${this.clock(t)}.000`).join('\r\n')
         }));
         volunteers.filter(v => v.length).forEach((v, i) => files.push({
-          name: `vv_Scanner_Volunteer${i + 1}_${stamp}.txt`, label: `Scans ${i + 1}`,
+          name: `vv_Scanner_Volunteer${i + 1}_${stamp}.txt`,
           text: v.sort((a, b) => a.at - b.at).map(s => `${s.person.id},${s.person.noToken ? '' : 'P' + s.person.token},` +
             `${day} ${this.two(Math.floor(s.at / 3600))}:${this.two(Math.floor(s.at % 3600 / 60))}:${this.two(s.at % 60)}`).join('\r\n')
         }));
@@ -1379,15 +1379,6 @@
           (event.hasProblems ? this.answersIntro.map(line => `<p>${line}</p>`).join('') : '') + this.asHtml(event.answers);
         document.getElementById('answers').open = false;
         document.getElementById('copyStatus').textContent = '';
-        const box = document.getElementById('fileButtons');
-        box.innerHTML = '';
-        event.files.forEach(file => {
-          const button = document.createElement('button');
-          button.className = 'secondary';
-          button.textContent = file.label;
-          button.onclick = () => this.save(file.name, new Blob([file.text], { type: 'text/plain' }));
-          box.append(button);
-        });
         document.getElementById('createData').textContent = 'Create different data';
         const title = document.getElementById('createdTitle');
         title.focus({ preventScroll: true });
