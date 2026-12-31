@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>parkrohn - Create Sample Data v1.1</title>
+  <title>parkrohn - Create Sample Data v1.2</title>
   <style>
     * { box-sizing: border-box; }
     
@@ -295,7 +295,7 @@
 <body>
   <div class="container">
     <div class="top-links"><a href="home.html">Home</a><a href="user_guide.html">User Guide</a><a href="parkrohn.html">Process Funnels</a></div>
-    <h1>Create Sample Data v1.1</h1>
+    <h1>Create Sample Data v1.2</h1>
     <p class="subtitle">Practise using parkrohn before you need it for real</p>
     <div class="tabs" role="tablist">
       <button id="createTab" role="tab" aria-selected="true" aria-controls="createPanel">Create a made-up event</button>
@@ -325,8 +325,8 @@
 
       <div id="created" hidden>
         <h2 id="createdTitle" tabindex="-1"></h2>
-        <p>Every athlete number starts with A9, far above any real one, and the names are made up. So links to
-          athletes' parkrun pages won't work.</p>
+        <p>The names are made up, and the athlete numbers start with A9, far above any real one, so links to those athletes'
+          parkrun pages won't work. The only real people are parkrohn's authors, John Jaap and Robin Davey, who finish every time.</p>
         <ol class="steps">
           <li><strong>Download the files.</strong> The zip has everything in it, including the notes and answers.<br>
             <button id="downloadZip">💾 Download everything (zip)</button><span id="fileButtons"></span></li>
@@ -913,6 +913,7 @@
         finish: { none: [{}], few: [{ Extra: 1 }, { Duckers: 1 }, { Missed: 1 }], lots: [{ Extra: 2, Missed: 1, Duckers: 1 }, { Extra: 1, Missed: 1, Duckers: 2 }] },
         scanning: { none: [{}], few: [{ NoToken: 1 }], lots: [{ NoToken: 2 }] }
       },
+      authors: [{ id: 'A51733', name: 'John JAAP' }, { id: 'A5088785', name: 'Robin DAVEY' }],
       firstNames: ('Abby Alfie Bella Benji Betsy Bruno Clara Colin Daisy Derek Dotty Eddie Elsie Ernie Fern Finn Flora Frank Gemma George ' +
         'Hattie Hector Holly Hugo Ivy Jasper Jenny Kit Lola Lenny Mabel Monty Nelly Oscar Poppy Quentin Rosie Rufus Sally Sid Tilly Toby ' +
         'Una Victor Wendy Wilf Xena Yasmin Zack Zoe Ada Archie Aggie Barney Bonnie Basil Celia Cyril Cora Dexter Dora Desmond Edith Edgar Effie Felix ' +
@@ -1023,6 +1024,11 @@
         noToken.sort((a, b) => a.order - b.order);
         noToken.forEach(p => p.noToken = true);
         plain.filter(p => !p.noToken).slice(0, Math.round(n * o.NoBarcode / 100)).forEach(p => p.unknown = true);
+
+        // The authors of parkrohn finish every event, and always scan. Everyone else is made up.
+        const free = p => !p.problem && !p.unknown && !p.noToken;
+        const places = [...plain.filter(free), ...people.filter(p => free(p) && !plain.includes(p))];
+        this.authors.forEach((author, i) => Object.assign(places[i], author));
 
         // Number checkers: pairs who crossed the line together in different funnels. There is
         // one soon after each timing problem, as that's where they help most, and some in between.
