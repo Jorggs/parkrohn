@@ -156,10 +156,10 @@
         .nav-buttons {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 18px 14px;
             justify-content: center;
             margin: 6px 0 18px;
-            padding: 10px 0 6px;
+            padding: 20px 0 10px;
             border-top: 1px solid rgba(75, 0, 130, 0.10);
             border-bottom: 1px solid rgba(75, 0, 130, 0.10);
         }
@@ -174,6 +174,30 @@
             font-weight: 600;
             transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
             white-space: nowrap;
+            position: relative;
+        }
+
+        .new-star {
+            position: absolute;
+            top: -19px;
+            left: -15px;
+            width: 40px;
+            height: 38px;
+            transform: rotate(-10deg);
+            pointer-events: none;
+        }
+
+        .new-star path {
+            fill: #FFD21F;
+            stroke: #FFD21F;
+            stroke-width: 5;
+            stroke-linejoin: round;
+        }
+
+        .new-star text {
+            fill: var(--brand);
+            font: 800 11px system-ui, -apple-system, Helvetica, Arial, sans-serif;
+            text-anchor: middle;
         }
 
         .nav-buttons a:hover {
@@ -263,13 +287,24 @@
         <!-- The banner list is in parkruns.txt -->
         <script src="parkrun-banner.js"></script>
         <div class="container">
+            <!-- A NEW star shows for two weeks after the data-updated date (year-month-day). Change the date when a page is updated. -->
             <div class="nav-buttons">
-                <a href="user_guide.html">User Guide</a>
-                <a href="news.html">News</a>
-                <a href="parkrohn.html" target="_blank" title="Opens in a new tab">Process Funnels</a>
-                <a href="Multi_Funnel_Splitter.html" target="_blank" title="Opens in a new tab">Create Sample Data</a>
-                <a href="funnel-simulator.html" target="_blank" title="Opens in a new tab">Funnel Simulator</a>
+                <a href="user_guide.html" data-updated="2026-12-31">User Guide</a>
+                <a href="news.html" data-updated="2026-12-31">News</a>
+                <a href="parkrohn.html" data-updated="2026-12-31" target="_blank" title="Opens in a new tab">Process Funnels</a>
+                <a href="Multi_Funnel_Splitter.html" data-updated="2026-12-31" target="_blank" title="Opens in a new tab">Create Sample Data</a>
+                <a href="funnel-simulator.html" data-updated="2026-12-31" target="_blank" title="Opens in a new tab">Funnel Simulator</a>
             </div>
+            <script>
+                document.querySelectorAll('.nav-buttons a[data-updated]').forEach(button => {
+                    const lastDay = new Date(button.dataset.updated + 'T00:00:00');
+                    lastDay.setDate(lastDay.getDate() + 14);
+                    if (!(new Date() < lastDay)) return;
+                    button.insertAdjacentHTML('afterbegin', `<svg class="new-star" viewBox="0 0 48 46" role="img" aria-label="New:">
+                        <path d="M24 3l6.2 12.6 13.9 2-10 9.8 2.3 13.8L24 34.7l-12.4 6.5 2.3-13.8-10-9.8 13.9-2z"/>
+                        <text x="24" y="28.2">NEW</text></svg>`);
+                });
+            </script>
 
 
         
