@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrohn - EMS Pre-processing Tool v6.49</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.50</title>
     <style>
         * {
             box-sizing: border-box;
@@ -913,7 +913,7 @@
             }
         }
 
-        /* ---- v6.49 layout ---- */
+        /* ---- v6.50 layout ---- */
         .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
         .brand img { width: 52px; height: 52px; border-radius: 10px; }
         .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
@@ -933,6 +933,7 @@
             content: 'Sample data'; display: inline-block; vertical-align: middle; margin-left: 10px; padding: 2px 10px; border-radius: 999px;
             background: #FFD21F; color: #4B0082; font-size: 13px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
         .sample-data #mergedModalTitle::after { content: 'Sample data, not for EMS'; }
+        .dropzone[draggable="true"] { cursor: grab; }
         .setup-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 14px;
             background: #f8f9ff; border-radius: 8px; color: #444; font-size: 0.92em; margin-bottom: 10px; }
 
@@ -1089,7 +1090,7 @@
         <header class="brand">
             <img src="data:image/jpeg;base64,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" alt="parkrohn logo">
             <div>
-                <h1>parkrohn: EMS Pre-processing Tool v6.49</h1>
+                <h1>parkrohn: EMS Pre-processing Tool v6.50</h1>
                 <p>Process parkrun timing data for single or multiple funnel configurations</p>
             </div>
             <nav>
@@ -1761,7 +1762,8 @@
                   <div class="dropzone-detail">Drop one timer file or all of them here, or click to choose</div></div>`;
           }
           html += `
-            <div class="dropzone ${funnel ? 'loaded' : ''}" id="funnel${funnelId}Drop" data-funnel="${funnelId}" ${funnel ? '' : 'tabindex="0"'} aria-label="Funnel ${funnelId} timer file">
+            <div class="dropzone ${funnel ? 'loaded' : ''}" id="funnel${funnelId}Drop" data-funnel="${funnelId}" ${funnel ? '' : 'tabindex="0"'}
+              ${funnel && this.numFunnels > 1 ? 'draggable="true" title="Drag onto another funnel to swap them"' : ''} aria-label="Funnel ${funnelId} timer file">
               <div class="dropzone-content">${content}</div>
               <input type="file" id="funnel${funnelId}File" style="display:none" accept=".csv,.txt" multiple>
             </div>
@@ -1824,7 +1826,16 @@
             }
           };
           
+          drop.ondragstart = (e) => {
+            this.draggedFunnel = drop.dataset.funnel;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', `Funnel ${this.draggedFunnel}`);
+          };
+          drop.ondragend = () => { this.draggedFunnel = null; };
+          
           drop.ondragover = (e) => {
+            // A timer file can only be dragged to a different funnel
+            if (this.draggedFunnel && (!drop.dataset.funnel || drop.dataset.funnel === this.draggedFunnel)) return;
             e.preventDefault();
             if (!drop.classList.contains('disabled')) {
               drop.style.borderColor = '#6B46C1';
@@ -1841,7 +1852,11 @@
             e.preventDefault();
             drop.style.borderColor = '#4B0082';
             drop.style.background = '#f8f9ff';
-            if (!drop.classList.contains('disabled')) {
+            const from = this.draggedFunnel;
+            this.draggedFunnel = null;
+            if (from) {
+              this.moveTimer(from, drop.dataset.funnel);
+            } else if (!drop.classList.contains('disabled')) {
               this.handleFiles(e.dataTransfer.files, id);
             }
           };
@@ -2037,10 +2052,21 @@
         this.keepTimerOrder();
       },
 
+      // Swaps two funnels' timer files, or moves one to a funnel without a file
+      moveTimer(from, to) {
+        const a = this.getFunnel(from), b = this.getFunnel(to);
+        if (this.funnelsCreated || !a || !to || from === to) return;
+        const files = this.funnels.map(f => f === a && b ? b : f === b ? a : f).map(({ timer, fileName, sample }) => ({ timer, fileName, sample }));
+        if (!b) a.id = to;
+        this.placeTimers(files);
+        this.keepTimerOrder(); // they chose this order, so don't question it
+      },
+
       // Moves only the timer files. The start positions belong to the funnels, so any typed in are kept.
       placeTimers(files) {
         const starts = [...document.querySelectorAll('#funnelStartInputs input')].map(input => [input.id, input.value]);
         this.funnels.forEach((f, i) => Object.assign(f, files[i]));
+        this.funnels.sort((a, b) => a.id.localeCompare(b.id));
         this.filesChanged();
         starts.forEach(([id, value]) => {
           const input = document.getElementById(id);
