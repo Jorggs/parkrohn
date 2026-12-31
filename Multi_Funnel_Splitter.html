@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>parkrohn - Create Sample Data v1.0</title>
+  <title>parkrohn - Create Sample Data v1.1</title>
   <style>
     * { box-sizing: border-box; }
     
@@ -249,7 +249,7 @@
     .group { background: #f8f9ff; border: 1px solid #dcdcf0; border-radius: 10px; padding: 14px 16px; }
     .group h3 { margin: 0 0 10px; color: #4B0082; font-size: 1em; }
     .group label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; }
-    .group input { width: 78px; padding: 7px 8px; font-size: 1em; border: 2px solid #ddd; border-radius: 6px; flex: none; }
+    .group input { width: 100px; padding: 7px 8px; font-size: 1em; border: 2px solid #ddd; border-radius: 6px; flex: none; }
     .presets { display: flex; margin: 0 0 10px; border: 1px solid #4B0082; border-radius: 8px; overflow: hidden; }
     .presets button { flex: 1; padding: 7px 4px; margin: 0; border-radius: 0; background: white; color: #4B0082; font-size: 0.95em; }
     .presets button + button { border-left: 1px solid #4B0082; }
@@ -264,7 +264,7 @@
     .per-funnel tr > :first-child { width: 100%; min-width: 120px; padding-left: 0; text-align: left; }
     .per-funnel tr:first-child > * { color: #4B0082; font-weight: 700; text-align: center; padding-bottom: 0; }
     .per-funnel tr:first-child > :first-child { text-align: right; }
-    .group select { width: 78px; padding: 7px 24px 7px 9px; font-family: inherit; font-size: 1em; line-height: 1.3; color: inherit; border: 2px solid #ddd; border-radius: 6px; flex: none; cursor: pointer;
+    .group select { width: 100px; padding: 7px 24px 7px 9px; font-family: inherit; font-size: 1em; line-height: 1.3; color: inherit; border: 2px solid #ddd; border-radius: 6px; flex: none; cursor: pointer;
       -webkit-appearance: none; appearance: none; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234B0082' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center / 10px 6px; }
     .group select:hover { border-color: #667eea; }
     .per-funnel select { width: 58px; }
@@ -295,7 +295,7 @@
 <body>
   <div class="container">
     <div class="top-links"><a href="home.html">Home</a><a href="user_guide.html">User Guide</a><a href="parkrohn.html">Process Funnels</a></div>
-    <h1>Create Sample Data v1.0</h1>
+    <h1>Create Sample Data v1.1</h1>
     <p class="subtitle">Practise using parkrohn before you need it for real</p>
     <div class="tabs" role="tablist">
       <button id="createTab" role="tab" aria-selected="true" aria-controls="createPanel">Create a made-up event</button>
@@ -1081,7 +1081,8 @@
         date.setDate(date.getDate() - (date.getDay() + 1) % 7); // the latest Saturday
         const day = `${this.two(date.getDate())}/${this.two(date.getMonth() + 1)}/${date.getFullYear()}`;
         const start = 9 * 3600 + this.int(60, 420);
-        const volunteers = Array.from({ length: n > 900 ? Math.min(30, 12 + Math.round((n - 900) / 250)) : Math.max(2, Math.round(n / 75)) }, () => []);
+        // Real events have had about one scan file for every 70 finishers
+        const volunteers = Array.from({ length: Math.max(2, Math.round(n / 70)) }, () => []);
         people.forEach(p => {
           if (p.unknown || p.problem === 'ducker') return;
           const wait = p.order < 10 ? this.int(8, 25) : Math.random() < 0.05 ? this.int(120, 900) : this.int(15, 75);
