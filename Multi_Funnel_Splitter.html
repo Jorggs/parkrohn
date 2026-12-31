@@ -1154,14 +1154,24 @@
       // How to put everything right, in the order that keeps the numbers below correct
       writeAnswers(e) {
         const sections = [];
-        // parkrohn can only add someone where there is a time. After dropped tokens, the last
-        // positions in a funnel don't have one yet, so those athletes have to wait until the end.
+        // parkrohn can add someone at any position in its tables. After dropped tokens that includes
+        // positions with no time yet, up to the last token scanned, but not across a gap of over 60.
         const click = p => p.funnel.clicks[p.token - p.funnel.start];
-        const now = e.noToken.filter(p => click(p) !== undefined), later = e.noToken.filter(p => !now.includes(p));
+        const inTable = p => {
+          if (click(p) !== undefined) return true;
+          const lastTimed = p.funnel.start + p.funnel.clicks.length - 1;
+          const scanned = p.funnel.people.filter(x => x.token && !x.unknown && !x.noToken).map(x => x.token);
+          const below = Math.max(lastTimed, ...scanned.filter(t => t < p.token)), above = Math.min(...scanned.filter(t => t > p.token));
+          return above - below - 1 <= 60;
+        };
+        const now = e.noToken.filter(inTable), later = e.noToken.filter(p => !now.includes(p));
         if (now.length) {
           const lines = now.map(p => `Funnel ${p.funnel.id}: add ${this.who(p)} at position ${p.token}.`);
           if (now.some(p => click(p) > p.time + p.wait + 15)) {
             lines.push("If parkrohn warns that a time doesn't look possible, tap Add anyway. The time is only wrong because of tokens dropped earlier on.");
+          }
+          if (now.some(p => click(p) === undefined)) {
+            lines.push("Some of these positions don't have a time yet. Type the position in anyway. They'll get a time once the dropped tokens are removed.");
           }
           sections.push({ title: 'First, add the athletes whose P-number didn\'t scan', lines });
         }
@@ -1181,7 +1191,7 @@
             if (p.kind === 'missed') lines.push(`Missed click: insert a time at position ${place}. The real time was ${this.clock(p.person.time)}.`);
             if (p.kind === 'ducker') lines.push(`Funnel ducker: insert an athlete at position ${place} (${this.clock(p.person.time)}), and leave it blank.`);
           });
-          later.filter(p => p.funnel === f).forEach(p => lines.push(`Add ${this.who(p)} at position ${f.start + p.index}. Their token was ${p.token}, but there was no time there until now.`));
+          later.filter(p => p.funnel === f).forEach(p => lines.push(`Add ${this.who(p)} at position ${f.start + p.index}. Their token was ${p.token}, but that wasn't in the table until now.`));
           if (lines.length) sections.push({ title: `${sections.length ? 'Then ' : ''}Funnel ${f.id}, in this order`, lines, ordered: true });
         });
         if (!sections.length) sections.push({ title: 'Nothing to fix', lines: ['There are no problems in these files.'] });
