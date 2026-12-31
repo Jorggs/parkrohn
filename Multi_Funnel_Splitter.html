@@ -256,6 +256,19 @@
     .presets button:hover:not(:disabled) { background: #E6E6FA; transform: none; box-shadow: none; }
     .presets button[aria-pressed="true"], .presets button[aria-pressed="true"]:hover { background: #4B0082; color: white; }
     .presets button:focus-visible { outline: 3px solid #667eea; outline-offset: -3px; }
+    .groups.problems { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(200px + var(--funnels) * 64px)), 1fr)); }
+    .groups.problems .group { min-width: 0; }
+    .per-funnel { margin: 0; box-shadow: none; background: none; border-radius: 0; }
+    .per-funnel tr:hover { background: none; }
+    .per-funnel th, .per-funnel td { background: none; border: none; padding: 4px 0 4px 6px; color: inherit; font-size: 1em; font-weight: normal; }
+    .per-funnel tr > :first-child { width: 100%; min-width: 120px; padding-left: 0; text-align: left; }
+    .per-funnel tr:first-child > * { color: #4B0082; font-weight: 700; text-align: center; padding-bottom: 0; }
+    .per-funnel tr:first-child > :first-child { text-align: right; }
+    .group select { width: 78px; padding: 7px 24px 7px 9px; font-family: inherit; font-size: 1em; line-height: 1.3; color: inherit; border: 2px solid #ddd; border-radius: 6px; flex: none; cursor: pointer;
+      -webkit-appearance: none; appearance: none; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234B0082' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center / 10px 6px; }
+    .group select:hover { border-color: #667eea; }
+    .per-funnel select { width: 58px; }
+    .problems .presets { max-width: 420px; }
     .group h3 label { display: inline; padding: 0; }
     .slider { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
     .group .slider input { flex: 1; width: auto; min-width: 0; padding: 0; accent-color: #4B0082; }
@@ -272,10 +285,11 @@
     .notes h3 { color: #4B0082; font-size: 1em; margin: 14px 0 4px; }
     .notes ul, .notes ol { margin: 0; padding-left: 22px; }
     .table-scroll { overflow-x: auto; }
-    .table-scroll table { margin: 8px 0 0; }
+    .notes .table-scroll table { margin: 8px 0 0; }
     details.answers { margin-top: 18px; }
     details.answers summary { cursor: pointer; color: #4B0082; font-weight: 700; padding: 8px 0; }
-    @media (max-width: 600px) { body { padding: 8px; } .container { padding: 16px; } .stats { gap: 20px; } }
+    @media (max-width: 600px) { body { padding: 8px; } .container { padding: 16px; } .stats { gap: 20px; }
+      .per-funnel select { width: 48px; padding: 7px 18px 7px 7px; background-position: right 5px center; } .per-funnel tr > :first-child { min-width: 112px; } }
   </style>
 </head>
 <body>
@@ -294,8 +308,8 @@
       <div class="groups event">
         <div class="group">
           <h3>The event</h3>
-          <label>Finishers <input type="number" id="optFinishers" value="400" min="50" max="2000"></label>
-          <label>Funnels <input type="number" id="optFunnels" value="2" min="2" max="10"></label>
+          <label>Finishers <input type="number" id="optFinishers" value="400" min="50" max="10000" step="50"></label>
+          <label>Funnels <select id="optFunnels"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
         </div>
         <div class="group">
           <h3><label for="optNoBarcode">Unknown athletes, who never scanned</label></h3>
@@ -304,34 +318,8 @@
         </div>
       </div>
       <h2>Problems to add</h2>
-      <div class="groups">
-        <div class="group">
-          <h3>Tokens</h3>
-          <div class="presets" data-section="tokens">
-            <button data-preset="none">None</button><button data-preset="few">A few</button><button data-preset="lots">Lots</button>
-          </div>
-          <label>Dropped blocks <input type="number" id="optDropped" min="0" max="10"></label>
-          <label>Reversed blocks <input type="number" id="optReversed" min="0" max="10"></label>
-          <label>Swapped blocks <input type="number" id="optSwapped" min="0" max="10"></label>
-          <label>Blocks given out too early <input type="number" id="optEarly" min="0" max="10"></label>
-        </div>
-        <div class="group">
-          <h3>Finish line</h3>
-          <div class="presets" data-section="finish">
-            <button data-preset="none">None</button><button data-preset="few">A few</button><button data-preset="lots">Lots</button>
-          </div>
-          <label>Extra timer clicks <input type="number" id="optExtra" min="0" max="20"></label>
-          <label>Missed timer clicks <input type="number" id="optMissed" min="0" max="20"></label>
-          <label>Funnel duckers <input type="number" id="optDuckers" min="0" max="20"></label>
-        </div>
-        <div class="group">
-          <h3>Scanning</h3>
-          <div class="presets" data-section="scanning">
-            <button data-preset="none">None</button><button data-preset="few">A few</button><button data-preset="lots">Lots</button>
-          </div>
-          <label>Athlete scanned, but not their P-number <input type="number" id="optNoToken" min="0" max="20"></label>
-        </div>
-      </div>
+      <p>Choose how many of each to put in each funnel.</p>
+      <div class="groups problems" id="problems"></div>
       <div class="primary-row"><button id="createData">Create sample data</button></div>
       <div class="alert" id="createError" role="alert" hidden></div>
 
@@ -913,24 +901,31 @@
      * files are then written from that, with the chosen problems added along the way.
      */
     const sample = {
-      // Each section of problems has its own None, A few and Lots
-      presets: {
-        tokens: { none: { Dropped: 0, Reversed: 0, Swapped: 0, Early: 0 }, few: { Dropped: 1, Reversed: 1, Swapped: 0, Early: 0 },
-          lots: { Dropped: 2, Reversed: 1, Swapped: 1, Early: 1 } },
-        finish: { none: { Extra: 0, Missed: 0, Duckers: 0 }, few: { Extra: 1, Missed: 0, Duckers: 1 }, lots: { Extra: 3, Missed: 2, Duckers: 3 } },
-        scanning: { none: { NoToken: 0 }, few: { NoToken: 2 }, lots: { NoToken: 4 } }
+      sections: {
+        tokens: { title: 'Tokens', max: 5, rows: { Dropped: 'Dropped blocks', Reversed: 'Reversed blocks', Swapped: 'Swapped blocks', Early: 'Blocks given out too early' } },
+        finish: { title: 'Finish line', max: 10, rows: { Extra: 'Extra timer clicks', Missed: 'Missed timer clicks', Duckers: 'Funnel duckers' } },
+        scanning: { title: 'Scanning', max: 10, rows: { NoToken: 'Athlete scanned, but not their P-number' } }
       },
-      labels: { Finishers: 'Finishers', Funnels: 'Funnels', Dropped: 'Dropped blocks', Reversed: 'Reversed blocks', Swapped: 'Swapped blocks',
-        Early: 'Blocks given out too early', Extra: 'Extra timer clicks', Missed: 'Missed timer clicks', Duckers: 'Funnel duckers',
-        NoToken: 'Athlete scanned, but not their P-number', NoBarcode: 'Unknown athletes' },
+      // What each button puts in a funnel. It varies from funnel to funnel, to give a mixture.
+      presets: {
+        tokens: { none: [{}], few: [{ Dropped: 1 }, { Reversed: 1 }, { Swapped: 1 }, { Early: 1 }],
+          lots: [{ Dropped: 1, Reversed: 1 }, { Dropped: 1, Swapped: 1 }, { Dropped: 1, Early: 1 }] },
+        finish: { none: [{}], few: [{ Extra: 1 }, { Duckers: 1 }, { Missed: 1 }], lots: [{ Extra: 2, Missed: 1, Duckers: 1 }, { Extra: 1, Missed: 1, Duckers: 2 }] },
+        scanning: { none: [{}], few: [{ NoToken: 1 }], lots: [{ NoToken: 2 }] }
+      },
       firstNames: ('Abby Alfie Bella Benji Betsy Bruno Clara Colin Daisy Derek Dotty Eddie Elsie Ernie Fern Finn Flora Frank Gemma George ' +
         'Hattie Hector Holly Hugo Ivy Jasper Jenny Kit Lola Lenny Mabel Monty Nelly Oscar Poppy Quentin Rosie Rufus Sally Sid Tilly Toby ' +
-        'Una Victor Wendy Wilf Xena Yasmin Zack Zoe').split(' '),
+        'Una Victor Wendy Wilf Xena Yasmin Zack Zoe Ada Archie Aggie Barney Bonnie Basil Celia Cyril Cora Dexter Dora Desmond Edith Edgar Effie Felix ' +
+        'Freda Fergus Greta Gus Gwen Harvey Hilda Horace Iris Ivor Jack Josie Judy Kenny Kitty Kate Lottie Luke Maisie Milo Myrtle Ned Nora Olive ' +
+        'Otis Percy Pearl Ralph Ruby Rory Sadie Stan Sylvie Ted Tess Trixie Ursula Vera Vince Walter').split(' '),
       lastNames: ('BANDSTAND BARCODEY BLISTERS BREAKFAST CADENCEY COFFEESTOP COOLDOWN CUPCAKEY DAWDLER DOWNHILLY DRIZZLEY DUCKPOND FASTLACES ' +
         'FELLRUNNY FINISHLINE FLAPJACK FROSTYPATH GOOSEFIELD HEADBAND HIGHFIVE HILLCLIMB HIVIZZY JELLYBABY JOGGERTON KNEEBEND LASTLAP ' +
         'LONGSTRIDE MARSHALLY MILEMARKER MUDPUDDLE NEGATIVESPLIT PACEMAKEY PARKBENCH PERSONALBEST PORRIDGE PUDDLEJUMP QUICKSTEP RAINJACKET ' +
         'SATURDAY SHORTCUTT SHOELACEY SLOWCOACH SNOWDROPPY SOCKDRAWER SPRINTFINISH STARTLINE STOPWATCHY SUNNYSPELL SWEATBAND TAILWALKY ' +
-        'TIPTOEY TRACKSUIT TRAINERS WARMUP WATERBOTTLE WINDYHILL WOBBLYLEGS ZIGZAGGER').split(' '),
+        'TIPTOEY TRACKSUIT TRAINERS WARMUP WATERBOTTLE WINDYHILL WOBBLYLEGS ZIGZAGGER AFTERGLOW BACONROLL BIGSTRIDE BOBBLEHAT BRIDLEPATH BUMBAG ' +
+        'CAKESTAND CANALPATH CHAFINGTON CONKERS DOGWALKY DOUBLEKNOT EARLYBIRD FARTLEKKER FLASKOFTEA FLATCOURSE FOAMROLLER GRASSYBANK GUSTYDAY ' +
+        'HAIRPINBEND HALFWAYLINE HEADWIND JAFFACAKE LACESUNDONE LEAFYLANE LONGRUNNY MUDDYSHOES NEARLYTHERE ONEMORELAP PICNICRUG PINKSOCKS ' +
+        'PUFFINGTON RACEFACE SECONDWIND SOGGYSOCKS STEADYPACE STITCHY THUMBSUPPY TOWPATHY UPHILLY').split(' '),
 
       int(low, high) { return low + Math.floor(Math.random() * (high - low + 1)); },
       shuffle(list) {
@@ -949,7 +944,7 @@
 
       create(o) {
         const n = o.Finishers, letters = 'ABCDEFGHIJ';
-        const fail = { error: 'There are too many problems to fit in. Try fewer problems, more finishers or fewer funnels.' };
+        const fail = f => ({ error: `There are too many problems to fit in Funnel ${f.id}. Try fewer problems there, more finishers or fewer funnels.` });
 
         // Finish times: a few quick ones, most in the middle, and the tail walker on their own at the end
         const spread = () => { // minutes behind the winner: half within 12, but with a long tail
@@ -972,20 +967,12 @@
           return person;
         });
 
-        // Share the problems out, so that each funnel gets problems to suit its size
-        const wanted = [];
-        const add = (kind, count, weight) => { for (let i = 0; i < count; i++) wanted.push({ kind, weight }); };
-        add('swapped', o.Swapped, 5); add('early', o.Early, 5); add('reversed', o.Reversed, 3); add('dropped', o.Dropped, 1);
-        const others = [];
-        for (const [kind, count] of [['extra', o.Extra], ['missed', o.Missed], ['ducker', o.Duckers]]) {
-          for (let i = 0; i < count; i++) others.push({ kind, weight: 1 });
-        }
-        [...wanted, ...this.shuffle(others)].forEach(problem => {
-          const best = this.shuffle([...funnels]).sort((a, b) =>
-            b.people.length / (b.weight + problem.weight) - a.people.length / (a.weight + problem.weight))[0];
-          best.problems.push(problem);
-          best.weight += problem.weight;
-        });
+        const kinds = [['swapped', 'Swapped', 5], ['early', 'Early', 5], ['reversed', 'Reversed', 3], ['dropped', 'Dropped', 1],
+          ['extra', 'Extra', 1], ['missed', 'Missed', 1], ['ducker', 'Duckers', 1]];
+        funnels.forEach((f, i) => kinds.forEach(([kind, key, weight]) => {
+          for (let k = 0; k < o.problems[i][key]; k++) f.problems.push({ kind, weight });
+          f.weight += o.problems[i][key] * weight;
+        }));
 
         // Give each problem its own stretch of the funnel, so that they don't overlap
         for (const f of funnels) {
@@ -997,7 +984,7 @@
             left -= problem.weight;
             const usable = length - 2; // leaves a gap before the next one
             const size = { swapped: 6, early: 8, reversed: 4 }[problem.kind] || 1;
-            if (usable < size) return fail;
+            if (usable < size) return fail(f);
             if (problem.kind === 'reversed') problem.size = this.int(Math.min(usable, 8), Math.min(usable, 30));
             else if (problem.kind === 'swapped') {
               problem.block = this.int(Math.min(usable >> 1, 5), Math.min(usable >> 1, 25));
@@ -1027,11 +1014,15 @@
         }));
         // The first in each funnel and the tail walker are always scanned
         const plain = this.shuffle(people.filter(p => !p.problem && p.index > 0 && p.order < n - 1));
-        const noBarcode = Math.round(n * o.NoBarcode / 100);
-        if (plain.length < noBarcode + o.NoToken) return fail;
-        plain.splice(0, noBarcode).forEach(p => p.unknown = true);
-        const noToken = plain.splice(0, o.NoToken).sort((a, b) => a.order - b.order);
+        const noToken = [];
+        for (const [i, f] of funnels.entries()) {
+          const chosen = plain.filter(p => p.funnel === f).slice(0, o.problems[i].NoToken);
+          if (chosen.length < o.problems[i].NoToken) return fail(f);
+          noToken.push(...chosen);
+        }
+        noToken.sort((a, b) => a.order - b.order);
         noToken.forEach(p => p.noToken = true);
+        plain.filter(p => !p.noToken).slice(0, Math.round(n * o.NoBarcode / 100)).forEach(p => p.unknown = true);
 
         // Number checkers: pairs who crossed the line together in different funnels. There is
         // one soon after each timing problem, as that's where they help most, and some in between.
@@ -1090,7 +1081,7 @@
         date.setDate(date.getDate() - (date.getDay() + 1) % 7); // the latest Saturday
         const day = `${this.two(date.getDate())}/${this.two(date.getMonth() + 1)}/${date.getFullYear()}`;
         const start = 9 * 3600 + this.int(60, 420);
-        const volunteers = Array.from({ length: Math.min(12, Math.max(2, Math.round(n / 75))) }, () => []);
+        const volunteers = Array.from({ length: n > 900 ? Math.min(30, 12 + Math.round((n - 900) / 250)) : Math.max(2, Math.round(n / 75)) }, () => []);
         people.forEach(p => {
           if (p.unknown || p.problem === 'ducker') return;
           const wait = p.order < 10 ? this.int(8, 25) : Math.random() < 0.05 ? this.int(120, 900) : this.int(15, 75);
@@ -1300,18 +1291,58 @@
           { name: 'Correct results.csv', text: this.correctResults() }];
       },
 
+      box(key, i) { return document.getElementById(`opt${key}${i}`); },
+
+      // One box per funnel for each problem. Numbers already there are kept when the funnels change.
+      showFunnels(count) {
+        const old = this.funnelCount || 0;
+        if (count === old) return;
+        const letters = [...'ABCDEFGHIJ'].slice(0, count), all = document.getElementById('problems');
+        const before = {}, chosen = {};
+        all.querySelectorAll('select').forEach(box => before[box.id] = box.value);
+        all.querySelectorAll('[aria-pressed="true"]').forEach(b => chosen[b.closest('[data-section]').dataset.section] = b.dataset.preset);
+        all.style.setProperty('--funnels', count);
+        all.innerHTML = Object.entries(this.sections).map(([name, section]) => `<div class="group" data-section="${name}">
+          <h3>${section.title}</h3>
+          <div class="presets" role="group" aria-label="${section.title}">
+            <button data-preset="none">None</button><button data-preset="few">A few</button><button data-preset="lots">Lots</button>
+          </div>
+          <div class="table-scroll"><table class="per-funnel">
+            <tr><td>Funnel</td>${letters.map(l => `<th scope="col">${l}</th>`).join('')}</tr>
+            ${Object.entries(section.rows).map(([key, label]) => `<tr><th scope="row">${label}</th>${letters.map((l, i) =>
+              `<td><select id="opt${key}${i}" aria-label="${label}, Funnel ${l}">${Array.from({ length: section.max + 1 }, (_, n) => `<option>${n}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}
+          </table></div></div>`).join('');
+        this.funnelCount = count;
+        Object.entries(before).forEach(([id, value]) => { if (document.getElementById(id)) document.getElementById(id).value = value; });
+        Object.keys(this.sections).forEach(name => {
+          all.querySelectorAll(`[data-section="${name}"] button`).forEach(b => b.onclick = () => this.usePreset(name, b.dataset.preset));
+          if (chosen[name] || !old) this.usePreset(name, chosen[name] || 'few');
+        });
+        this.showChoices();
+      },
+
+      // The numbers a button gives for one problem in one funnel
+      presetValue(section, name, key, i) {
+        const patterns = this.presets[section][name];
+        return patterns[i % patterns.length][key] || 0;
+      },
+
+      eachBox(section, action) {
+        return Object.keys(this.sections[section].rows).every(key =>
+          Array.from({ length: this.funnelCount }, (_, i) => i).every(i => action(this.box(key, i), key, i) !== false));
+      },
+
       usePreset(section, name) {
-        Object.entries(this.presets[section][name]).forEach(([key, value]) => document.getElementById('opt' + key).value = value);
+        this.eachBox(section, (box, key, i) => { box.value = this.presetValue(section, name, key, i); });
         this.showChoices();
       },
 
       // Marks the button that matches the numbers in each section, if there is one
       showChoices() {
         const value = key => document.getElementById('opt' + key).value;
-        document.querySelectorAll('[data-section]').forEach(row => row.querySelectorAll('button').forEach(button => {
-          const preset = this.presets[row.dataset.section][button.dataset.preset];
-          button.setAttribute('aria-pressed', Object.entries(preset).every(([key, n]) => value(key) === String(n)));
-        }));
+        Object.keys(this.sections).forEach(section => document.querySelectorAll(`[data-section="${section}"] button`).forEach(button =>
+          button.setAttribute('aria-pressed', this.eachBox(section, (box, key, i) =>
+            box.value === String(this.presetValue(section, button.dataset.preset, key, i))))));
         const people = Math.round(value('Finishers') * value('NoBarcode') / 100);
         document.getElementById('unknownShare').textContent = `${value('NoBarcode')}% (${people} ${people === 1 ? 'person' : 'people'})`;
       },
@@ -1319,13 +1350,15 @@
       run() {
         const options = {}, error = document.getElementById('createError');
         let problem = '';
-        Object.entries(this.labels).forEach(([key, label]) => {
-          const input = document.getElementById('opt' + key), value = Number(input.value);
-          options[key] = value;
-          if (!problem && (input.value === '' || !Number.isInteger(value) || value < +input.min || value > +input.max)) {
-            problem = `${label} must be a whole number from ${input.min} to ${input.max}.`;
-          }
-        });
+        ['Finishers', 'Funnels', 'NoBarcode'].forEach(key => options[key] = Number(document.getElementById('opt' + key).value));
+        const finishers = document.getElementById('optFinishers');
+        if (!Number.isInteger(options.Finishers) || options.Finishers < +finishers.min || options.Finishers > +finishers.max) {
+          problem = `Finishers must be a whole number from ${finishers.min} to ${Number(finishers.max).toLocaleString('en-GB')}.`;
+        }
+        options.problems = Array.from({ length: this.funnelCount }, () => ({}));
+        Object.keys(this.sections).forEach(section => this.eachBox(section, (box, key, i) => {
+          options.problems[i][key] = Number(box.value);
+        }));
         let event = problem ? { error: problem } : null;
         // Where things land is random, so a tight squeeze is worth another try
         for (let i = 0; i < 20 && (!event || (event.error && !problem)); i++) event = this.create(options);
@@ -1374,11 +1407,13 @@
       },
 
       init() {
-        document.querySelectorAll('[data-section]').forEach(row => {
-          this.usePreset(row.dataset.section, 'few');
-          row.querySelectorAll('button').forEach(b => b.onclick = () => this.usePreset(row.dataset.section, b.dataset.preset));
-        });
-        document.getElementById('createPanel').addEventListener('input', () => this.showChoices());
+        const funnels = document.getElementById('optFunnels');
+        const changed = () => {
+          this.showFunnels(Number(funnels.value));
+          this.showChoices();
+        };
+        document.getElementById('createPanel').addEventListener('input', changed);
+        changed();
         document.getElementById('createData').onclick = () => this.run();
         document.getElementById('downloadZip').onclick = () => this.save('parkrohn sample data.zip', this.zip(this.allFiles()));
         document.getElementById('copyNames').onclick = () => this.copyNames();
