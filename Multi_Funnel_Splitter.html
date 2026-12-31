@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>parkrohn - Create Sample Data v1.2</title>
+  <title>parkrohn - Create Sample Data v1.3</title>
   <style>
     * { box-sizing: border-box; }
     
@@ -295,7 +295,7 @@
 <body>
   <div class="container">
     <div class="top-links"><a href="home.html">Home</a><a href="user_guide.html">User Guide</a><a href="parkrohn.html">Process Funnels</a></div>
-    <h1>Create Sample Data v1.2</h1>
+    <h1>Create Sample Data v1.3</h1>
     <p class="subtitle">Practise using parkrohn before you need it for real</p>
     <div class="tabs" role="tablist">
       <button id="createTab" role="tab" aria-selected="true" aria-controls="createPanel">Create a made-up event</button>
@@ -404,7 +404,6 @@
   <script>
     const app = {
       timerData: [],
-      timerHeader: [],
       scanData: [],
       mergedData: [],
       funnelConfig: [],
@@ -477,7 +476,6 @@
         
         // Check for STARTOFEVENT format
         if (lines[0] && lines[0].trim().startsWith('STARTOFEVENT')) {
-          this.timerHeader = lines.slice(0, 2);
           lines = lines.slice(2, -1);
           this.timerData = [];
           for (let i = 0; i < lines.length; i++) {
@@ -492,7 +490,6 @@
         }
         
         // Standard format
-        this.timerHeader = lines.slice(0, 2);
         this.timerData = [];
         for (let i = 2; i < lines.length; i++) {
           const line = lines[i].trim();
@@ -839,7 +836,8 @@
       downloadTimer(funnelLabel) {
         const funnelRecords = this.mergedData.filter(r => r.funnel === funnelLabel && r.time);
         
-        let content = this.timerHeader.join('\n') + '\n';
+        // parkrohn looks for SAMPLE, so it can say that these aren't real results
+        let content = 'I, CP520, 78, SAMPLE\nS, 001, SPLIT,\n';
         funnelRecords.forEach((rec, idx) => {
           content += `T,${idx + 1},1,${rec.time}\n`;
         });
@@ -1098,7 +1096,7 @@
         const stamp = `${date.getFullYear()}${this.two(date.getMonth() + 1)}${this.two(date.getDate())}110000`;
         const files = funnels.map(f => ({
           name: `vv_Stopwatch_Funnel${f.id}_${stamp}.csv`, label: `Funnel ${f.id} timer`,
-          text: 'I, CP520, 78\r\nS, 001, SPLIT,\r\n' + f.clicks.map((t, i) => `T,${i + 1},1,${this.clock(t)}.000`).join('\r\n')
+          text: 'I, CP520, 78, SAMPLE\r\nS, 001, SPLIT,\r\n' + f.clicks.map((t, i) => `T,${i + 1},1,${this.clock(t)}.000`).join('\r\n')
         }));
         volunteers.filter(v => v.length).forEach((v, i) => files.push({
           name: `vv_Scanner_Volunteer${i + 1}_${stamp}.txt`, label: `Scans ${i + 1}`,
