@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>parkrohn - Create Sample Data v1.6</title>
+  <title>parkrohn - Create Sample Data v1.7</title>
   <style>
     * { box-sizing: border-box; }
     
@@ -279,7 +279,6 @@
     .steps { padding-left: 24px; line-height: 1.5; }
     .steps > li { margin-bottom: 16px; }
     .steps button { padding: 8px 14px; font-size: 0.95em; margin: 6px 6px 0 0; }
-    button.secondary { background: #667eea; }
     .notes { background: #f8f9ff; border: 1px solid #dcdcf0; border-radius: 10px; padding: 4px 18px 14px; line-height: 1.5; }
     .notes > p:first-child { margin-top: 12px; }
     .notes h3 { color: #4B0082; font-size: 1em; margin: 14px 0 4px; }
@@ -295,7 +294,7 @@
 <body>
   <div class="container">
     <div class="top-links"><a href="home.html">Home</a><a href="user_guide.html">User Guide</a><a href="parkrohn.html">Process Funnels</a></div>
-    <h1>Create Sample Data v1.6</h1>
+    <h1>Create Sample Data v1.7</h1>
     <p class="subtitle">Practise using parkrohn before you need it for real</p>
     <div class="tabs" role="tablist">
       <button id="createTab" role="tab" aria-selected="true" aria-controls="createPanel">Create a made-up event</button>
@@ -331,10 +330,8 @@
           <li><strong>Download the files.</strong> They come in one zip, with the athlete names, notes and answers.<br>
             <button id="downloadZip">💾 Download sample data</button></li>
           <li><strong>Load them into <a href="parkrohn.html" target="_blank">parkrohn</a>.</strong>
-            Drop all the timer files onto Funnel A, and all the scan files onto Scans. Check the start positions match the notes below.</li>
-          <li><strong>Add the athlete names.</strong> In parkrohn, tap <strong>Get athlete names</strong> and drop the <strong>Athlete names</strong> file from the zip onto the box. Or copy the names here and paste them in.
-            Just like in EMS, anyone whose P-number didn't scan isn't in the list.<br>
-            <button id="copyNames" class="secondary">📋 Copy athlete names</button> <span id="copyStatus" role="status"></span></li>
+            Open the zip, then drop all the files onto any box, and parkrohn puts them in the right places. It ignores the notes, answers and correct results, which are for you to read. Check the start positions match the notes below.
+            Just like in EMS, anyone whose P-number didn't scan has no name.</li>
           <li><strong>Fix the problems,</strong> using the volunteers' notes below. The <a href="user_guide.html" target="_blank">User Guide</a> explains each fix.</li>
           <li><strong>Compare with the answers</strong> at the bottom of this page. Get as close as you can, but don't expect it to be perfect.</li>
         </ol>
@@ -1378,21 +1375,10 @@
         document.getElementById('answerList').innerHTML =
           (event.hasProblems ? this.answersIntro.map(line => `<p>${line}</p>`).join('') : '') + this.asHtml(event.answers);
         document.getElementById('answers').open = false;
-        document.getElementById('copyStatus').textContent = '';
         document.getElementById('createData').textContent = 'Create different data';
         const title = document.getElementById('createdTitle');
         title.focus({ preventScroll: true });
         title.scrollIntoView({ behavior: 'smooth' });
-      },
-
-      async copyNames() {
-        const status = document.getElementById('copyStatus');
-        try {
-          await navigator.clipboard.writeText(this.event.namesText);
-          status.textContent = '✓ Copied';
-        } catch (e) {
-          status.textContent = "Couldn't copy. Open Athlete names.txt from the zip and copy it from there.";
-        }
       },
 
       showTab(name) {
@@ -1412,7 +1398,6 @@
         changed();
         document.getElementById('createData').onclick = () => this.run();
         document.getElementById('downloadZip').onclick = () => this.save('parkrohn sample data.zip', this.zip(this.allFiles()));
-        document.getElementById('copyNames').onclick = () => this.copyNames();
         ['create', 'split'].forEach(tab => document.getElementById(tab + 'Tab').onclick = () => this.showTab(tab));
       }
     };
