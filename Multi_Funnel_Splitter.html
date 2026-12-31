@@ -250,8 +250,17 @@
     .group h3 { margin: 0 0 10px; color: #4B0082; font-size: 1em; }
     .group label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; }
     .group input { width: 78px; padding: 7px 8px; font-size: 1em; border: 2px solid #ddd; border-radius: 6px; flex: none; }
-    .presets { margin: 0 0 14px; }
-    .presets button { padding: 8px 16px; background: #667eea; margin: 0 8px 6px 0; }
+    .presets { display: flex; margin: 0 0 10px; border: 1px solid #4B0082; border-radius: 8px; overflow: hidden; }
+    .presets button { flex: 1; padding: 7px 4px; margin: 0; border-radius: 0; background: white; color: #4B0082; font-size: 0.95em; }
+    .presets button + button { border-left: 1px solid #4B0082; }
+    .presets button:hover:not(:disabled) { background: #E6E6FA; transform: none; box-shadow: none; }
+    .presets button[aria-pressed="true"], .presets button[aria-pressed="true"]:hover { background: #4B0082; color: white; }
+    .presets button:focus-visible { outline: 3px solid #667eea; outline-offset: -3px; }
+    .group h3 label { display: inline; padding: 0; }
+    .slider { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .group .slider input { flex: 1; width: auto; min-width: 0; padding: 0; accent-color: #4B0082; }
+    .slider output { min-width: 112px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .group p { margin: 0; color: #666; font-size: 0.95em; }
     .primary-row { text-align: center; margin: 22px 0; }
     .primary-row button { background: #28a745; font-size: 1.1em; }
     .steps { padding-left: 24px; line-height: 1.5; }
@@ -288,14 +297,19 @@
           <label>Finishers <input type="number" id="optFinishers" value="400" min="50" max="2000"></label>
           <label>Funnels <input type="number" id="optFunnels" value="2" min="2" max="10"></label>
         </div>
+        <div class="group">
+          <h3><label for="optNoBarcode">Unknown athletes, who never scanned</label></h3>
+          <div class="slider"><input type="range" id="optNoBarcode" value="5" min="0" max="20" step="1"><output id="unknownShare" for="optNoBarcode"></output></div>
+          <p>These aren't a problem. Every event has some.</p>
+        </div>
       </div>
       <h2>Problems to add</h2>
-      <div class="presets">
-        <button data-preset="none">None</button><button data-preset="few">A few</button><button data-preset="lots">Lots</button>
-      </div>
       <div class="groups">
         <div class="group">
           <h3>Tokens</h3>
+          <div class="presets" data-section="tokens">
+            <button data-preset="none">None</button><button data-preset="few">A few</button><button data-preset="lots">Lots</button>
+          </div>
           <label>Dropped blocks <input type="number" id="optDropped" min="0" max="10"></label>
           <label>Reversed blocks <input type="number" id="optReversed" min="0" max="10"></label>
           <label>Swapped blocks <input type="number" id="optSwapped" min="0" max="10"></label>
@@ -303,14 +317,19 @@
         </div>
         <div class="group">
           <h3>Finish line</h3>
+          <div class="presets" data-section="finish">
+            <button data-preset="none">None</button><button data-preset="few">A few</button><button data-preset="lots">Lots</button>
+          </div>
           <label>Extra timer clicks <input type="number" id="optExtra" min="0" max="20"></label>
           <label>Missed timer clicks <input type="number" id="optMissed" min="0" max="20"></label>
           <label>Funnel duckers <input type="number" id="optDuckers" min="0" max="20"></label>
         </div>
         <div class="group">
           <h3>Scanning</h3>
+          <div class="presets" data-section="scanning">
+            <button data-preset="none">None</button><button data-preset="few">A few</button><button data-preset="lots">Lots</button>
+          </div>
           <label>Athlete scanned, but not their P-number <input type="number" id="optNoToken" min="0" max="20"></label>
-          <label>Unknown athletes, who never scanned (%) <input type="number" id="optNoBarcode" min="0" max="30"></label>
         </div>
       </div>
       <div class="primary-row"><button id="createData">Create sample data</button></div>
@@ -325,7 +344,8 @@
             <button id="downloadZip">💾 Download everything (zip)</button><span id="fileButtons"></span></li>
           <li><strong>Load them into <a href="parkrohn.html" target="_blank">parkrohn</a>.</strong>
             Set the number of funnels, then add each timer file and all the scan files. Check the start positions match the notes below.</li>
-          <li><strong>Add the athlete names.</strong> Copy them here, then paste them in with <strong>Get athlete names</strong>.<br>
+          <li><strong>Add the athlete names.</strong> Copy them here, then paste them in with <strong>Get athlete names</strong>.
+            Just like in EMS, anyone whose P-number didn't scan isn't in the list.<br>
             <button id="copyNames" class="secondary">📋 Copy athlete names</button> <span id="copyStatus" role="status"></span></li>
           <li><strong>Fix the problems,</strong> using the volunteers' notes below. The <a href="user_guide.html" target="_blank">User Guide</a> explains each fix.</li>
           <li><strong>Compare with the answers</strong> at the bottom of this page. Get as close as you can, but don't expect it to be perfect.</li>
@@ -893,14 +913,16 @@
      * files are then written from that, with the chosen problems added along the way.
      */
     const sample = {
+      // Each section of problems has its own None, A few and Lots
       presets: {
-        none: { Dropped: 0, Reversed: 0, Swapped: 0, Early: 0, Extra: 0, Missed: 0, Duckers: 0, NoToken: 0, NoBarcode: 4 },
-        few: { Dropped: 1, Reversed: 1, Swapped: 0, Early: 0, Extra: 1, Missed: 0, Duckers: 1, NoToken: 2, NoBarcode: 4 },
-        lots: { Dropped: 2, Reversed: 1, Swapped: 1, Early: 1, Extra: 3, Missed: 2, Duckers: 3, NoToken: 4, NoBarcode: 5 }
+        tokens: { none: { Dropped: 0, Reversed: 0, Swapped: 0, Early: 0 }, few: { Dropped: 1, Reversed: 1, Swapped: 0, Early: 0 },
+          lots: { Dropped: 2, Reversed: 1, Swapped: 1, Early: 1 } },
+        finish: { none: { Extra: 0, Missed: 0, Duckers: 0 }, few: { Extra: 1, Missed: 0, Duckers: 1 }, lots: { Extra: 3, Missed: 2, Duckers: 3 } },
+        scanning: { none: { NoToken: 0 }, few: { NoToken: 2 }, lots: { NoToken: 4 } }
       },
       labels: { Finishers: 'Finishers', Funnels: 'Funnels', Dropped: 'Dropped blocks', Reversed: 'Reversed blocks', Swapped: 'Swapped blocks',
         Early: 'Blocks given out too early', Extra: 'Extra timer clicks', Missed: 'Missed timer clicks', Duckers: 'Funnel duckers',
-        NoToken: 'Athlete scanned, but not their P-number', NoBarcode: 'Unknown athletes, who never scanned (%)' },
+        NoToken: 'Athlete scanned, but not their P-number', NoBarcode: 'Unknown athletes' },
       firstNames: ('Abby Alfie Bella Benji Betsy Bruno Clara Colin Daisy Derek Dotty Eddie Elsie Ernie Fern Finn Flora Frank Gemma George ' +
         'Hattie Hector Holly Hugo Ivy Jasper Jenny Kit Lola Lenny Mabel Monty Nelly Oscar Poppy Quentin Rosie Rufus Sally Sid Tilly Toby ' +
         'Una Victor Wendy Wilf Xena Yasmin Zack Zoe').split(' '),
@@ -1087,8 +1109,9 @@
         }));
 
         // The names, laid out as they are when copied from EMS. The position is the token number.
-        const scanned = people.filter(p => !p.unknown && p.problem !== 'ducker').sort((a, b) => a.token - b.token);
-        const namesText = scanned.map(p => `${p.noToken ? '' : p.token}\t${p.id}${p.name}`).join('\n');
+        // EMS doesn't list anyone whose P-number didn't scan, so they have no name here either.
+        const scanned = people.filter(p => !p.unknown && !p.noToken && p.problem !== 'ducker').sort((a, b) => a.token - b.token);
+        const namesText = scanned.map(p => `${p.token}\t${p.id}${p.name}`).join('\n');
 
         const event = { options: o, day, funnels, people, pairs, noToken, files, namesText };
         event.notes = this.writeNotes(event);
@@ -1166,7 +1189,7 @@
         };
         const now = e.noToken.filter(inTable), later = e.noToken.filter(p => !now.includes(p));
         if (now.length) {
-          const lines = now.map(p => `Funnel ${p.funnel.id}: add ${this.who(p)} at position ${p.token}.`);
+          const lines = now.map(p => `Funnel ${p.funnel.id}: add ${p.id} at position ${p.token}.`);
           if (now.some(p => click(p) > p.time + p.wait + 15)) {
             lines.push("If parkrohn warns that a time doesn't look possible, tap Add anyway. The time is only wrong because of tokens dropped earlier on.");
           }
@@ -1191,7 +1214,7 @@
             if (p.kind === 'missed') lines.push(`Missed click: insert a time at position ${place}. The real time was ${this.clock(p.person.time)}.`);
             if (p.kind === 'ducker') lines.push(`Funnel ducker: insert an athlete at position ${place} (${this.clock(p.person.time)}), and leave it blank.`);
           });
-          later.filter(p => p.funnel === f).forEach(p => lines.push(`Add ${this.who(p)} at position ${f.start + p.index}. Their token was ${p.token}, but that wasn't in the table until now.`));
+          later.filter(p => p.funnel === f).forEach(p => lines.push(`Add ${p.id} at position ${f.start + p.index}. Their token was ${p.token}, but that wasn't in the table until now.`));
           if (lines.length) sections.push({ title: `${sections.length ? 'Then ' : ''}Funnel ${f.id}, in this order`, lines, ordered: true });
         });
         if (!sections.length) sections.push({ title: 'Nothing to fix', lines: ['There are no problems in these files.'] });
@@ -1214,7 +1237,7 @@
         const out = ['Funnel,Position in funnel,Time,Athlete,Name'];
         this.event.funnels.forEach(f => f.people.forEach((p, i) => {
           const unknown = p.unknown || p.problem === 'ducker';
-          out.push([f.id, f.start + i, this.clock(p.time), unknown ? '' : p.id, unknown ? 'Unknown' : p.name].join(','));
+          out.push([f.id, f.start + i, this.clock(p.time), unknown ? '' : p.id, unknown ? 'Unknown' : p.noToken ? '' : p.name].join(','));
         }));
         return out.join('\r\n');
       },
@@ -1277,8 +1300,20 @@
           { name: 'Correct results.csv', text: this.correctResults() }];
       },
 
-      usePreset(name) {
-        Object.entries(this.presets[name]).forEach(([key, value]) => document.getElementById('opt' + key).value = value);
+      usePreset(section, name) {
+        Object.entries(this.presets[section][name]).forEach(([key, value]) => document.getElementById('opt' + key).value = value);
+        this.showChoices();
+      },
+
+      // Marks the button that matches the numbers in each section, if there is one
+      showChoices() {
+        const value = key => document.getElementById('opt' + key).value;
+        document.querySelectorAll('[data-section]').forEach(row => row.querySelectorAll('button').forEach(button => {
+          const preset = this.presets[row.dataset.section][button.dataset.preset];
+          button.setAttribute('aria-pressed', Object.entries(preset).every(([key, n]) => value(key) === String(n)));
+        }));
+        const people = Math.round(value('Finishers') * value('NoBarcode') / 100);
+        document.getElementById('unknownShare').textContent = `${value('NoBarcode')}% (${people} ${people === 1 ? 'person' : 'people'})`;
       },
 
       run() {
@@ -1339,8 +1374,11 @@
       },
 
       init() {
-        this.usePreset('few');
-        document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => this.usePreset(b.dataset.preset));
+        document.querySelectorAll('[data-section]').forEach(row => {
+          this.usePreset(row.dataset.section, 'few');
+          row.querySelectorAll('button').forEach(b => b.onclick = () => this.usePreset(row.dataset.section, b.dataset.preset));
+        });
+        document.getElementById('createPanel').addEventListener('input', () => this.showChoices());
         document.getElementById('createData').onclick = () => this.run();
         document.getElementById('downloadZip').onclick = () => this.save('parkrohn sample data.zip', this.zip(this.allFiles()));
         document.getElementById('copyNames').onclick = () => this.copyNames();
