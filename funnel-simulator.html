@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrun Funnel Simulator v25 - Multi-Funnel</title>
+    <title>parkrun Funnel Simulator v26 - Multi-Funnel</title>
     <style>
         * {
             margin: 0;
@@ -411,7 +411,7 @@
                     color: rgba(255,255,255,0.85);
                     letter-spacing: 2px;
                     font-weight: 300;
-                ">FINISH LINE FLOW SIMULATION • VERSION 25</p>
+                ">FINISH LINE FLOW SIMULATION • VERSION 26</p>
             </div>
             
             <!-- Decorative icon -->
@@ -508,7 +508,7 @@
                 </div>
 
                 <div class="control-group" id="numRunnersGroup">
-                    <label for="numRunners">Number of Runners (if no file)</label>
+                    <label for="numRunners">Number of Athletes (if no file)</label>
                     <input type="number" id="numRunners" onchange="if (this.value > 10000) this.value = 10000" value="1000" min="10" max="10000" step="10">
                     <small>Used if no timer file uploaded<br><span id="numRunnersHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 1000)</span></small>
                 </div>
@@ -523,13 +523,13 @@
                     <div class="control-group">
                         <label for="tokenTime">Token Distribution Time (seconds)</label>
                         <input type="number" id="tokenTime" value="1.9" min="0.5" max="10" step="0.1">
-                        <small>Total time from one token to the next, including the next runner stepping forward<br><span id="tokenTimeHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 1.9s)</span></small>
+                        <small>Total time from one token to the next, including the next athlete stepping forward<br><span id="tokenTimeHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 1.9s)</span></small>
                     </div>
 
                     <div class="control-group">
                         <label for="walkSlow">Slow Walking Speed (m/s)</label>
                         <input type="number" id="walkSlow" value="1.3" min="0.3" max="2" step="0.1">
-                        <small>Very tired runners (30% of field)<br><span id="walkSlowHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 1.3 m/s)</span></small>
+                        <small>Very tired athletes (30% of field)<br><span id="walkSlowHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 1.3 m/s)</span></small>
                     </div>
 
                     <div class="control-group">
@@ -547,7 +547,7 @@
                     <div class="control-group">
                         <label for="personalSpace">Personal Space (meters)</label>
                         <input type="number" id="personalSpace" value="0.6" min="0.3" max="3" step="0.1">
-                        <small>Minimum distance between runners<br><span id="personalSpaceHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 0.6m)</span></small>
+                        <small>Minimum distance between athletes<br><span id="personalSpaceHint" style="font-size: 0.9em; opacity: 0.8;">(Default: 0.6m)</span></small>
                     </div>
 
                     <div class="control-group">
@@ -823,7 +823,7 @@
                 timerData = times;
                 
                 document.getElementById('fileStatus').style.display = 'block';
-                document.getElementById('fileName').textContent = `✓ Timer file loaded: ${timerData.length} runners`;
+                document.getElementById('fileName').textContent = `✓ Timer file loaded: ${timerData.length} athletes`;
                 document.getElementById('numRunnersGroup').style.display = 'none';
             };
             
@@ -1491,7 +1491,7 @@
                 if (Date.now() - lastProgressUpdate > 100) {
                     const exitedCount = liveWindow.exitedBefore();
                     const percentage = ((exitedCount / allRunners.length) * 100).toFixed(0);
-                    document.getElementById('status').textContent = `Simulating single funnel... ${percentage}% complete (${exitedCount}/${allRunners.length} runners)`;
+                    document.getElementById('status').textContent = `Simulating single funnel... ${percentage}% complete (${exitedCount}/${allRunners.length} athletes)`;
                     lastProgressUpdate = Date.now();
                     
                     // Yield to browser to prevent freezing
@@ -2200,7 +2200,7 @@
                             stuckTotal += stuck.length;
                         }
                     }
-                    alert(`Multi-funnel simulation stalled after ${maxIterations} iterations. ${stuckTotal} runners stuck.`);
+                    alert(`Multi-funnel simulation stalled after ${maxIterations} iterations. ${stuckTotal} athletes stuck.`);
                     break;
                 }
                 
@@ -2217,7 +2217,7 @@
                         totalRunners += funnelRunners[label].length;
                     }
                     const percentage = ((totalExited / totalRunners) * 100).toFixed(0);
-                    document.getElementById('status').textContent = `Simulating ${numFunnels}-funnel setup... ${percentage}% complete (${totalExited}/${totalRunners} runners)`;
+                    document.getElementById('status').textContent = `Simulating ${numFunnels}-funnel setup... ${percentage}% complete (${totalExited}/${totalRunners} athletes)`;
                     lastProgressUpdate = Date.now();
                 }
                 
@@ -3336,14 +3336,14 @@ if (runner.sequence <= 10) {
                 let html = `
                     <div style="display: grid; grid-template-columns: repeat(4, 1fr) 1.5fr; grid-template-rows: auto auto; gap: 20px; margin-bottom: 25px;">
                         <div class="stat-card">
-                            <div class="stat-label">Max Blocked Runners</div>
+                            <div class="stat-label">Max Blocked Athletes</div>
                             <div style="margin-top: 10px;">
                                 <div style="font-size: 14px; color: #666;">${label}: <strong style="color: #667eea;">${maxBlockedDisplay}</strong></div>
                             </div>
                         </div>
                         
                         <div class="stat-card">
-                            <div class="stat-label">Average Runners in Funnel</div>
+                            <div class="stat-label">Average Athletes in Funnel</div>
                             <div style="margin-top: 10px;">
                                 <div style="font-size: 14px; color: #666;">${label}: <strong style="color: #667eea;">${avgInFunnel.toFixed(1)}</strong></div>
                             </div>
@@ -3357,7 +3357,7 @@ if (runner.sequence <= 10) {
                         </div>
                         
                         <div class="stat-card">
-                            <div class="stat-label">Time to Process Runners</div>
+                            <div class="stat-label">Time to Process Athletes</div>
                             <div style="margin-top: 10px;">
                                 <div style="font-size: 14px; color: #666;">${label}: <strong style="color: #667eea;">${processTime}</strong></div>
                             </div>
@@ -3370,7 +3370,7 @@ if (runner.sequence <= 10) {
                                     <thead>
                                         <tr style="border-bottom: 2px solid #e0e0e0;">
                                             <th style="text-align: left; padding: 8px 4px; color: #666;">Time</th>
-                                            <th style="text-align: right; padding: 8px 4px; color: #667eea;">Runners</th>
+                                            <th style="text-align: right; padding: 8px 4px; color: #667eea;">Athletes</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -3404,7 +3404,7 @@ if (runner.sequence <= 10) {
                         </div>
                         
                         <div class="stat-card">
-                            <div class="stat-label">Total Runners</div>
+                            <div class="stat-label">Total Athletes</div>
                             <div style="margin-top: 10px;">
                                 <div style="font-size: 24px; color: #667eea;"><strong>${data.stats.total}</strong></div>
                             </div>
@@ -3494,7 +3494,7 @@ if (runner.sequence <= 10) {
             let html = `
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr) 1.5fr; grid-template-rows: auto auto; gap: 20px; margin-bottom: 25px;">
                     <div class="stat-card">
-                        <div class="stat-label">Max Blocked Runners</div>
+                        <div class="stat-label">Max Blocked Athletes</div>
                         <div style="margin-top: 10px;">
                             <div style="font-size: 14px; color: #666;">First: <strong style="color: #667eea;">${singleMaxBlocked}</strong> <span style="font-size: 12px; color: #999;">${singleBlockedDetails.length > 1 || !singleBlockedDetails[0].startsWith('Total:') ? '(' + singleBlockedDetails.join(', ') + ')' : ''}</span></div>
                             <div style="font-size: 14px; color: #666;">Second: <strong style="color: #9c27b0;">${multiMaxBlockedTotal}</strong> <span style="font-size: 12px; color: #999;">${multiBlockedDetails.length > 1 || !multiBlockedDetails[0].startsWith('Total:') ? '(' + multiBlockedDetails.join(', ') + ')' : ''}</span></div>
@@ -3502,7 +3502,7 @@ if (runner.sequence <= 10) {
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-label">Average Runners in Funnel</div>
+                        <div class="stat-label">Average Athletes in Funnel</div>
                         <div style="margin-top: 10px;">
                             <div style="font-size: 14px; color: #666;">First: <strong style="color: #667eea;">${singleAvgInFunnel.toFixed(1)}</strong></div>
                             <div style="font-size: 14px; color: #666;">Second: <strong style="color: #9c27b0;">${multiAvgInFunnel.toFixed(1)}</strong></div>
@@ -3518,7 +3518,7 @@ if (runner.sequence <= 10) {
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-label">Time to Process Runners</div>
+                        <div class="stat-label">Time to Process Athletes</div>
                         <div style="margin-top: 10px;">
                             <div style="font-size: 14px; color: #666;">First: <strong style="color: #667eea;">${formatTime(single.stats.lastScanTime - single.stats.firstScanTime)}</strong></div>
                             <div style="font-size: 14px; color: #666;">Second: <strong style="color: #9c27b0;">${formatTime(multi.stats.lastScanTime - multi.stats.firstScanTime)}</strong></div>
@@ -3573,7 +3573,7 @@ if (runner.sequence <= 10) {
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-label">Total Runners</div>
+                        <div class="stat-label">Total Athletes</div>
                         <div style="margin-top: 10px;">
                             <div style="font-size: 24px; color: #667eea;"><strong>${single.stats.total}</strong></div>
                         </div>
@@ -3687,8 +3687,8 @@ if (runner.sequence <= 10) {
                         <ul style="margin: 10px 0 0 20px; color: #155724;">
                             ${avgTimeScore > 10 ? `<li>Reduces average time in funnel by <strong>${avgTimeScore.toFixed(0)}%</strong> (${formatTime(singleAvgTime)} → ${formatTime(multiAvgTime)})</li>` : ''}
                             ${longestDelayScore > 10 ? `<li>Reduces longest delay by <strong>${longestDelayScore.toFixed(0)}%</strong> (${formatTime(singleLongestDelay)} → ${formatTime(multiLongestDelay)})</li>` : ''}
-                            ${processingScore > 10 ? `<li>Processes all runners <strong>${timeSavedMinutes > 0 ? timeSavedMinutes + ' min ' : ''}${timeSavedSeconds} sec faster</strong></li>` : ''}
-                            ${blockingScore < -10 ? `<li style="opacity: 0.8;">Note: Configuration 2 blocks <strong>${multiMaxBlockedTotal} runners</strong> vs <strong>${singleMaxBlocked}</strong> in Configuration 1, but overall efficiency is better</li>` : ''}
+                            ${processingScore > 10 ? `<li>Processes all athletes <strong>${timeSavedMinutes > 0 ? timeSavedMinutes + ' min ' : ''}${timeSavedSeconds} sec faster</strong></li>` : ''}
+                            ${blockingScore < -10 ? `<li style="opacity: 0.8;">Note: Configuration 2 blocks <strong>${multiMaxBlockedTotal} athletes</strong> vs <strong>${singleMaxBlocked}</strong> in Configuration 1, but overall efficiency is better</li>` : ''}
                         </ul>
                     </div>
                 `;
@@ -3704,9 +3704,9 @@ if (runner.sequence <= 10) {
                         <ul style="margin: 10px 0 0 20px; color: #003d82;">
                             ${avgTimeScore < -10 ? `<li>Reduces average time in funnel by <strong>${Math.abs(avgTimeScore).toFixed(0)}%</strong> (${formatTime(multiAvgTime)} → ${formatTime(singleAvgTime)})</li>` : ''}
                             ${longestDelayScore < -10 ? `<li>Reduces longest delay by <strong>${Math.abs(longestDelayScore).toFixed(0)}%</strong> (${formatTime(multiLongestDelay)} → ${formatTime(singleLongestDelay)})</li>` : ''}
-                            ${processingScore < -10 ? `<li>Processes all runners <strong>${timeSavedMinutes > 0 ? timeSavedMinutes + ' min ' : ''}${timeSavedSeconds} sec faster</strong></li>` : ''}
-                            ${blockingScore > 10 ? `<li>Reduces maximum blocking from <strong>${multiMaxBlockedTotal}</strong> to <strong>${singleMaxBlocked}</strong> runners</li>` : ''}
-                            ${blockingScore < -10 ? `<li style="opacity: 0.8;">Note: Configuration 1 blocks <strong>${singleMaxBlocked} runners</strong> vs <strong>${multiMaxBlockedTotal}</strong> in Configuration 2, but overall efficiency is better</li>` : ''}
+                            ${processingScore < -10 ? `<li>Processes all athletes <strong>${timeSavedMinutes > 0 ? timeSavedMinutes + ' min ' : ''}${timeSavedSeconds} sec faster</strong></li>` : ''}
+                            ${blockingScore > 10 ? `<li>Reduces maximum blocking from <strong>${multiMaxBlockedTotal}</strong> to <strong>${singleMaxBlocked}</strong> athletes</li>` : ''}
+                            ${blockingScore < -10 ? `<li style="opacity: 0.8;">Note: Configuration 1 blocks <strong>${singleMaxBlocked} athletes</strong> vs <strong>${multiMaxBlockedTotal}</strong> in Configuration 2, but overall efficiency is better</li>` : ''}
                         </ul>
                     </div>
                 `;

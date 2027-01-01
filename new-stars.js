@@ -6,7 +6,7 @@
         'news.html': '2027-01-01',
         'parkrohn.html': '2026-12-31',
         'Multi_Funnel_Splitter.html': '2027-01-01',
-        'funnel-simulator.html': '2026-12-31'
+        'funnel-simulator.html': '2027-01-01'
     };
 
     const style = document.createElement('style');

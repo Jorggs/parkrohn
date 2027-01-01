@@ -68,7 +68,7 @@ If you're thinking of trying it, email **[report@parkrohn.run](mailto:report@par
 
 Bug reports and suggestions are welcome, either as a [GitHub issue](https://github.com/Jorggs/parkrohn/issues) or by email to report@parkrohn.run.
 
-If you change the code, please test it with realistic data before using it at a live event. `Multi_Funnel_Splitter.html` is handy for that. **Please don't commit real parkrunners' names or athlete numbers** in code, comments, sample data or screenshots.
+If you change the code, please test it with realistic data before using it at a live event. `Multi_Funnel_Splitter.html` is handy for that. **Please don't commit real athletes' names or athlete numbers** in code, comments, sample data or screenshots.
 
 ## Licence
 
