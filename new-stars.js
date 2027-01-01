@@ -2,6 +2,7 @@
 // When a page is updated, change its date below (year-month-day). Its star then shows for two weeks.
 (function () {
     const updated = {
+        'home.html': '2027-01-01',
         'user_guide.html': '2026-12-31',
         'news.html': '2027-01-01',
         'parkrohn.html': '2026-12-31',
