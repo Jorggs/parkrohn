@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>parkrohn - Create Sample Data v1.7</title>
+  <title>parkrohn - Create Sample Data v1.8</title>
   <style>
     * { box-sizing: border-box; }
     
@@ -294,7 +294,7 @@
 <body>
   <div class="container">
     <div class="top-links"><a href="home.html">Home</a><a href="user_guide.html">User Guide</a><a href="parkrohn.html">Process Funnels</a></div>
-    <h1>Create Sample Data v1.7</h1>
+    <h1>Create Sample Data v1.8</h1>
     <p class="subtitle">Practise using parkrohn before you need it for real</p>
     <div class="tabs" role="tablist">
       <button id="createTab" role="tab" aria-selected="true" aria-controls="createPanel">Create a made-up event</button>
@@ -317,7 +317,8 @@
         </div>
       </div>
       <h2>Problems to add</h2>
-      <p>Choose how many of each to put in each funnel.</p>
+      <p>Choose how many of each to put in each funnel. <strong>A few</strong> and <strong>Lots</strong> add more at bigger events.
+        Every funnel has two timekeepers, and now and then one of them taps by accident just after starting their timer.</p>
       <div class="groups problems" id="problems"></div>
       <div class="primary-row"><button id="createData">Create sample data</button></div>
       <div class="alert" id="createError" role="alert" hidden></div>
@@ -330,7 +331,8 @@
           <li><strong>Download the files.</strong> They come in one zip, with the athlete names, notes and answers.<br>
             <button id="downloadZip">💾 Download sample data</button></li>
           <li><strong>Load them into <a href="parkrohn.html" target="_blank">parkrohn</a>.</strong>
-            Open the zip, then drop all the files onto any box, and parkrohn puts them in the right places. It ignores the notes, answers and correct results, which are for you to read. Check the start positions match the notes below.
+            Open the zip, then drop all the files onto any box, and parkrohn puts them in the right places. It ignores the notes, answers and correct results, which are for you to read.
+            Each funnel has two timer files, so compare them and remove one. Check the start positions match the notes below.
             Just like in EMS, anyone whose P-number didn't scan has no name.</li>
           <li><strong>Fix the problems,</strong> using the volunteers' notes below. The <a href="user_guide.html" target="_blank">User Guide</a> explains each fix.</li>
           <li><strong>Compare with the answers</strong> at the bottom of this page. Get as close as you can, but don't expect it to be perfect.</li>
@@ -897,15 +899,16 @@
      */
     const sample = {
       sections: {
-        tokens: { title: 'Tokens', max: 5, rows: { Dropped: 'Dropped blocks', Reversed: 'Reversed blocks', Swapped: 'Swapped blocks', Early: 'Blocks given out too early' } },
+        tokens: { title: 'Tokens', start: 'none', max: 5, rows: { Dropped: 'Dropped blocks', Reversed: 'Reversed blocks', Swapped: 'Swapped blocks', Early: 'Blocks given out too early' } },
         finish: { title: 'Finish line', max: 10, rows: { Extra: 'Extra timer clicks', Missed: 'Missed timer clicks', Duckers: 'Funnel duckers' } },
         scanning: { title: 'Scanning', max: 10, rows: { NoToken: 'Athlete scanned, but not their P-number' } }
       },
-      // What each button puts in a funnel. It varies from funnel to funnel, to give a mixture.
+      // What each button puts in a funnel of 200 finishers. At 800, a few is about 5 wrong timer clicks. It varies from funnel to funnel, to give a mixture.
       presets: {
         tokens: { none: [{}], few: [{ Dropped: 1 }, { Reversed: 1 }, { Swapped: 1 }, { Early: 1 }],
           lots: [{ Dropped: 1, Reversed: 1 }, { Dropped: 1, Swapped: 1 }, { Dropped: 1, Early: 1 }] },
-        finish: { none: [{}], few: [{ Extra: 1 }, { Duckers: 1 }, { Missed: 1 }], lots: [{ Extra: 2, Missed: 1, Duckers: 1 }, { Extra: 1, Missed: 1, Duckers: 2 }] },
+        finish: { none: [{}], few: [{ Extra: 1.5, Missed: 1, Duckers: 0.5 }, { Extra: 1, Missed: 1.5, Duckers: 0.75 }],
+          lots: [{ Extra: 3, Missed: 2, Duckers: 1 }, { Extra: 2, Missed: 3, Duckers: 1.5 }] },
         scanning: { none: [{}], few: [{ NoToken: 1 }], lots: [{ NoToken: 2 }] }
       },
       authors: [{ id: 'A51733', name: 'John JAAP' }, { id: 'A5088785', name: 'Robin DAVEY' }],
@@ -956,12 +959,16 @@
         // Funnel A opens first, then the others in turn. The last few finishers all use the last funnel.
         const funnels = Array.from({ length: o.Funnels }, (_, i) => ({ id: letters[i], people: [], problems: [], weight: 0 }));
         const early = 10, late = n - 10;
+        let open = 1, opened = 0; // each funnel opens at least 5 seconds after the one before it
         const people = times.map((time, i) => {
-          const f = i < early ? 0 : i >= late ? o.Funnels - 1 : i - early + 1 < o.Funnels ? i - early + 1 : this.int(0, o.Funnels - 1);
+          let f = i < early ? 0 : i >= late ? o.Funnels - 1 : this.int(0, open - 1);
+          if (i >= early && open < o.Funnels && time >= opened + 5) { f = open++; opened = time; }
           const person = { time, order: i, funnel: funnels[f] };
           person.index = funnels[f].people.push(person) - 1;
           return person;
         });
+
+        if (open < o.Funnels) return fail(funnels[open]);
 
         const kinds = [['swapped', 'Swapped', 5], ['early', 'Early', 5], ['reversed', 'Reversed', 3], ['dropped', 'Dropped', 1],
           ['extra', 'Extra', 1], ['missed', 'Missed', 1], ['ducker', 'Duckers', 1]];
@@ -1077,6 +1084,36 @@
           });
         });
 
+        // Every funnel has two timekeepers. The first one's mistakes are the problems chosen. The second isn't as
+        // good: their clicks can be a second out, and they make another mistake or two if the first made any.
+        // Either of them may have tapped by accident just after starting their timer.
+        const keepers = this.shuffle([...this.firstNames]);
+        for (const f of funnels) {
+          const count = kind => f.problems.filter(p => p.kind === kind).length, size = f.people.length;
+          const best = { name: keepers.pop(), extra: count('extra'), missed: count('missed') };
+          const other = { name: keepers.pop(), extra: best.extra, missed: best.missed };
+          // Their times have to be alike enough for parkrohn to see that they're from the same funnel
+          const alike = taps => (size - best.missed - other.missed) / (size + Math.max(best.extra, other.extra) + taps) >= 0.89;
+          if (!alike(0)) return fail(f);
+          for (let k = best.extra + best.missed ? this.int(1, 3) : 0; k > 0; k--) {
+            const kind = Math.random() < 0.5 ? 'extra' : 'missed';
+            other[kind]++;
+            if (!alike(0)) { other[kind]--; break; }
+          }
+          const wrong = this.shuffle(f.people.slice(3, -1));
+          const missed = new Set(wrong.splice(0, other.missed)), extra = new Set(wrong.splice(0, other.extra));
+          other.clicks = f.people.flatMap(p => {
+            const time = p.time + (Math.random() < 0.3 ? this.int(0, 1) * 2 - 1 : 0);
+            return missed.has(p) ? [] : extra.has(p) ? [time, time + 1] : [time];
+          }).sort((a, b) => a - b);
+          best.clicks = f.clicks;
+          [best, other].forEach(t => {
+            t.tap = alike(1) && Math.random() < 0.25 ? this.int(2, 50) : 0;
+            if (t.tap) t.clicks.unshift(t.tap);
+          });
+          Object.assign(f, { best, other, keepers: [best, other].sort((a, b) => a.name.localeCompare(b.name)) });
+        }
+
         // Scanning. Most people go straight there, but a few stop for a chat.
         const date = new Date();
         date.setDate(date.getDate() - (date.getDay() + 1) % 7); // the latest Saturday
@@ -1091,9 +1128,9 @@
           this.shuffle([...volunteers])[0].push({ person: p, at: start + p.time + wait });
         });
         const stamp = `${date.getFullYear()}${this.two(date.getMonth() + 1)}${this.two(date.getDate())}110000`;
-        const files = funnels.map(f => ({
-          name: `vv_Stopwatch_Funnel${f.id}_${stamp}.csv`,
-          text: 'I, CP520, 78, SAMPLE\r\nS, 001, SPLIT,\r\n' + f.clicks.map((t, i) => `T,${i + 1},1,${this.clock(t)}.000`).join('\r\n')
+        const files = funnels.flatMap(f => f.keepers).map(t => ({
+          name: `vv_Stopwatch_${t.name}_${stamp}.csv`,
+          text: 'I, CP520, 78, SAMPLE\r\nS, 001, SPLIT,\r\n' + t.clicks.map((t, i) => `T,${i + 1},1,${this.clock(t)}.000`).join('\r\n')
         }));
         volunteers.filter(v => v.length).forEach((v, i) => files.push({
           name: `vv_Scanner_Volunteer${i + 1}_${stamp}.txt`,
@@ -1109,7 +1146,7 @@
         const event = { options: o, day, funnels, people, pairs, noToken, files, namesText };
         event.notes = this.writeNotes(event);
         event.answers = this.writeAnswers(event);
-        event.hasProblems = noToken.length > 0 || funnels.some(f => f.problems.length > 0);
+        event.hasProblems = noToken.length > 0 || funnels.some(f => f.problems.length > 0 || f.best.tap);
         return event;
       },
 
@@ -1124,7 +1161,7 @@
       // What the volunteers would know on the day. Each section is { title, lines, table }.
       writeNotes(e) {
         const kinds = k => e.funnels.flatMap(f => f.problems.filter(p => p.kind === k).map(p => ({ ...p, funnel: f.id })));
-        const sections = [{ title: 'Funnels', lines: e.funnels.map(f => `Funnel ${f.id} started at token ${f.start}.`) }];
+        const sections = [{ title: 'Funnels', lines: e.funnels.map(f => `Funnel ${f.id} started at token ${f.start}. The timekeepers were ${f.keepers.map(t => t.name).join(' and ')}.`) }];
 
         const tokens = [];
         e.funnels.forEach(f => f.problems.forEach(p => {
@@ -1137,8 +1174,13 @@
 
         const line = [];
         const some = (count, one, many) => { if (count) line.push(count === 1 ? one : many); };
-        some(kinds('extra').length, 'A timekeeper thinks they clicked once too often.', 'The timekeepers think there are some extra clicks.');
-        some(kinds('missed').length, 'A timekeeper thinks they missed someone.', 'The timekeepers think they missed a few people.');
+        e.funnels.forEach(f => f.keepers.forEach(t => {
+          const slips = [];
+          if (t.extra) slips.push(`clicked ${t.extra === 1 ? 'once' : t.extra === 2 ? 'twice' : `${t.extra} times`} too often`);
+          if (t.missed) slips.push(`missed ${t.missed === 1 ? 'someone' : `${t.missed} people`}`);
+          if (slips.length) line.push(`Funnel ${f.id}: ${t.name} thinks they ${slips.join(' and ')}.`);
+          if (t.tap) line.push(`Funnel ${f.id}: ${t.name} tapped by accident just after starting the timer.`);
+        }));
         some(kinds('ducker').length, 'Someone crossed the line, then ducked out of the funnel without taking a token.',
           'Some people crossed the line, then ducked out of the funnel without taking a token.');
         if (line.length) sections.push({ title: 'Finish line', lines: line });
@@ -1150,18 +1192,11 @@
         if (scans.length) sections.push({ title: 'Scanning', lines: scans });
 
         if (e.pairs.length) {
-          const shown = p => {
-            const click = p.funnel.clicks[p.token - p.funnel.start];
-            return click === undefined ? 'no time' : this.clock(click);
-          };
-          const apart = e.pairs.filter(([a, b]) => shown(a) !== shown(b)).length;
           sections.push({
             title: 'Number checkers',
-            lines: ['Each of these pairs crossed the line at the same time, in different funnels.' + (apart
-              ? ` Because of the other problems, ${apart === e.pairs.length ? 'they' : `${apart} of the ${e.pairs.length} pairs`} no longer have matching times in the files. Once everything is fixed, they should match, give or take a second or two.`
-              : ' Their times match in the files too.')],
-            table: { head: ['Token', 'Athlete', 'Time in files', 'Token', 'Athlete', 'Time in files'],
-              rows: e.pairs.map(([a, b]) => [a, b].flatMap(p => [`${p.funnel.id}: ${p.token}`, this.who(p), shown(p)])) }
+            lines: ['Each of these pairs crossed the line at the same time, in different funnels. Once everything is fixed, their times should match, give or take a second or two.'],
+            table: { head: ['Token', 'Athlete', 'Token', 'Athlete'],
+              rows: e.pairs.map(pair => pair.flatMap(p => [`${p.funnel.id}: ${p.token}`, this.who(p)])) }
           });
         }
         return sections;
@@ -1169,7 +1204,10 @@
 
       // How to put everything right, in the order that keeps the numbers below correct
       writeAnswers(e) {
-        const sections = [];
+        const sections = [{ title: 'Choose the timer files', lines: e.funnels.map(f => {
+          const slips = t => t.extra + t.missed + (t.tap ? 1 : 0), many = n => `${n || 'no'} ${n === 1 ? 'mistake' : 'mistakes'}`;
+          return `Funnel ${f.id}: keep ${f.best.name}'s file, with ${many(slips(f.best))}, and remove ${f.other.name}'s, with ${many(slips(f.other))}.`;
+        }).concat("If you chose differently, that's fine, but the timer clicks to fix won't be the ones below, and some times will be a second out.") }];
         // parkrohn can add someone at any position in its tables. After dropped tokens that includes
         // positions with no time yet, up to the last token scanned, but not across a gap of over 60.
         const click = p => p.funnel.clicks[p.token - p.funnel.start];
@@ -1189,7 +1227,7 @@
           if (now.some(p => click(p) === undefined)) {
             lines.push("Some of these positions don't have a time yet. Type the position in anyway. They'll get a time once the dropped tokens are removed.");
           }
-          sections.push({ title: 'First, add the athletes whose P-number didn\'t scan', lines });
+          sections.push({ title: 'Then add the athletes whose P-number didn\'t scan', lines });
         }
         e.funnels.forEach(f => {
           const lines = [];
@@ -1200,6 +1238,7 @@
           });
           const dropped = f.problems.filter(p => p.kind === 'dropped');
           if (dropped.length) lines.push(`Remove Dropped Tokens: ${dropped.map(p => this.range(p.tokens)).join(' and ')}${dropped.length > 1 ? ', all in one go' : ''}.`);
+          if (f.best.tap) lines.push(`Early tap: delete the time at position ${f.start} (${this.clock(f.best.tap)}).`);
           // Working down from the top, each of these is at its true place in the funnel
           f.problems.forEach(p => {
             const place = f.start + p.at;
@@ -1208,9 +1247,9 @@
             if (p.kind === 'ducker') lines.push(`Funnel ducker: insert an athlete at position ${place} (${this.clock(p.person.time)}), and leave it blank.`);
           });
           later.filter(p => p.funnel === f).forEach(p => lines.push(`Add ${p.id} at position ${f.start + p.index}. Their token was ${p.token}, but that wasn't in the table until now.`));
-          if (lines.length) sections.push({ title: `${sections.length ? 'Then ' : ''}Funnel ${f.id}, in this order`, lines, ordered: true });
+          if (lines.length) sections.push({ title: `Then Funnel ${f.id}, in this order`, lines, ordered: true });
         });
-        if (!sections.length) sections.push({ title: 'Nothing to fix', lines: ['There are no problems in these files.'] });
+        if (sections.length === 1) sections.push({ title: 'Nothing to fix', lines: ['There are no problems in those files.'] });
         return sections;
       },
 
@@ -1219,7 +1258,7 @@
         sections.forEach(s => {
           out.push(s.title.toUpperCase());
           s.lines.forEach((l, i) => out.push(`${s.ordered ? `${i + 1}.` : '-'} ${l}`));
-          if (s.table) s.table.rows.forEach(r => out.push(`    ${r[0]}, ${r[1]} (${r[2]})  and  ${r[3]}, ${r[4]} (${r[5]})`));
+          if (s.table) s.table.rows.forEach(r => out.push(`    ${r[0]}, ${r[1]}  and  ${r[2]}, ${r[3]}`));
           out.push('');
         });
         return out.join('\r\n');
@@ -1318,7 +1357,7 @@
         Object.entries(before).forEach(([id, value]) => { if (document.getElementById(id)) document.getElementById(id).value = value; });
         Object.keys(this.sections).forEach(name => {
           all.querySelectorAll(`[data-section="${name}"] button`).forEach(b => b.onclick = () => this.usePreset(name, b.dataset.preset));
-          if (chosen[name] || !old) this.usePreset(name, chosen[name] || 'few');
+          if (chosen[name] || !old) this.usePreset(name, chosen[name] || this.sections[name].start || 'few');
         });
         this.showChoices();
       },
@@ -1326,7 +1365,15 @@
       // The numbers a button gives for one problem in one funnel
       presetValue(section, name, key, i) {
         const patterns = this.presets[section][name];
-        return patterns[i % patterns.length][key] || 0;
+        return Math.min(this.sections[section].max, Math.round((patterns[i % patterns.length][key] || 0) *
+          (section === 'finish' ? this.growth() : Math.max(1, this.growth()))));
+      },
+
+      // Bigger funnels get more problems, but not in proportion, or there would be too many to fix by hand:
+      // four times the finishers gives twice the problems
+      growth() {
+        const each = document.getElementById('optFinishers').value / this.funnelCount;
+        return Math.sqrt((each || 200) / 200);
       },
 
       eachBox(section, action) {
@@ -1390,8 +1437,11 @@
 
       init() {
         const funnels = document.getElementById('optFunnels');
-        const changed = () => {
+        const changed = (e) => {
+          // The buttons still marked are from before the change, so their numbers can follow the size of the event
+          const pressed = [...document.querySelectorAll('#problems [aria-pressed="true"]')];
           this.showFunnels(Number(funnels.value));
+          if (e && e.target.id === 'optFinishers') pressed.forEach(b => this.usePreset(b.closest('[data-section]').dataset.section, b.dataset.preset));
           this.showChoices();
         };
         document.getElementById('createPanel').addEventListener('input', changed);
