@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>parkrohn - Create Sample Data v1.8</title>
+  <title>parkrohn - Create Sample Data v1.9</title>
   <style>
     * { box-sizing: border-box; }
     
@@ -294,7 +294,7 @@
 <body>
   <div class="container">
     <div class="top-links"><a href="home.html">Home</a><a href="user_guide.html">User Guide</a><a href="parkrohn.html">Process Funnels</a></div>
-    <h1>Create Sample Data v1.8</h1>
+    <h1>Create Sample Data v1.9</h1>
     <p class="subtitle">Practise using parkrohn before you need it for real</p>
     <div class="tabs" role="tablist">
       <button id="createTab" role="tab" aria-selected="true" aria-controls="createPanel">Create a made-up event</button>
@@ -912,19 +912,30 @@
         scanning: { none: [{}], few: [{ NoToken: 1 }], lots: [{ NoToken: 2 }] }
       },
       authors: [{ id: 'A51733', name: 'John JAAP' }, { id: 'A5088785', name: 'Robin DAVEY' }],
-      firstNames: ('Abby Alfie Bella Benji Betsy Bruno Clara Colin Daisy Derek Dotty Eddie Elsie Ernie Fern Finn Flora Frank Gemma George ' +
-        'Hattie Hector Holly Hugo Ivy Jasper Jenny Kit Lola Lenny Mabel Monty Nelly Oscar Poppy Quentin Rosie Rufus Sally Sid Tilly Toby ' +
-        'Una Victor Wendy Wilf Xena Yasmin Zack Zoe Ada Archie Aggie Barney Bonnie Basil Celia Cyril Cora Dexter Dora Desmond Edith Edgar Effie Felix ' +
-        'Freda Fergus Greta Gus Gwen Harvey Hilda Horace Iris Ivor Jack Josie Judy Kenny Kitty Kate Lottie Luke Maisie Milo Myrtle Ned Nora Olive ' +
-        'Otis Percy Pearl Ralph Ruby Rory Sadie Stan Sylvie Ted Tess Trixie Ursula Vera Vince Walter').split(' '),
-      lastNames: ('BANDSTAND BARCODEY BLISTERS BREAKFAST CADENCEY COFFEESTOP COOLDOWN CUPCAKEY DAWDLER DOWNHILLY DRIZZLEY DUCKPOND FASTLACES ' +
-        'FELLRUNNY FINISHLINE FLAPJACK FROSTYPATH GOOSEFIELD HEADBAND HIGHFIVE HILLCLIMB HIVIZZY JELLYBABY JOGGERTON KNEEBEND LASTLAP ' +
-        'LONGSTRIDE MARSHALLY MILEMARKER MUDPUDDLE NEGATIVESPLIT PACEMAKEY PARKBENCH PERSONALBEST PORRIDGE PUDDLEJUMP QUICKSTEP RAINJACKET ' +
-        'SATURDAY SHORTCUTT SHOELACEY SLOWCOACH SNOWDROPPY SOCKDRAWER SPRINTFINISH STARTLINE STOPWATCHY SUNNYSPELL SWEATBAND TAILWALKY ' +
-        'TIPTOEY TRACKSUIT TRAINERS WARMUP WATERBOTTLE WINDYHILL WOBBLYLEGS ZIGZAGGER AFTERGLOW BACONROLL BIGSTRIDE BOBBLEHAT BRIDLEPATH BUMBAG ' +
-        'CAKESTAND CANALPATH CHAFINGTON CONKERS DOGWALKY DOUBLEKNOT EARLYBIRD FARTLEKKER FLASKOFTEA FLATCOURSE FOAMROLLER GRASSYBANK GUSTYDAY ' +
-        'HAIRPINBEND HALFWAYLINE HEADWIND JAFFACAKE LACESUNDONE LEAFYLANE LONGRUNNY MUDDYSHOES NEARLYTHERE ONEMORELAP PICNICRUG PINKSOCKS ' +
-        'PUFFINGTON RACEFACE SECONDWIND SOGGYSOCKS STEADYPACE STITCHY THUMBSUPPY TOWPATHY UPHILLY').split(' '),
+      // First names from many cultures, leaving out sacred ones. The surnames are a mixture of real
+      // ones and silly ones, which are all neutral or cheerful, as any of them can go with any first name.
+      firstNames: ('Aarav Abby Abena Achieng Adaeze Ade Agnieszka Akira Alfie Ama Amara Amelie Amira Amrit Andre Andrei Anika Anjali Ari Arjun ' +
+        'Aroha Asha Astrid Aylin Beatriz Bella Callum Camila Camille Carlos Chiara Chidi Chioma Clara Daisy Dalia Darius Deepa Deniz ' +
+        'Diego Eddie Eitan Elena Eleni Emre Farah Femi Ffion Finn Gemma George Giulia Greta Gurpreet Gwen Hana Harpreet Haruka Harvey ' +
+        'Hiroshi Holly Imran Ines Ingrid Ioana Isla Ivana Jack Jenny Jiwoo Jonas Jun Kamau Kasia Kate Kavita Kenji Kiran Kofi Kwame ' +
+        'Lan Lars Leila Leilani Lena Lindiwe Linh Lottie Luca Lucia Luke Maisie Makena Malee Marisol Marlon Mateo Matteo Megan Mei ' +
+        'Mihai Mila Minh Minjun Moana Nadia Ned Neha Ngozi Nia Niamh Nikhil Nikos Nisha Noa Nora Obinna Oksana Oscar Owen Paulo Piotr ' +
+        'Poppy Priya Rafael Rahul Rami Ravi Rhys Rohan Rory Rosie Ruby Sakura Salma Samir Samira Sanjay Saoirse Sasha Selam Seren ' +
+        'Shira Shirin Shreya Simone Simran Sione Sipho Sofia Somchai Sunita Sven Tahmina Talia Tariq Temi Tendai Tess Thabo Themba ' +
+        'Thiago Tiana Tilly Toby Tomasz Tunde Valentina Vikram Wanjiru Wei Wendy Wilf Yasmin Yemi Yuki Zara Zoe Zofia Zola Zuri').split(' '),
+      lastNames: ('ABEBE ADEYEMI AFTERGLOW AGARWAL AHMED AKHTAR AMOAH ANDERSSON ASANTE BANDSTAND BANERJEE BAPTISTE BARCODEY BEKELE BERGSTROM ' +
+        'BIANCHI BIGSTRIDE BLUEBELL BLUESKIES BOATENG BOBBLEHAT BRIDLEPATH BUTTERCUP CADENCEY CAMPBELL CANALPATH CASTILLO CHAUDHRY ' +
+        'CHEN CHOI COHEN CONKERS COOLDOWN DAFFODILLY DIALLO DOUBLEKNOT DOWNHILLY DRIZZLEY DUBOIS DUCKPOND EARLYBIRD EVANS FASTLACES ' +
+        'FELLRUNNY FERNANDEZ FERRARI FINISHLINE FISCHER FLATCOURSE FLEETFOOT FRASER FROSTYPATH GALLAGHER GARCIA GOODMORNING ' +
+        'GOOSEFIELD GRASSYBANK GREATEFFORT GRIFFITHS GUPTA GUSTYDAY HALFWAYLINE HANSEN HERNANDEZ HIGHFIVE HILLCLIMB HILLTOP HIVIZZY ' +
+        'HUANG HUGHES IGWE ITO IYER JANSEN JOGGERTON JONES KAMARA KAPOOR KATZ KENNEDY KHAN KIM KINGFISHER KOVACS KOVALENKO LAKESIDE ' +
+        'LARSEN LASTLAP LEAFYLANE LEVY LIGHTBREEZE LINDQVIST LIU LONGRUNNY LONGSTRIDE LOPEZ MACDONALD MALIK MARSHALLY MEHTA MENDOZA ' +
+        'MENSAH MILEMARKER MILESTONE MOREAU MORGAN MORNINGDEW MOYO MURPHY MWANGI NAIR NAKAMURA NDLOVU NEARLYTHERE NEWSHOES NGUYEN ' +
+        'NOVAK NOWAK OAKTREE OCHIENG OKAFOR OKONKWO OLIVEIRA ONEMORELAP PACEMAKEY PAPADAKIS PARKBENCH PATEL PEREIRA PERSONALBEST PHAM ' +
+        'PICNICRUG POPESCU QUICKSTEP RAJAN RAINJACKET REDDY REILLY RIVERBANK ROSSI SANTOS SATO SATURDAY SCHMIDT SEABREEZE SECONDWIND ' +
+        'SHAH SHARMA SILVA SKYLARK SMITH SNOWDROPPY SPRINGTIME SPRINTFINISH STARLIGHT STARTLINE STEADYPACE STOPWATCHY SUMMERTIME ' +
+        'SUNNYSPELL SUNRISE SUZUKI TANAKA TAYLOR TEAMWORK THOMPSON TIPTOEY TOWPATHY TRACKSUIT TRAINERS TRAN UPHILLY WARMUP ' +
+        'WATERBOTTLE WELLDONE WILLIAMS WINDYHILL WOJCIK WOODLAND YAMAMOTO YILMAZ ZHANG ZIGZAGGER').split(' '),
 
       int(low, high) { return low + Math.floor(Math.random() * (high - low + 1)); },
       shuffle(list) {
