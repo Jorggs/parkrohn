@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>parkrohn - Create Sample Data v2.0</title>
+  <title>parkrohn - Create Sample Data v2.1</title>
   <style>
     * { box-sizing: border-box; }
     
@@ -294,7 +294,7 @@
 <body>
   <div class="container">
     <div class="top-links"><a href="home.html">Home</a><a href="user_guide.html">User Guide</a><a href="parkrohn.html">Process Funnels</a></div>
-    <h1>Create Sample Data v2.0</h1>
+    <h1>Create Sample Data v2.1</h1>
     <p class="subtitle">Practise using parkrohn before you need it for real</p>
     <div class="tabs" role="tablist">
       <button id="createTab" role="tab" aria-selected="true" aria-controls="createPanel">Create a made-up event</button>
@@ -963,9 +963,9 @@
           return minutes > 0.3 && minutes < 48 ? minutes : spread();
         };
         const winner = this.int(960, 1110);
-        // Pacers aim for a whole number of minutes, from 20 to 40, and are usually within 10 seconds of it
+        // Pacers aim for a whole number of minutes, from 20 to 40, and are usually within 3 seconds of it
         const pacing = this.shuffle(Array.from({ length: 21 }, (_, i) => i + 20)).slice(0, this.int(4, Math.min(8, Math.max(4, n >> 4))))
-          .sort((a, b) => a - b).map(minutes => ({ minutes, time: minutes * 60 + Math.round((Math.random() + Math.random() + Math.random() - 1.5) * 6.6) }));
+          .sort((a, b) => a - b).map(minutes => ({ minutes, time: minutes * 60 + Math.round((Math.random() + Math.random() + Math.random() - 1.5) * 2.3) }));
         // In about one event in five, a pacer is about 30 seconds out. They're more often late than early.
         if (Math.random() < 0.2) {
           const wrong = pacing[this.int(0, pacing.length - 1)];
@@ -1038,7 +1038,7 @@
         // Pacers always scan, and aren't part of any of the finish line problems
         const pacers = [];
         pacing.forEach(({ minutes, time, off }) => {
-          const near = people.filter(p => !p.problem && !p.pace && p.index > 0 && p.order < n - 1 && (off ? p.time === time : Math.abs(p.time - minutes * 60) <= 10))
+          const near = people.filter(p => !p.problem && !p.pace && p.index > 0 && p.order < n - 1 && (off ? p.time === time : Math.abs(p.time - minutes * 60) <= 3))
             .sort((a, b) => Math.abs(a.time - time) - Math.abs(b.time - time))[0];
           if (near) { Object.assign(near, { pace: minutes, paceOff: !!off }); pacers.push(near); }
         });
