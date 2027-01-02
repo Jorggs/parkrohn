@@ -3,9 +3,9 @@
 (function () {
     const updated = {
         'home.html': '2027-01-01',
-        'user_guide.html': '2026-12-31',
-        'news.html': '2027-01-01',
-        'parkrohn.html': '2027-01-01',
+        'user_guide.html': '2027-01-02',
+        'news.html': '2027-01-02',
+        'parkrohn.html': '2027-01-02',
         'Multi_Funnel_Splitter.html': '2027-01-01',
         'funnel-simulator.html': '2027-01-01'
     };

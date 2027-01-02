@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>parkrohn - EMS Pre-processing Tool v6.56</title>
+    <title>parkrohn - EMS Pre-processing Tool v6.57</title>
     <style>
         * {
             box-sizing: border-box;
@@ -913,7 +913,7 @@
             }
         }
 
-        /* ---- v6.56 layout ---- */
+        /* ---- v6.57 layout ---- */
         .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
         .brand img { width: 52px; height: 52px; border-radius: 10px; }
         .brand h1 { text-align: left; font-size: 1.45em; margin: 0; }
@@ -935,6 +935,9 @@
         .sample-data #mergedModalTitle::after { content: 'Sample data, not for EMS'; }
         .dropzone[draggable="true"], .file-tag[draggable="true"] { cursor: grab; }
         .dropzone.extra { border-color: #ffc107; }
+        .dropzone.unused { border: 2px dashed #b9b3cc; background: #fbfbfd; }
+        .dropzone.unused strong, .unused-hint { color: #555; }
+        .unused-hint { font-size: 0.85em; }
         .timer-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
         .setup-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 14px;
             background: #f8f9ff; border-radius: 8px; color: #444; font-size: 0.92em; margin-bottom: 10px; }
@@ -1097,7 +1100,7 @@
         <header class="brand">
             <img src="data:image/jpeg;base64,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" alt="parkrohn logo">
             <div>
-                <h1>parkrohn: EMS Pre-processing Tool v6.56</h1>
+                <h1>parkrohn: EMS Pre-processing Tool v6.57</h1>
                 <p>Process parkrun timing data for single or multiple funnel configurations</p>
             </div>
             <nav>
@@ -1136,6 +1139,7 @@
             <!-- Dropzones will be generated dynamically -->
         </div>
         <div class="alert alert-warning timer-order" id="extraTimers" role="status" hidden></div>
+        <div class="alert alert-warning timer-order" id="sameTimers" role="status" hidden></div>
         <div class="alert timer-order" id="timerOrder" role="status" hidden></div>
         <div class="alert alert-warning timer-order" id="missingScans" role="status" hidden></div>
 
@@ -1506,6 +1510,7 @@
       funnels: [],
       scans: [],
       scanFiles: [], // Loaded scan files: { name, scans }
+      unusedTimers: [], // Timer files that were loaded but aren't in a funnel: { timer, fileName, sample }
       searchText: '',
       problemAthletes: new Set(), // Athletes involved in a duplicate or token clash
       athleteNames: {}, // Storage for athlete ID to name mapping
@@ -1686,6 +1691,10 @@
             key: `timer-${f.id}-${i}`, name: `${f.id}: ${this.shortFileName(fileName) || 'Timer file'}`,
             icon: this.timerIcon(), count: timer.length, view: () => this.viewTimerFile(f.id, i)
           }))),
+          ...this.unusedTimers.map(({ timer, fileName }, i) => ({
+            key: `timer-unused-${i}`, name: `Not used: ${this.shortFileName(fileName) || 'Timer file'}`,
+            icon: this.timerIcon(), count: timer.length, view: () => this.viewTimerFile('unused', i)
+          })),
           ...this.scanFiles.map((f, i) => ({
             key: `scan-${i}`, name: names[i], icon: this.scanIcon(f.scans), count: f.scans.length, view: () => this.viewScanFile(i)
           }))
@@ -1700,7 +1709,7 @@
       // Shows what is in a loaded file, in the file's own order. Edits to the funnels don't change it.
       viewTimerFile(funnelId, index) {
         const { fileName, timer } = this.timersOf(funnelId)[index];
-        const count = `${timer.length} time${timer.length === 1 ? '' : 's'} for Funnel ${funnelId}`;
+        const count = `${timer.length} time${timer.length === 1 ? '' : 's'}${funnelId === 'unused' ? ', not used' : ` for Funnel ${funnelId}`}`;
         this.showFile(`timer-${funnelId}-${index}`, this.shortFileName(fileName) || 'Timer file', [fileName, count], ['', 'Time'],
           timer.map((t, i) => ({ cells: [i + 1, t.time] })));
       },
@@ -1751,14 +1760,15 @@
         // While any funnel has several files, every box lists its files in lined up columns
         const listed = this.funnels.some(f => this.timersOf(f.id).length > 1);
         
+        const unused = this.unusedTimers;
         let html = '';
+        const range = ([first, ...rest]) => first.time ? `<span class="time-range">${this.esc(first.time)} - ${this.esc((rest.pop() || first).time)}</span>` : '<span></span>';
         for (let i = 0; i < this.numFunnels; i++) {
           const funnelId = String.fromCharCode(65 + i); // A, B, C, etc.
           const timers = this.timersOf(funnelId);
           const loaded = timers.length > 0;
-          const drag = loaded && this.numFunnels > 1 ? 'draggable="true" title="Drag onto another funnel to move or swap"' : '';
+          const drag = loaded && (this.numFunnels > 1 || unused.length > 0) ? 'draggable="true" title="Drag onto another box to move or swap"' : '';
           let content;
-          const range = ([first, ...rest]) => first.time ? `<span class="time-range">${this.esc(first.time)} - ${this.esc((rest.pop() || first).time)}</span>` : '<span></span>';
           if (loaded) {
             content = `
                 <strong>✓ Funnel ${funnelId}</strong>
@@ -1768,7 +1778,7 @@
                   ${this.timerIcon()}</button>
                   <span class="count">x ${timer.length}</span>
                   ${listed ? range(timer) : ''}
-                  <button class="file-btn" data-action="remove-timer" data-index="${index}" title="Remove this file" aria-label="Remove ${this.esc(fileName || 'timer file')}">×</button></span>
+                  <button class="file-btn" data-action="remove-timer" data-index="${index}" title="Move to Not used" aria-label="Move ${this.esc(fileName || 'timer file')} to Not used">×</button></span>
                   ${listed ? '' : range(timer)}</span>`).join('')}
                 </div>`;
           } else {
@@ -1785,6 +1795,24 @@
             </div>
           `;
         }
+        
+        const unusedBox = unused.length === 0 ? '' : `
+          <div class="dropzone wide loaded unused" id="unusedDrop" data-funnel="unused" aria-label="Timer files that are not used">
+            <div class="dropzone-content">
+                <strong>Not used</strong>
+                <div class="file-list">${unused.map(({ timer, fileName }, index) => `
+                  <span class="timer-row"><span class="file-tag" data-index="${index}" draggable="true" title="Drag onto a funnel to use it"><span class="file-name" title="${this.esc(fileName)}">${this.esc(this.shortFileName(fileName) || 'Timer file')}</span>
+                  <button class="file-view" data-action="view-timer" data-index="${index}" aria-label="Show the times in ${this.esc(fileName || 'timer file')}">
+                  ${this.timerIcon()}</button>
+                  <span class="count">x ${timer.length}</span>
+                  <button class="file-btn" data-action="remove-timer" data-index="${index}" title="Remove this file" aria-label="Remove ${this.esc(fileName || 'timer file')}">×</button></span>
+                  ${range(timer)}</span>`).join('')}
+                </div>
+                <span class="unused-hint">Drag one onto a funnel to use it instead</span>
+            </div>
+          </div>
+        `;
+        if (this.numFunnels > 1) html += unusedBox;
         
         const hasScans = this.scanFiles.length > 0;
         const scanNames = this.scanNames();
@@ -1806,6 +1834,8 @@
           </div>
         `;
         
+        if (this.numFunnels === 1) html += unusedBox; // the scans go next to a single funnel
+        
         container.innerHTML = html;
         this.setupDropZones();
       },
@@ -1817,6 +1847,7 @@
           dropIds.push(`funnel${funnelId}Drop`);
         }
         dropIds.push('scanDrop');
+        if (this.unusedTimers.length > 0) dropIds.push('unusedDrop');
         
         dropIds.forEach(id => {
           const drop = document.getElementById(id);
@@ -1862,24 +1893,23 @@
           };
           
           drop.ondragleave = () => {
-            drop.style.borderColor = '#4B0082';
-            drop.style.background = '#f8f9ff';
+            drop.style.borderColor = id === 'unusedDrop' ? '' : '#4B0082';
+            drop.style.background = id === 'unusedDrop' ? '' : '#f8f9ff';
           };
           
           drop.ondrop = (e) => {
             e.preventDefault();
-            drop.style.borderColor = '#4B0082';
-            drop.style.background = '#f8f9ff';
+            drop.ondragleave();
             const from = this.draggedFunnel;
             this.draggedFunnel = null;
             if (from) {
               this.moveTimer(from, this.draggedIndex, drop.dataset.funnel);
             } else if (!drop.classList.contains('disabled')) {
-              this.handleFiles(e.dataTransfer.files, id);
+              this.handleFiles(e.dataTransfer.files, input ? id : 'scanDrop');
             }
           };
 
-          input.onchange = (e) => this.handleFiles(e.target.files, id);
+          if (input) input.onchange = (e) => this.handleFiles(e.target.files, id);
         });
       },
 
@@ -1986,15 +2016,22 @@
         if (messages.length > 0) this.showAlert('Some Files Were Not Added', messages.join(' '));
       },
 
-      // A funnel can have several timer files during set-up, but only one once it is created
+      // A funnel can have several timer files during set-up, but only one once it is created.
+      // The ones taken out are kept in the Not used box, which these treat as another funnel called 'unused'.
       timersOf(funnelId) {
+        if (funnelId === 'unused') return [...this.unusedTimers];
         const funnel = this.getFunnel(funnelId);
         if (!funnel || funnel.timer.length === 0) return [];
         const { timer, fileName, sample, spares = [] } = funnel;
         return [{ timer, fileName, sample }, ...spares];
       },
 
-      setTimers(funnelId, [first, ...spares]) {
+      setTimers(funnelId, files) {
+        if (funnelId === 'unused') {
+          this.unusedTimers = files;
+          return;
+        }
+        const [first, ...spares] = files;
         this.funnels = this.funnels.filter(f => f.id !== funnelId);
         if (first) this.funnels.push({ id: funnelId, ...first, spares, data: [], original: [], startPos: 1 });
         this.funnels.sort((a, b) => a.id.localeCompare(b.id));
@@ -2014,9 +2051,14 @@
           else fresh.push(file);
         });
         if (fresh.length === 0) return messages;
+        // Files that are dropped again go back in a funnel
+        const bringBack = () => {
+          this.unusedTimers = this.unusedTimers.filter(t => !fresh.some(f => JSON.stringify(f.timer) === JSON.stringify(t.timer)));
+        };
         
         if (files.length === 1 && dropId !== 'scanDrop') {
           const funnelId = dropId.match(/funnel([A-Z])Drop/)[1];
+          bringBack();
           this.setTimers(funnelId, [...this.timersOf(funnelId), ...fresh]);
           return messages;
         }
@@ -2031,6 +2073,7 @@
         }
         const first = ([{ timer }]) => timer[0].time ? this.timeToSeconds(this.firstFinish(timer)) : Infinity;
         loaded.sort((a, b) => first(a) === first(b) ? (a[0].fileName || '').localeCompare(b[0].fileName || '') : first(a) - first(b));
+        bringBack();
         this.funnels = [];
         loaded.forEach((list, i) => this.setTimers(String.fromCharCode(65 + i), list));
         this.numFunnels = Math.max(this.numFunnels, loaded.length);
@@ -2049,10 +2092,11 @@
       },
 
       // Two timekeepers on one funnel record nearly all the same finishers within a second of each other, once
-      // you allow for not starting their timers together. Different funnels don't, even at very large events.
+      // you allow for not starting their timers together. Different funnels don't, but they look more alike as
+      // the finishers get closer together, so very long files have to match more closely.
       sameFunnel(timerA, timerB) {
         const [a, b] = [timerA, timerB].map(list => list.filter(t => t.time).map(t => this.timeToSeconds(t.time)));
-        const enough = Math.max(a.length, b.length) * 0.87;
+        const most = Math.max(a.length, b.length), enough = most * (most > 3000 ? 0.94 : 0.87);
         if (Math.min(a.length, b.length) < enough) return false;
         for (let shift = -10; shift <= 10; shift++) {
           let i = 0, j = 0, matches = 0;
@@ -2067,8 +2111,12 @@
         return false;
       },
 
+      // Taking a file out of a funnel keeps it in the Not used box. Only removing it from there forgets it.
       removeTimerFile(funnelId, index) {
-        this.setTimers(funnelId, this.timersOf(funnelId).filter((_, i) => i !== index));
+        const files = this.timersOf(funnelId);
+        const [file] = files.splice(index, 1);
+        this.setTimers(funnelId, files);
+        if (funnelId !== 'unused') this.unusedTimers.push(file);
         this.filesChanged();
       },
 
@@ -2086,6 +2134,7 @@
         this.updateStats();
         this.checkReady();
         this.checkExtraTimers();
+        this.checkSameTimers();
         this.checkTimerOrder();
         this.updateNamesStatus();
       },
@@ -2099,8 +2148,28 @@
         if (extra.length === 0) return;
         const ids = extra.map(f => f.id), last = ids.pop();
         const list = ids.length ? `Funnels ${ids.join(', ')} and ${last} have more` : `Funnel ${last} has more`;
-        box.innerHTML = `<span><strong>Each funnel can only use one timer file.</strong> ${list}. Compare them, then remove the ones you don't want with ×` +
-          `${this.numFunnels > 1 ? ', or drag them to another funnel' : ''}.</span>`;
+        box.innerHTML = `<span><strong>Each funnel can only use one timer file.</strong> ${list}. Compare them, then take out the ones you don't want with ×` +
+          `${this.numFunnels > 1 ? ', or drag them to another funnel' : ''}. You can swap them later.</span>`;
+      },
+
+      // Warns if two funnels have been given timer files that look like the same funnel, because one of them
+      // will then have another funnel's times. It is only a warning, so the funnels can still be created.
+      checkSameTimers() {
+        const box = document.getElementById('sameTimers');
+        const groups = [];
+        if (!this.funnels.some(f => this.timersOf(f.id).length > 1)) {
+          this.funnels.filter(f => f.timer.length > 0).forEach(f => {
+            const group = groups.find(list => list.some(g => this.sameFunnel(g.timer, f.timer)));
+            if (group) group.push(f);
+            else groups.push([f]);
+          });
+        }
+        const same = groups.filter(list => list.length > 1);
+        box.hidden = same.length === 0;
+        if (box.hidden) return;
+        const list = items => items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items[0];
+        box.innerHTML = `<span><strong>Have you got the right timer file for each funnel?</strong> ${same.map(group =>
+          `${list(group.map(f => `${this.esc(this.shortFileName(f.fileName))} (Funnel ${f.id})`))} look like they timed the same funnel.`).join(' ')}</span>`;
       },
 
       // Funnel A usually opens first, so its first time is normally the earliest, then B, and so on.
@@ -2114,7 +2183,7 @@
         const outOfOrder = first.some((t, i) => i > 0 && t < first[i - 1]);
         this.orderKey = key;
         
-        box.hidden = this.numFunnels < 2 || this.funnels.some(f => this.timersOf(f.id).length > 1) || timers.length < this.numFunnels || !(choice === 'sorted' || (outOfOrder && choice !== 'kept'));
+        box.hidden = this.numFunnels < 2 || !document.getElementById('sameTimers').hidden || this.funnels.some(f => this.timersOf(f.id).length > 1) || timers.length < this.numFunnels || !(choice === 'sorted' || (outOfOrder && choice !== 'kept'));
         if (box.hidden) return;
         
         box.classList.toggle('alert-success', choice === 'sorted');
@@ -2147,14 +2216,15 @@
       },
 
       // Swaps two funnels' timer files. If either has none or several, only moves the one that was dragged.
+      // A file from the Not used box takes the place of the funnel's file, which goes in the box instead.
       moveTimer(from, index, to) {
         const a = this.timersOf(from), b = this.timersOf(to);
         if (this.funnelsCreated || !a[index] || !to || from === to) return;
         this.orderChoice = null; // so the new order is always checked
-        const swap = a.length === 1 && b.length === 1;
+        const swap = to !== 'unused' && b.length === 1 && (a.length === 1 || from === 'unused');
         const [file] = a.splice(index, 1);
         this.keepStarts(() => {
-          this.setTimers(from, swap ? b : a);
+          this.setTimers(from, swap ? [...a, ...b] : a);
           this.setTimers(to, swap ? [file] : [...b, file]);
         });
       },
@@ -4752,12 +4822,12 @@
           return;
         }
         
-        // Only the last funnel goes, so only its timer file would be lost
+        // Only the last funnel goes, and its timer files are kept in the Not used box
         const last = String.fromCharCode(64 + this.numFunnels);
         const funnel = this.getFunnel(last);
         if (funnel) {
-          document.getElementById('funnelCountMessage').textContent = `This removes Funnel ${last} and its timer file${this.timersOf(last).length > 1 ? 's' : ''}, ` +
-            `${this.timersOf(last).map(t => this.shortFileName(t.fileName) || 'Timer file').join(' and ')}. Your other files stay loaded.`;
+          document.getElementById('funnelCountMessage').textContent = `This removes Funnel ${last} and moves its timer file${this.timersOf(last).length > 1 ? 's' : ''}, ` +
+            `${this.timersOf(last).map(t => this.shortFileName(t.fileName) || 'Timer file').join(' and ')}, to Not used. Your other files stay where they are.`;
           this.openModal('funnelCountModal');
           return;
         }
@@ -4768,7 +4838,9 @@
       // Everything else that is loaded stays in place
       setFunnelCount(count) {
         this.numFunnels = count;
-        this.funnels = this.funnels.filter(f => f.id.charCodeAt(0) - 64 <= count);
+        const goes = f => f.id.charCodeAt(0) - 64 > count;
+        this.unusedTimers.push(...this.funnels.filter(goes).flatMap(f => this.timersOf(f.id)));
+        this.funnels = this.funnels.filter(f => !goes(f));
         this.updateFunnelCount();
         this.filesChanged();
       },
@@ -4937,6 +5009,7 @@
               sample: f.sample,
               olderChanges: f.olderChanges || []
             })),
+            unusedTimers: this.unusedTimers,
             scanFileInfo: this.scanFiles.map(f => ({ name: f.name, count: f.scans.length })),
             scans: this.scans
           };
@@ -4995,7 +5068,8 @@
             athletes: packRows(f.packedHistory.athletes.map(([athlete, pnumber, datetime]) => ({ athlete, pnumber, datetime })))
           }
         }));
-        return { ...session, funnels, scans: packRows(session.scans), packed: values };
+        const unusedTimers = session.unusedTimers.map(t => ({ ...t, timer: packRows(t.timer) }));
+        return { ...session, funnels, unusedTimers, scans: packRows(session.scans), packed: values };
       },
 
       unpackSession(session) {
@@ -5013,6 +5087,7 @@
         return {
           ...rest,
           scans: unpackRows(session.scans),
+          unusedTimers: (session.unusedTimers || []).map(t => ({ ...t, timer: unpackRows(t.timer) })),
           funnels: session.funnels.map(f => ({
             ...f,
             data: unpackRows(f.data),
@@ -5062,6 +5137,7 @@
               sample: f.sample,
               olderChanges: f.olderChanges || []
             })),
+            unusedTimers: this.unusedTimers,
             scanFileInfo: this.scanFiles.map(f => ({ name: f.name, count: f.scans.length })),
             scans: this.scans
           };
@@ -5188,6 +5264,8 @@
             olderChanges: f.olderChanges || []
           };
         });
+        
+        this.unusedTimers = session.unusedTimers || []; // older sessions don't have them
         
         // Split the scans back into their files. Older sessions don't have the file names.
         const scans = session.scans || [];
